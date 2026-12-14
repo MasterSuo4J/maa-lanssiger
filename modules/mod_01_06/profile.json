@@ -1,0 +1,155 @@
+{
+  "task_id": "MOD-01-06",
+  "source_index": "resource/image/mod_01_06/index.json",
+  "card_ready": true,
+  "page_ready": true,
+  "confirmation_ready": true,
+  "return_ready": true,
+  "gesture_verified": true,
+  "repeat_ready": false,
+  "success_rule": "User: confirmation defaults to success, except insufficient-stamina dialog; successful return uses top-left back",
+  "insufficient_rule": "User: cancel insufficient stamina dialog and return to secret; never replenish",
+  "card": {
+    "template": "mod_01_06/card_title_static.png",
+    "roi": [
+      350,
+      40,
+      370,
+      630
+    ],
+    "threshold": 0.95,
+    "green_mask": true
+  },
+  "page_title": {
+    "template": "mod_01_06/page_title.png",
+    "roi": [
+      990,
+      0,
+      290,
+      100
+    ],
+    "threshold": 0.96
+  },
+  "page_back": {
+    "template": "mod_01_06/page_back.png",
+    "roi": [
+      0,
+      0,
+      150,
+      90
+    ],
+    "threshold": 0.96
+  },
+  "delegate_button": {
+    "template": "mod_01_06/delegate_button.png",
+    "roi": [
+      1000,
+      580,
+      150,
+      140
+    ],
+    "threshold": 0.96
+  },
+  "confirm_phrase": {
+    "template": "mod_01_06/confirm_phrase.png",
+    "roi": [
+      350,
+      290,
+      580,
+      65
+    ],
+    "threshold": 0.96
+  },
+  "dialog_corner": {
+    "template": "mod_01_06/dialog_corner.png",
+    "roi": [
+      340,
+      170,
+      85,
+      90
+    ],
+    "threshold": 0.96
+  },
+  "confirm_button": {
+    "template": "mod_01_06/confirm_button.png",
+    "roi": [
+      660,
+      425,
+      165,
+      90
+    ],
+    "threshold": 0.96
+  },
+  "cancel_button": {
+    "template": "mod_01_06/cancel_button.png",
+    "roi": [
+      450,
+      425,
+      170,
+      90
+    ],
+    "threshold": 0.96
+  },
+  "result_ready": true,
+  "result_dismiss_ready": true,
+  "result_title": {
+    "template": "mod_01_06/result_title.png",
+    "roi": [
+      495,
+      80,
+      300,
+      80
+    ],
+    "threshold": 0.96
+  },
+  "result_corner": {
+    "template": "mod_01_06/result_corner.png",
+    "roi": [
+      310,
+      65,
+      95,
+      110
+    ],
+    "threshold": 0.96
+  },
+  "result_dismiss_target": [
+    1000,
+    550,
+    1,
+    1
+  ],
+  "result_dismiss_rule": "User confirmed: click outside the settlement popup, then top-left back",
+  "cycle_skip_ready": true,
+  "cycle_ready": true,
+  "delegation_policy": "daily_until_gray_v1",
+  "delegate_state": {
+    "roi": [
+      1038,
+      628,
+      72,
+      68
+    ],
+    "label_roi": [
+      1038,
+      623,
+      74,
+      76
+    ],
+    "blue_count": 800,
+    "gray_count": 4500
+  },
+  "cycle_baseline": {
+    "observed_at": "2026-10-29T18:53:45+08:00",
+    "text": "距离重置时间：3天5小时",
+    "evidence": "runs/reference/6b1320-b4e205-f6897a-c6e43a-30a5dd-454bc3-13f0df-29db1c-237d4d-8a5ecc-396e.png",
+    "reset_lower": "2026-11-01T23:52:45+08:00",
+    "reset_upper": "2026-11-02T00:54:45+08:00"
+  },
+  "source_confirmation_run": "reference-60d2c7fe795e16edf3bd22b17c9adeafbab5ed5908f38c36c95e5c77509b7aa7",
+  "execution_scope": "每日委托至灰态；灰态本周期停止；不足仅取消返回",
+  "daily_adapter_receipt": {
+    "result_path": "verification/3e0016-cb1282-2d4b07-e199ec-d394d5-c5f6c7-994200-453341-d2b932-e67354-f8a8.json",
+    "sha256": "5b57d45d8eaaccca90f1108ca30a70708c8a3f16e8fb1c13241c27aef0c993a0",
+    "scope": "2026-11-02正式UI适配器同端口单项：一次委托、结算关闭、secret；新进程当日跳过0确认。未从桌面按钮启动，不外推灰态或不足。"
+  }
+}

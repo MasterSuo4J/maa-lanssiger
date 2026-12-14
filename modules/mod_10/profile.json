@@ -1,0 +1,119 @@
+{
+  "source_index": "modules/daily_actions/assets.json",
+  "verification": "2026-11-06 world起点先全部赠送、再全部领取并返回已实机通过；home预览通过；空态/异常/真实停止待验",
+  "wait_seconds": 15,
+  "animation_seconds": 60,
+  "poll_seconds": 0.35,
+  "action_delay_seconds": 0.7,
+  "max_back_clicks": 6,
+  "max_list_swipes": 12,
+  "task_id": "MOD-10",
+  "operation": "friends_exchange",
+  "templates": {
+    "entry_home": {
+      "roi": [
+        0,
+        450,
+        1280,
+        270
+      ],
+      "threshold": 0.88,
+      "template": [
+        "daily_actions/friends_entry_home.png",
+        "daily_actions/friends_entry_home-scale130.png",
+        "daily_actions/friends_entry_home-scale133.png"
+      ]
+    },
+    "entry_world": {
+      "roi": [
+        0,
+        0,
+        360,
+        720
+      ],
+      "threshold": 0.88,
+      "template": [
+        "daily_actions/friends_entry_world.png",
+        "daily_actions/friends_entry_world-scale130.png",
+        "daily_actions/friends_entry_world-scale133.png"
+      ],
+      "expected": [
+        "^好友$"
+      ]
+    },
+    "gift_all": {
+      "roi": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "threshold": 0.88,
+      "template": [
+        "daily_actions/gift_all.png",
+        "daily_actions/gift_all-scale130.png",
+        "daily_actions/gift_all-scale133.png"
+      ],
+      "expected": [
+        "^全部赠送$"
+      ]
+    },
+    "claim_friends": {
+      "roi": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "threshold": 0.88,
+      "template": [
+        "daily_actions/claim_friends.png",
+        "daily_actions/claim_friends-scale130.png",
+        "daily_actions/claim_friends-scale133.png"
+      ],
+      "expected": [
+        "^全部领取$"
+      ]
+    },
+    "back": {
+      "template": [
+        "secret_back.png",
+        "mod_05/back.png",
+        "mod_07/back_live.png"
+      ],
+      "roi": [
+        0,
+        0,
+        180,
+        100
+      ],
+      "threshold": 0.86
+    },
+    "gift_all_windows": {
+      "roi": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "threshold": 0.95,
+      "template": "daily_actions/gift_all_windows.png"
+    }
+  },
+  "verification_sources": [
+    {
+      "kind": "浮空城实机预览",
+      "path": "verification/6c2386-d5bd8f-840e92-24061a-69da54-1aefc9-6a4648-f0e273-615488-1d5697-562d.json",
+      "date": "2026-11-06",
+      "condition": "仅入口/页面定位及返回，业务输入0",
+      "sha256": "788cfc487adfe8afed06e34fd8621dda4e66b2fc83e135dca047364f4b55e867"
+    },
+    {
+      "kind": "世界地图实机执行",
+      "path": "verification/c9798d-181927-580710-d6a766-0e62bd-7cc0ca-650914-e40f64-a491cd-b9e16f-45dd.json",
+      "date": "2026-11-06",
+      "condition": "先全部赠送、再全部领取并返回；三项连续队列中的一次执行",
+      "sha256": "df9279da97f96339d17878e83505ab77ee74a8073c6c3a994af325d3037bb09f"
+    }
+  ]
+}

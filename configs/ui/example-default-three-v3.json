@@ -1,0 +1,53 @@
+{
+  "schema_version": 3,
+  "preset_name": "七项扫荡默认请求3次",
+  "device_id": "emulator-5554",
+  "resource_policy": {
+    "mode": "daily_auto_v1",
+    "hamburger_daily_limit": 20,
+    "hamburgers_per_refill": 1
+  },
+  "tasks": [
+    {
+      "task_id": "MOD-01-01",
+      "operation": "sweep",
+      "target_mode": "current",
+      "max_sweeps": 3
+    },
+    {
+      "task_id": "MOD-01-02",
+      "operation": "sweep",
+      "target_mode": "fixed",
+      "max_sweeps": 3
+    },
+    {
+      "task_id": "MOD-01-03",
+      "operation": "sweep",
+      "target_mode": "fixed",
+      "max_sweeps": 3
+    },
+    {
+      "task_id": "MOD-01-04",
+      "operation": "sweep",
+      "max_sweeps": 3
+    },
+    {
+      "task_id": "MOD-01-05",
+      "operation": "sweep",
+      "target_mode": "fixed",
+      "max_sweeps": 3
+    },
+    {
+      "task_id": "MOD-01-07",
+      "operation": "sweep",
+      "target_mode": "fixed",
+      "max_sweeps": 3
+    },
+    {
+      "task_id": "MOD-01-08",
+      "operation": "sweep",
+      "target_mode": "current",
+      "max_sweeps": 3
+    }
+  ]
+}

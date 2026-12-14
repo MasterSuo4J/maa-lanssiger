@@ -1,0 +1,776 @@
+{
+  "task_id": "MOD-01-03",
+  "target_level": 75,
+  "reward_mode": "daily_rewards_to_zero",
+  "preview_ready": true,
+  "consume_ready": true,
+  "verified_environment": {
+    "width": 720,
+    "height": 1280,
+    "dpi": 320
+  },
+  "reward_total": 2,
+  "stamina_cost": 30,
+  "actual_stage_pattern": "火龙·法夫尼尔",
+  "repeat_path": "direct_result",
+  "captures": [
+    {
+      "path": "runs/reference/d8a535-534435-b83895-a9047d-eacdbd-cdf547-cc503b-e56e61-60c6dc-2d3c42-4dd1.png",
+      "sha256": "d8a535534435b83895a9047deacdbdcdf547cc503be56e6160c6dc2d3c424dd1",
+      "role": "daily_list_before"
+    },
+    {
+      "path": "runs/reference/4338ac-3022b4-26f2e2-be0327-836242-6b49b9-2f8931-2c8c7e-402652-36a753-756a.png",
+      "sha256": "4338ac3022b426f2e2be03278362426b49b92f89312c8c7e40265236a753756a",
+      "role": "trial_lv75"
+    },
+    {
+      "path": "runs/reference/03b0c8-dafd83-ece2cd-c406ca-a53fe1-6c7925-a723f3-00dff8-03519f-40ca74-c6f5.png",
+      "sha256": "03b0c8dafd83ece2cdc406caa53fe16c7925a723f300dff803519f40ca74c6f5",
+      "role": "blessing_menu"
+    },
+    {
+      "path": "runs/reference/817cce-762310-33a91f-1ff101-7867b0-8000c7-4bc411-dabd97-930328-06c458-c725.png",
+      "sha256": "817cce76231033a91f1ff1017867b08000c74bc411dabd9793032806c458c725",
+      "role": "sweep_confirmation"
+    },
+    {
+      "path": "runs/reference/83de7c-e43b2b-6e27e2-06e7e5-ee4718-815725-d5d256-0302a8-5b025d-bd1363-ad08.png",
+      "sha256": "83de7ce43b2b6e27e206e7e5ee4718815725d5d2560302a85b025dbd1363ad08",
+      "role": "first_result"
+    },
+    {
+      "path": "runs/reference/f0028c-926bd7-4117c7-707017-720814-1724a0-fba94e-184ae0-927558-49eb29-300d.png",
+      "sha256": "f0028c926bd74117c77070177208141724a0fba94e184ae092755849eb29300d",
+      "role": "repeat_result"
+    },
+    {
+      "path": "runs/reference/d6ffb1-12f72c-76040c-b3c2d5-090e7d-f587a5-b4160c-eeddac-6ea3ce-185d5a-30f0.png",
+      "sha256": "d6ffb112f72c76040cb3c2d5090e7df587a5b4160ceeddac6ea3ce185d5a30f0",
+      "role": "daily_list_after"
+    },
+    {
+      "path": "runs/reference/840149-acf4f7-3cd5b2-902b9a-feb17d-c55001-9bab07-571928-9020b3-c865af-62d8.png",
+      "sha256": "840149acf4f73cd5b2902b9afeb17dc550019bab075719289020b3c865af62d8",
+      "role": "menu_exit_trial"
+    }
+  ],
+  "selectors": {
+    "card": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_03/card_title.png"
+      ],
+      "roi": [
+        325,
+        430,
+        645,
+        165
+      ],
+      "threshold": [
+        0.95
+      ]
+    },
+    "trial": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_03/trial_title.png"
+      ],
+      "roi": [
+        1000,
+        0,
+        270,
+        82
+      ],
+      "threshold": [
+        0.95
+      ]
+    },
+    "level_label": {
+      "recognition": "OCR",
+      "roi": [
+        608,
+        521,
+        110,
+        55
+      ],
+      "threshold": 0.9
+    },
+    "level": {
+      "recognition": "OCR",
+      "roi": [
+        717,
+        521,
+        95,
+        55
+      ],
+      "threshold": 0.9
+    },
+    "ball": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_03/lv75_ball.png"
+      ],
+      "roi": [
+        986,
+        516,
+        55,
+        60
+      ],
+      "threshold": [
+        0.95
+      ]
+    },
+    "menu": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_03/menu_title.png"
+      ],
+      "roi": [
+        630,
+        325,
+        360,
+        90
+      ],
+      "threshold": [
+        0.95
+      ]
+    },
+    "confirmation": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_03/confirmation_corner.png"
+      ],
+      "roi": [
+        345,
+        190,
+        120,
+        90
+      ],
+      "threshold": [
+        0.95
+      ]
+    },
+    "result": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_03/result_corner.png"
+      ],
+      "roi": [
+        320,
+        55,
+        95,
+        85
+      ],
+      "threshold": [
+        0.95
+      ]
+    },
+    "list_reward": {
+      "recognition": "OCR",
+      "roi": [
+        904,
+        545,
+        62,
+        47
+      ],
+      "scale": 2,
+      "threshold": 0.8
+    },
+    "trial_reward": {
+      "recognition": "OCR",
+      "roi": [
+        650,
+        6,
+        62,
+        42
+      ],
+      "scale": 2,
+      "threshold": 0.8
+    },
+    "trial_stamina": {
+      "recognition": "OCR",
+      "roi": [
+        820,
+        8,
+        110,
+        33
+      ],
+      "scale": 2,
+      "threshold": 0.8
+    },
+    "menu_reward": {
+      "recognition": "OCR",
+      "roi": [
+        650,
+        6,
+        62,
+        42
+      ],
+      "scale": 2,
+      "threshold": 0.8
+    },
+    "menu_stamina": {
+      "recognition": "OCR",
+      "roi": [
+        820,
+        8,
+        110,
+        33
+      ],
+      "scale": 2,
+      "threshold": 0.8
+    },
+    "confirmation_reward": {
+      "recognition": "OCR",
+      "roi": [
+        650,
+        6,
+        62,
+        42
+      ],
+      "scale": 2,
+      "threshold": 0.8
+    },
+    "confirmation_stamina": {
+      "recognition": "OCR",
+      "roi": [
+        820,
+        8,
+        110,
+        33
+      ],
+      "scale": 2,
+      "threshold": 0.8
+    },
+    "result_reward": {
+      "recognition": "OCR",
+      "roi": [
+        650,
+        6,
+        62,
+        42
+      ],
+      "scale": 2,
+      "threshold": 0.8
+    },
+    "result_stamina": {
+      "recognition": "OCR",
+      "roi": [
+        820,
+        8,
+        110,
+        33
+      ],
+      "scale": 2,
+      "threshold": 0.8
+    },
+    "confirmation_stage": {
+      "recognition": "OCR",
+      "roi": [
+        637,
+        292,
+        205,
+        41
+      ],
+      "scale": 2,
+      "threshold": 0.8
+    },
+    "confirmation_level": {
+      "recognition": "OCR",
+      "roi": [
+        580,
+        327,
+        120,
+        37
+      ],
+      "scale": 2,
+      "threshold": 0.8
+    },
+    "confirmation_cost": {
+      "recognition": "OCR",
+      "roi": [
+        1120,
+        518,
+        52,
+        48
+      ],
+      "scale": 2,
+      "threshold": 0.8
+    },
+    "confirmation_stamina_icon": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_03/row_stamina_icon.png"
+      ],
+      "roi": [
+        1080,
+        515,
+        55,
+        55
+      ],
+      "threshold": [
+        0.95
+      ]
+    },
+    "result_cost": {
+      "recognition": "OCR",
+      "roi": [
+        1120,
+        518,
+        52,
+        48
+      ],
+      "scale": 2,
+      "threshold": 0.8
+    },
+    "result_stamina_icon": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_03/row_stamina_icon.png"
+      ],
+      "roi": [
+        1080,
+        515,
+        55,
+        55
+      ],
+      "threshold": [
+        0.95
+      ]
+    }
+  },
+  "actions": {
+    "enter": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_03/card_title.png"
+      ],
+      "roi": [
+        325,
+        430,
+        645,
+        165
+      ],
+      "threshold": [
+        0.95
+      ],
+      "action": "Click",
+      "target_offset": [
+        20,
+        10,
+        -40,
+        -20
+      ]
+    },
+    "ball": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_03/lv75_ball.png"
+      ],
+      "roi": [
+        986,
+        516,
+        55,
+        60
+      ],
+      "threshold": [
+        0.95
+      ],
+      "action": "Click",
+      "target_offset": [
+        5,
+        5,
+        -10,
+        -10
+      ]
+    },
+    "sweep": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_03/sweep_button.png"
+      ],
+      "roi": [
+        630,
+        630,
+        360,
+        80
+      ],
+      "threshold": [
+        0.95
+      ],
+      "action": "Click",
+      "target_offset": [
+        15,
+        10,
+        -30,
+        -20
+      ]
+    },
+    "confirm": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_03/confirm_button.png"
+      ],
+      "roi": [
+        670,
+        420,
+        150,
+        75
+      ],
+      "threshold": [
+        0.95
+      ],
+      "action": "Click",
+      "target_offset": [
+        20,
+        12,
+        -40,
+        -24
+      ]
+    },
+    "repeat": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_03/repeat_button.png"
+      ],
+      "roi": [
+        675,
+        540,
+        155,
+        80
+      ],
+      "threshold": [
+        0.95
+      ],
+      "action": "Click",
+      "target_offset": [
+        18,
+        12,
+        -36,
+        -24
+      ]
+    },
+    "dismiss_result": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_03/dismiss_result.png"
+      ],
+      "roi": [
+        460,
+        540,
+        150,
+        80
+      ],
+      "threshold": [
+        0.95
+      ],
+      "action": "Click",
+      "target_offset": [
+        18,
+        12,
+        -36,
+        -24
+      ]
+    },
+    "cancel_confirmation": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_03/cancel_button.png"
+      ],
+      "roi": [
+        465,
+        420,
+        150,
+        75
+      ],
+      "threshold": [
+        0.95
+      ],
+      "action": "Click",
+      "target_offset": [
+        20,
+        12,
+        -40,
+        -24
+      ]
+    },
+    "close_menu": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_03/trial_back.png"
+      ],
+      "roi": [
+        15,
+        0,
+        135,
+        80
+      ],
+      "threshold": [
+        0.95
+      ],
+      "action": "Click",
+      "target_offset": [
+        18,
+        10,
+        -36,
+        -20
+      ]
+    },
+    "back": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_03/trial_back.png"
+      ],
+      "roi": [
+        15,
+        0,
+        135,
+        80
+      ],
+      "threshold": [
+        0.95
+      ],
+      "action": "Click",
+      "target_offset": [
+        18,
+        10,
+        -36,
+        -20
+      ]
+    }
+  },
+  "exit_paths": {
+    "menu": [
+      {
+        "action": "close_menu",
+        "to": "trial"
+      },
+      {
+        "action": "back",
+        "to": "secret"
+      }
+    ],
+    "confirmation": [
+      {
+        "action": "cancel_confirmation",
+        "to": "menu"
+      },
+      {
+        "action": "close_menu",
+        "to": "trial"
+      },
+      {
+        "action": "back",
+        "to": "secret"
+      }
+    ],
+    "result": [
+      {
+        "action": "dismiss_result",
+        "to": "trial"
+      },
+      {
+        "action": "back",
+        "to": "secret"
+      }
+    ]
+  },
+  "stage_variants": {
+    "ice_dragon_75": {
+      "name": "冰龙·艾辛迪斯",
+      "level": 75,
+      "cost": 30,
+      "can_preview": true,
+      "can_execute": true,
+      "captures": [
+        {
+          "path": "runs/reference/32c614-78db39-e34aa3-b29b37-2f4b24-838db8-4aeeb9-558ab9-81a931-fc3c35-022d.png",
+          "sha256": "32c61478db39e34aa3b29b372f4b24838db84aeeb9558ab981a931fc3c35022d"
+        },
+        {
+          "path": "runs/reference/39dcc9-264769-2d9162-ef428a-7f5b0e-251512-b488c3-bd1839-553cef-1cee82-acdf.png",
+          "sha256": "39dcc92647692d9162ef428a7f5b0e251512b488c3bd1839553cef1cee82acdf"
+        },
+        {
+          "path": "runs/reference/05108f-7d9797-871f9c-f8d089-33a8eb-62b968-d94510-56838a-a0f658-f0d0bc-4774.png",
+          "sha256": "05108f7d9797871f9cf8d08933a8eb62b968d9451056838aa0f658f0d0bc4774"
+        }
+      ],
+      "overrides": {
+        "reward_total": 1,
+        "actual_stage_pattern": "冰龙·艾辛迪斯",
+        "selectors": {
+          "trial": {
+            "recognition": "TemplateMatch",
+            "template": [
+              "mod_01_03/trial_title_20261030.png"
+            ],
+            "roi": [
+              1000,
+              0,
+              270,
+              82
+            ],
+            "threshold": [
+              0.95
+            ]
+          },
+          "list_reward": {
+            "recognition": "OCR",
+            "roi": [
+              907,
+              560,
+              50,
+              30
+            ],
+            "scale": 3,
+            "threshold": 0.8
+          }
+        }
+      },
+      "ui_verified_scope": {
+        "result_path": "verification/9b4561-3ee659-c375ff-fdbbf0-db1ae8-7b0cd1-c0dcfd-73a562-b0081d-2ada82-72fa.json",
+        "sha256": "e09d459f57140a3ddf8f633858ccdf9e1883e7e637f6d1bef9bec43c42a79496",
+        "stage_key": "ice_dragon_75"
+      }
+    },
+    "thunder_dragon_75": {
+      "name": "雷龙·卡尔克萨",
+      "level": 75,
+      "cost": 30,
+      "can_preview": true,
+      "can_execute": true,
+      "captures": [
+        {
+          "path": "runs/reference/d7c6bf-08373e-92e3d6-f0ed4f-f4c753-762ff2-eaebb8-7a72bd-8af141-51226f-9b3d.png",
+          "sha256": "d7c6bf08373e92e3d6f0ed4ff4c753762ff2eaebb87a72bd8af14151226f9b3d"
+        },
+        {
+          "path": "runs/reference/2b3ca2-09e384-83bf46-8b391a-f4053b-9951cd-f4ebe5-255e11-84c8b5-7c13ea-5f76.png",
+          "sha256": "2b3ca209e38483bf468b391af4053b9951cdf4ebe5255e1184c8b57c13ea5f76"
+        }
+      ],
+      "overrides": {
+        "reward_total": 1,
+        "actual_stage_pattern": "雷龙·卡尔克萨",
+        "selectors": {
+          "trial": {
+            "recognition": "OCR",
+            "roi": [
+              1000,
+              0,
+              280,
+              70
+            ],
+            "threshold": 0.9,
+            "expected": [
+              "^女神的试炼$"
+            ]
+          },
+          "list_reward": {
+            "recognition": "OCR",
+            "roi": [
+              907,
+              560,
+              50,
+              30
+            ],
+            "scale": 3,
+            "threshold": 0.8
+          },
+          "ball": {
+            "recognition": "TemplateMatch",
+            "template": [
+              "mod_01_03/thunder_ball.png"
+            ],
+            "roi": [
+              986,
+              516,
+              55,
+              60
+            ],
+            "threshold": [
+              0.95
+            ]
+          }
+        },
+        "actions": {
+          "ball": {
+            "recognition": "TemplateMatch",
+            "template": [
+              "mod_01_03/thunder_ball.png"
+            ],
+            "roi": [
+              986,
+              516,
+              55,
+              60
+            ],
+            "threshold": [
+              0.95
+            ],
+            "action": "Click",
+            "target_offset": [
+              5,
+              5,
+              -10,
+              -10
+            ]
+          }
+        }
+      },
+      "ui_verified_scope": {
+        "result_path": "verification/4329b9-e5dc43-671f54-cc8a98-a6d329-24b945-081868-a0403a-20176b-3001fb-cc74.json",
+        "sha256": "d646ba7b1f5b1c618beacc40c05f60b10d722c797489313eea3439074a40efa8",
+        "scope": "雷龙单次执行、体力核销及返回秘境已验证"
+      }
+    }
+  },
+  "execution_scope": "雷龙单次UI已验",
+  "derived_assets": [
+    {
+      "path": "resource/image/mod_01_03/trial_title_20261030.png",
+      "sha256": "e8609cae64c8fdc49ccddbd01a50d95852cb9a96334ad99ddb48040f08ec2392",
+      "source": "runs/reference/32c614-78db39-e34aa3-b29b37-2f4b24-838db8-4aeeb9-558ab9-81a931-fc3c35-022d.png",
+      "source_sha256": "32c61478db39e34aa3b29b372f4b24838db84aeeb9558ab981a931fc3c35022d",
+      "crop": [
+        1018,
+        8,
+        235,
+        67
+      ],
+      "environment": {
+        "width": 1280,
+        "height": 720,
+        "base_width": 720,
+        "base_height": 1280,
+        "dpi": 320
+      }
+    },
+    {
+      "path": "resource/image/mod_01_03/thunder_ball.png",
+      "sha256": "12fac680f908f80fcf7227894a37384cd8faf83b31d2aba0d74dbedc745a3067",
+      "source": "runs/reference/1e1a39-414bce-f5efe7-54ed81-02bc20-8fe898-31e406-4ca511-e109ff-8f7d39-c4de.png",
+      "source_sha256": "1e1a39414bcef5efe754ed8102bc208fe89831e4064ca511e109ff8f7d39c4de",
+      "crop": [
+        991,
+        524,
+        41,
+        43
+      ],
+      "environment": {
+        "width": 1280,
+        "height": 720,
+        "base_width": 720,
+        "base_height": 1280,
+        "dpi": 320
+      }
+    }
+  ],
+  "ui_verified_scope": {
+    "result_path": "verification/4329b9-e5dc43-671f54-cc8a98-a6d329-24b945-081868-a0403a-20176b-3001fb-cc74.json",
+    "sha256": "d646ba7b1f5b1c618beacc40c05f60b10d722c797489313eea3439074a40efa8",
+    "scope": "雷龙单次执行、体力核销及返回秘境已验证"
+  }
+}

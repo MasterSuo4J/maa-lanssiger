@@ -1,0 +1,121 @@
+{
+  "task_id": "MOD-02",
+  "operation": "world_event",
+  "verification": "单屏单次逻辑及UI已实现；森林巧遇一次奖励/返回分段验证，初版标题误判已修正；预览与无事件返回home已验；最终非零单调用及不足/备选实机待验",
+  "templates": {
+    "entry": {
+      "template": "mod_02/entry.png",
+      "roi": [
+        1140,
+        70,
+        140,
+        130
+      ],
+      "threshold": 0.92
+    },
+    "list_title": {
+      "template": "mod_02/list_title.png",
+      "roi": [
+        900,
+        40,
+        300,
+        90
+      ],
+      "threshold": 0.92
+    },
+    "sweep": {
+      "template": "mod_02/sweep.png",
+      "roi": [
+        1170,
+        130,
+        95,
+        520
+      ],
+      "threshold": 0.99,
+      "method": 3
+    },
+    "stamina_title": {
+      "template": "shared/stamina_title.png",
+      "roi": [
+        575,
+        89,
+        126,
+        46
+      ],
+      "threshold": 0.95
+    },
+    "stamina_close": {
+      "template": "shared/stamina_close.png",
+      "roi": [
+        1036,
+        133,
+        57,
+        58
+      ],
+      "threshold": 0.95
+    }
+  },
+  "names_roi": [
+    885,
+    130,
+    285,
+    520
+  ],
+  "result_roi": [
+    480,
+    85,
+    320,
+    80
+  ],
+  "notice_roi": [
+    220,
+    80,
+    900,
+    560
+  ],
+  "result_titles": [
+    "扫荡结算"
+  ],
+  "insufficient_patterns": [
+    ".*体力不足.*",
+    ".*资源不足.*",
+    ".*没有足够的体力.*",
+    ".*体力不够.*"
+  ],
+  "list_dismiss_box": [
+    680,
+    500,
+    40,
+    40
+  ],
+  "result_dismiss_box": [
+    170,
+    480,
+    30,
+    40
+  ],
+  "wait_seconds": 12,
+  "poll_seconds": 0.25,
+  "max_return_steps": 6,
+  "result_recognition_note": "2026-11-06实际结算同时有扫荡结算主标题和获得奖励分节。只识别顶部扫荡结算，不把获得奖励分节计为第二个标题。",
+  "empty_event_text": "没有发现任何事件",
+  "empty_notice_roi": [
+    480,
+    325,
+    320,
+    80
+  ],
+  "empty_notice_note": "2026-11-06 MaaFramework实际点击空事件入口：短暂提示没有发现任何事件，不打开列表。当前一屏无按钮规则据此退出，不将列表超时认作空事件。",
+  "sweep_color_note": "Maa原生method3：原图1.0、合成灰图0.982786，阈值.99排除合成灰图；其他自然图标变体与真实灰态尚未验。",
+  "material_evidence": [
+    {
+      "path": "runs/reference/b54f47-6021b7-278d4b-8bf7ec-dd6bc3-0cb39e-e60ef7-684904-3e002b-5ae38d-c116.png"
+    },
+    {
+      "path": "runs/reference/46ab2d-1c3063-5c5cf8-9c80e8-67ebc7-9b9944-5f102b-6b9a30-1e5a3e-4dc4b4-f428.png"
+    },
+    {
+      "path": "runs/reference/8639c4-ff6e84-3bc811-4d52a2-950e5f-58bd00-79d75a-15846c-94b440-d55147-ec41.png"
+    }
+  ]
+}

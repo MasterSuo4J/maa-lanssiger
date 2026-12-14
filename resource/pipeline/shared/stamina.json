@@ -1,0 +1,76 @@
+{
+  "SHARED_STAMINA_use_one_hamburger_Entry": {
+    "next": [
+      "SHARED_STAMINA_use_one_hamburger_Click"
+    ],
+    "timeout": 3000,
+    "post_delay": 0
+  },
+  "SHARED_STAMINA_use_one_hamburger_Click": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "shared/hamburger_one.png"
+    ],
+    "roi": [
+      844,
+      209,
+      161,
+      74
+    ],
+    "threshold": [
+      0.95
+    ],
+    "action": "Click",
+    "next": [],
+    "pre_delay": 0,
+    "post_delay": 500
+  },
+  "SHARED_STAMINA_close_stamina_menu_Entry": {
+    "next": [
+      "SHARED_STAMINA_close_stamina_menu_Click"
+    ],
+    "timeout": 3000,
+    "post_delay": 0
+  },
+  "SHARED_STAMINA_close_stamina_menu_Click": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "shared/stamina_close.png"
+    ],
+    "roi": [
+      1036,
+      133,
+      57,
+      58
+    ],
+    "threshold": [
+      0.95
+    ],
+    "action": "Click",
+    "next": [],
+    "pre_delay": 0,
+    "post_delay": 500
+  },
+  "SHARED_STAMINA_open_stamina_menu_Entry": {
+    "next": [
+      "SHARED_STAMINA_open_stamina_menu_Click"
+    ],
+    "timeout": 3000,
+    "post_delay": 0
+  },
+  "SHARED_STAMINA_open_stamina_menu_Click": {
+    "recognition": "TemplateMatch",
+    "template": "shared/stamina_plus.png",
+    "roi": [
+      935,
+      0,
+      55,
+      60
+    ],
+    "threshold": 0.95,
+    "action": "Click",
+    "next": [],
+    "pre_delay": 0,
+    "post_delay": 500
+  }
+}

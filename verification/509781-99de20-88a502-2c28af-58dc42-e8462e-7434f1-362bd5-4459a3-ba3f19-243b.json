@@ -1,0 +1,8 @@
+{
+  "record_type": "verification_summary",
+  "source_sha256": "50978199de2088a5022c28af58dc42e8462e7434f1362bd54459a3ba3f19243b",
+  "mode": "execute",
+  "status": "completed_with_remainder",
+  "final_state": "secret",
+  "ended_at": "2026-10-30"
+}

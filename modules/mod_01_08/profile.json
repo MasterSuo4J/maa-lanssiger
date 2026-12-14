@@ -1,0 +1,617 @@
+{
+  "task_id": "MOD-01-08",
+  "stage_catalog": [
+    {
+      "name": "律定·锋锐之枪",
+      "evidence": "runs/reference/5673b3-c66f8a-6ec560-c5da48-d09c03-f9735b-0e9300-ff2635-576724-86406c-8c40.png",
+      "level": 75,
+      "cost": 20,
+      "material_ready": true,
+      "production_ready": true,
+      "availability": "open",
+      "observed_at": "2026-10-30T01:54:07.002134+08:00",
+      "material_evidence": [
+        {
+          "path": "runs/reference/d613b0-00a8db-de743c-0ad816-25f494-add909-6cde7f-b2e265-c9fd4a-ba8432-f0c8.png",
+          "sha256": "d613b000a8dbde743c0ad81625f494add9096cde7fb2e265c9fd4aba8432f0c8"
+        },
+        {
+          "path": "runs/reference/99080c-e73415-a0feb0-fb8942-2ff28c-d22e2b-32ac41-259850-315d16-fd8909-9b06.png",
+          "sha256": "99080ce73415a0feb0fb89422ff28cd22e2b32ac41259850315d16fd89099b06"
+        },
+        {
+          "path": "runs/reference/54e530-7094ed-77943a-3e6513-5dedbf-15a60c-8f9db1-0c6af8-52e285-f7bc6a-c4f5.png",
+          "sha256": "54e5307094ed77943a3e65135dedbf15a60c8f9db10c6af852e285f7bc6ac4f5"
+        },
+        {
+          "path": "runs/reference/2c3d1c-e94766-278cd6-a9a47e-8c7ef2-cd3fcd-faf123-f8c37b-47d9f7-df6378-9769.png",
+          "sha256": "2c3d1ce94766278cd6a9a47e8c7ef2cd3fcdfaf123f8c37b47d9f7df63789769"
+        }
+      ],
+      "ui_verified_scope": {
+        "result_path": "verification/2d5dbc-ff3361-6d6c4d-2c6080-c64592-3ada22-c3c04e-bfec97-cd7583-06ceda-b177.json",
+        "sha256": "0124d2e584ba5944f1d548330a76b14f59f179620e91eb94d809ce16f647c975",
+        "scope": "该关Lv75单次UI、奖励/体力/通行证库存核销及secret；分段接续，不外推重复或其他对象"
+      }
+    },
+    {
+      "name": "律定·势威之斧",
+      "evidence": "runs/reference/5673b3-c66f8a-6ec560-c5da48-d09c03-f9735b-0e9300-ff2635-576724-86406c-8c40.png",
+      "level": 75,
+      "cost": 20,
+      "material_ready": true,
+      "production_ready": true,
+      "availability": "open",
+      "observed_at": "2026-10-30T01:54:07.002134+08:00",
+      "material_evidence": [
+        {
+          "path": "runs/reference/22bb1f-30c949-922591-4facd5-7ab42c-485372-ac19c4-27711a-664257-e4cfa9-788c.png",
+          "sha256": "22bb1f30c9499225914facd57ab42c485372ac19c427711a664257e4cfa9788c"
+        },
+        {
+          "path": "runs/reference/c3ffc3-ace1f8-126dba-7d583f-acf25d-a125e8-332843-eb92f8-a53132-6efd2d-0872.png",
+          "sha256": "c3ffc3ace1f8126dba7d583facf25da125e8332843eb92f8a531326efd2d0872"
+        },
+        {
+          "path": "runs/reference/4b24f8-2e5296-cc5e42-74ad4b-0b0389-3ad71c-afab90-e3cb2c-6bd4ec-196281-b025.png",
+          "sha256": "4b24f82e5296cc5e4274ad4b0b03893ad71cafab90e3cb2c6bd4ec196281b025"
+        },
+        {
+          "path": "runs/reference/e7892d-b10eb2-91c265-064471-0f9818-eae43d-55965b-4da6af-01e27f-fbc051-76f1.png",
+          "sha256": "e7892db10eb291c2650644710f9818eae43d55965b4da6af01e27ffbc05176f1"
+        }
+      ],
+      "ui_verified_scope": {
+        "result_path": "verification/dc8154-925860-89faf0-35a4f6-4a0ff4-5fc07f-995517-552cfe-0363cc-bbdff4-db4d.json",
+        "sha256": "64f973f304e28445fab65cb2ef2a27a03b8c48beb9f121ba4a9a3b4b0aee10c3",
+        "scope": "该关Lv75单次UI、奖励/体力/通行证库存核销及secret；分段接续，不外推重复或其他对象"
+      }
+    },
+    {
+      "name": "律定·荣耀之剑",
+      "evidence": "runs/reference/5673b3-c66f8a-6ec560-c5da48-d09c03-f9735b-0e9300-ff2635-576724-86406c-8c40.png",
+      "level": 75,
+      "cost": 20,
+      "material_ready": true,
+      "production_ready": false,
+      "availability": "open",
+      "observed_at": "2026-10-30T01:54:07.002134+08:00",
+      "material_evidence": [
+        {
+          "path": "runs/reference/6e4efc-abe0a4-97c3bb-2ca9db-5d8dee-cb3d45-5680b6-ae26d5-97bb7b-ce96e0-dc1f.png",
+          "sha256": "6e4efcabe0a497c3bb2ca9db5d8deecb3d455680b6ae26d597bb7bce96e0dc1f"
+        },
+        {
+          "path": "runs/reference/69c8f7-49dced-2d2aab-6685ba-bb4124-2b9f8c-ecc850-35ccda-073c04-4307cf-4874.png",
+          "sha256": "69c8f749dced2d2aab6685babb41242b9f8cecc85035ccda073c044307cf4874"
+        },
+        {
+          "path": "runs/reference/3d2a51-a12ddb-9d4af3-d888a8-7c0cf8-a3071b-574140-b67f47-f35838-cc5290-a82b.png",
+          "sha256": "3d2a51a12ddb9d4af3d888a87c0cf8a3071b574140b67f47f35838cc5290a82b"
+        },
+        {
+          "path": "runs/reference/1fce6e-f24e72-172176-a18af7-478996-b5a4fc-98dc16-5485ff-94b475-6460fe-e266.png",
+          "sha256": "1fce6ef24e72172176a18af7478996b5a4fc98dc165485ff94b4756460fee266"
+        }
+      ],
+      "zero_bonus_observation": {
+        "result_path": "verification/ecbb50-c63f95-9bbcae-b2d318-631097-c688bb-dd0ef8-e2bffa-ed2b98-b761b5-a5af.json",
+        "sha256": "feb51adbfa6cea011eddc9edb0d640ef215fe16dfcaa46c0a9ba2616c84b11df",
+        "scope": "额外零每日奖励券扫记录；不作为日常非零正式UI通过，不启用零奖励模式"
+      }
+    },
+    {
+      "name": "律定·晦暗之匕",
+      "evidence": "runs/reference/5673b3-c66f8a-6ec560-c5da48-d09c03-f9735b-0e9300-ff2635-576724-86406c-8c40.png",
+      "level": 75,
+      "cost": 20,
+      "material_ready": true,
+      "production_ready": false,
+      "availability": "open",
+      "observed_at": "2026-10-30T01:54:07.002134+08:00",
+      "material_evidence": [
+        {
+          "path": "runs/reference/42a3fb-d91747-a0bd53-e2b9fd-901b3a-6fab4e-9a29e3-26a155-0a7d95-3c890e-2026.png",
+          "sha256": "42a3fbd91747a0bd53e2b9fd901b3a6fab4e9a29e326a1550a7d953c890e2026"
+        },
+        {
+          "path": "runs/reference/ca1f3f-5d85b7-804bd1-777e81-83109f-f8c019-d5703f-807944-2a1efb-bbbc1c-9b3f.png",
+          "sha256": "ca1f3f5d85b7804bd1777e8183109ff8c019d5703f8079442a1efbbbbc1c9b3f"
+        },
+        {
+          "path": "runs/reference/21a4af-69bd31-049c86-c5f910-4267f5-359ee9-ed8842-d96a6c-49f5a0-81e61c-da3b.png",
+          "sha256": "21a4af69bd31049c86c5f9104267f5359ee9ed8842d96a6c49f5a081e61cda3b"
+        },
+        {
+          "path": "runs/reference/7bd5c9-dd2e5d-959837-d4bb26-804484-54b68c-8355b5-6b177e-f6a69c-e521b2-fdb4.png",
+          "sha256": "7bd5c9dd2e5d959837d4bb2680448454b68c8355b56b177ef6a69ce521b2fdb4"
+        }
+      ],
+      "zero_bonus_observation": {
+        "result_path": "verification/9fff12-bf117f-4a8d10-3a1d19-48e4ae-f0b9e9-5c7089-339ef9-2b3e8a-5654d1-95e9.json",
+        "sha256": "318fe8842cc8066a2ee187a09cc293416522f6fa048615b56485b286e6453f58",
+        "scope": "额外零每日奖励券扫记录；不作为日常非零正式UI通过，不启用零奖励模式"
+      }
+    },
+    {
+      "name": "律定·慈爱之锤",
+      "evidence": "runs/reference/5673b3-c66f8a-6ec560-c5da48-d09c03-f9735b-0e9300-ff2635-576724-86406c-8c40.png",
+      "level": 75,
+      "cost": 20,
+      "material_ready": true,
+      "production_ready": false,
+      "availability": "open",
+      "observed_at": "2026-10-30T01:54:07.002134+08:00",
+      "material_evidence": [
+        {
+          "path": "runs/reference/534a60-5eda31-c5dfef-a8a8e7-4a8a8b-3a946e-161eb3-0f7f2e-eb2edc-71d768-3a42.png",
+          "sha256": "534a605eda31c5dfefa8a8e74a8a8b3a946e161eb30f7f2eeb2edc71d7683a42"
+        },
+        {
+          "path": "runs/reference/4d040d-3b93a3-581644-7cbea3-2c087f-b353cd-ab06e2-abf34c-8c3ebf-762d70-6bb8.png",
+          "sha256": "4d040d3b93a35816447cbea32c087fb353cdab06e2abf34c8c3ebf762d706bb8"
+        },
+        {
+          "path": "runs/reference/92e132-8c0b0d-571ffb-b389eb-a45f14-3589c8-b6eb4f-4b6ae2-23f015-278c16-5e3c.png",
+          "sha256": "92e1328c0b0d571ffbb389eba45f143589c8b6eb4f4b6ae223f015278c165e3c"
+        },
+        {
+          "path": "runs/reference/1f1687-6b2742-5a814d-c6e90a-6d0776-3b5336-85af82-635286-291e61-8d5799-c952.png",
+          "sha256": "1f16876b27425a814dc6e90a6d07763b533685af82635286291e618d5799c952"
+        }
+      ],
+      "zero_bonus_observation": {
+        "result_path": "verification/cf86b7-2ca43d-2453eb-e883fd-d0f693-b65648-888a52-5a0fd6-26f02a-b175b2-6d61.json",
+        "sha256": "785678c40ee435fe6b218698dea89658bf40508b90b4c749db30d80bb13c787e",
+        "scope": "额外零每日奖励券扫记录；不作为日常非零正式UI通过，不启用零奖励模式"
+      }
+    },
+    {
+      "name": "律定·疾猛之弓",
+      "evidence": "runs/reference/98340c-3bd506-944955-3c1481-c8ddaa-b658af-8f9e3f-8f03d0-afb836-853acb-79d2.png",
+      "level": 75,
+      "cost": 20,
+      "material_ready": true,
+      "production_ready": false,
+      "availability": "open",
+      "observed_at": "2026-10-30T01:54:07.002134+08:00",
+      "material_evidence": [
+        {
+          "path": "runs/reference/4bc815-e8e615-55741f-28422e-44bdfb-cfdeb6-3865d6-df0afd-e39d1a-670b78-fbaa.png",
+          "sha256": "4bc815e8e61555741f28422e44bdfbcfdeb63865d6df0afde39d1a670b78fbaa"
+        },
+        {
+          "path": "runs/reference/c19b6c-b52b86-2d14b8-4ae3e5-47bef2-995a19-0889f2-7caff2-d17dd7-9d2dac-6f99.png",
+          "sha256": "c19b6cb52b862d14b84ae3e547bef2995a190889f27caff2d17dd79d2dac6f99"
+        },
+        {
+          "path": "runs/reference/e806e5-318c4d-7f50ef-49c6b5-2f3475-cd07cc-c99f52-a97575-4992a5-581568-fbce.png",
+          "sha256": "e806e5318c4d7f50ef49c6b52f3475cd07ccc99f52a975754992a5581568fbce"
+        },
+        {
+          "path": "runs/reference/32d401-5ad685-347395-cf022e-1db70b-6d2b89-c960d5-5a8cf6-d351aa-8c32c2-eb07.png",
+          "sha256": "32d4015ad685347395cf022e1db70b6d2b89c960d55a8cf6d351aa8c32c2eb07"
+        }
+      ],
+      "zero_bonus_observation": {
+        "result_path": "verification/d1b969-f610a2-97fda9-578303-403009-444815-e7c41f-648f7c-110f64-49d626-3e9b.json",
+        "sha256": "21ec95f53dea4d33226f2509127f3be27d0f22c2ef1b72b607fe96153241fff8",
+        "scope": "额外零每日奖励券扫记录；不作为日常非零正式UI通过，不启用零奖励模式"
+      }
+    },
+    {
+      "name": "律定·睿智之杖",
+      "evidence": "runs/reference/98340c-3bd506-944955-3c1481-c8ddaa-b658af-8f9e3f-8f03d0-afb836-853acb-79d2.png",
+      "level": 75,
+      "cost": 20,
+      "material_ready": true,
+      "production_ready": false,
+      "availability": "open",
+      "observed_at": "2026-10-30T01:54:07.002134+08:00",
+      "material_evidence": [
+        {
+          "path": "runs/reference/463604-8fb023-6d031d-e1c604-bb00ec-2a12ae-9aab8c-4ebcfc-681709-3432f1-a8fc.png",
+          "sha256": "4636048fb0236d031de1c604bb00ec2a12ae9aab8c4ebcfc6817093432f1a8fc"
+        },
+        {
+          "path": "runs/reference/ed7562-8c419f-bcf7aa-b9f8df-5e39da-35280e-197a92-6feab0-74a67d-67c0dc-ca81.png",
+          "sha256": "ed75628c419fbcf7aab9f8df5e39da35280e197a926feab074a67d67c0dcca81"
+        },
+        {
+          "path": "runs/reference/2c39ca-51b3fb-6b8084-ecf20a-08aa84-915b34-c44ce1-c1610b-13b27a-0e3efd-8b8e.png",
+          "sha256": "2c39ca51b3fb6b8084ecf20a08aa84915b34c44ce1c1610b13b27a0e3efd8b8e"
+        },
+        {
+          "path": "runs/reference/4828b8-f6909c-0d04fa-4ecbc7-1a1b0c-109806-16c152-60d98e-770d9d-570e41-4bfc.png",
+          "sha256": "4828b8f6909c0d04fa4ecbc71a1b0c10980616c15260d98e770d9d570e414bfc"
+        }
+      ],
+      "zero_bonus_observation": {
+        "result_path": "verification/11683d-368338-b28ed8-11cac9-ebbf80-e98860-7c720a-8e21f5-65e008-04b034-7eb5.json",
+        "sha256": "9ed2b09ad8852e73683c56ba53461c4bca06158747ecf3c02ca92ad1c1524d73",
+        "scope": "额外零每日奖励券扫记录；不作为日常非零正式UI通过，不启用零奖励模式"
+      }
+    },
+    {
+      "name": "律定·渊岳之铠",
+      "evidence": "runs/reference/98340c-3bd506-944955-3c1481-c8ddaa-b658af-8f9e3f-8f03d0-afb836-853acb-79d2.png",
+      "level": 75,
+      "cost": 20,
+      "material_ready": true,
+      "production_ready": false,
+      "availability": "open",
+      "observed_at": "2026-10-30T01:54:07.002134+08:00",
+      "material_evidence": [
+        {
+          "path": "runs/reference/e6614b-eede04-a4c539-ece814-94a9cb-372e17-ad9992-93393a-f9cb98-29e612-d5ab.png",
+          "sha256": "e6614beede04a4c539ece81494a9cb372e17ad999293393af9cb9829e612d5ab"
+        },
+        {
+          "path": "runs/reference/3f958b-43f2cd-dfc906-00d8c1-6f97df-52adbe-cec526-7b88c2-0768ed-44a2d6-dc89.png",
+          "sha256": "3f958b43f2cddfc90600d8c16f97df52adbecec5267b88c20768ed44a2d6dc89"
+        },
+        {
+          "path": "runs/reference/f50e79-9c4661-a826c1-6025b8-08fb01-ce4f32-c9944c-55d752-7989dd-b6b950-23ac.png",
+          "sha256": "f50e799c4661a826c16025b808fb01ce4f32c9944c55d7527989ddb6b95023ac"
+        },
+        {
+          "path": "runs/reference/70ccba-8bd2fb-26b98d-4d1661-a7e945-fb3e4d-3451fd-857541-88001b-5d6a8c-d180.png",
+          "sha256": "70ccba8bd2fb26b98d4d1661a7e945fb3e4d3451fd85754188001b5d6a8cd180"
+        }
+      ],
+      "zero_bonus_observation": {
+        "result_path": "verification/c31a4f-3e2ae8-16ab15-97de61-0ad8c6-3ee946-1e1a50-0d5d21-661860-4a5a51-9a23.json",
+        "sha256": "7419f23db9bb7e51b47c2338d127aa13090e3dcad00933751752ac7b51cc4190",
+        "scope": "额外零每日奖励券扫记录；不作为日常非零正式UI通过，不启用零奖励模式"
+      }
+    },
+    {
+      "name": "律定·轻灵之甲",
+      "evidence": "runs/reference/3665ab-98011b-6d965f-34d583-345e87-8c1e52-a57e61-be5bfc-86246a-5f2a05-a3cf.png",
+      "level": 75,
+      "cost": 20,
+      "material_ready": true,
+      "production_ready": false,
+      "availability": "open",
+      "observed_at": "2026-10-30T01:54:07.002134+08:00",
+      "material_evidence": [
+        {
+          "path": "runs/reference/c0ccde-bdc30f-da4f6e-019bd7-524c72-0ba268-829df5-1741e3-ab706c-548034-1545.png",
+          "sha256": "c0ccdebdc30fda4f6e019bd7524c720ba268829df51741e3ab706c5480341545"
+        },
+        {
+          "path": "runs/reference/970c13-f4d8a0-c0abba-33fc3c-12254b-3730de-6613b6-b0d810-6655c8-788fe9-c32d.png",
+          "sha256": "970c13f4d8a0c0abba33fc3c12254b3730de6613b6b0d8106655c8788fe9c32d"
+        },
+        {
+          "path": "runs/reference/1c7f41-129088-948dcb-1c3f1d-fc6b29-a2e28c-012371-e7c4f7-7b91d9-834a9a-afe7.png",
+          "sha256": "1c7f41129088948dcb1c3f1dfc6b29a2e28c012371e7c4f77b91d9834a9aafe7"
+        },
+        {
+          "path": "runs/reference/fc74a4-be7c49-5b5d8d-7d2715-3cf9d6-61200e-321e79-d75973-d78dde-ea5373-35aa.png",
+          "sha256": "fc74a4be7c495b5d8d7d27153cf9d661200e321e79d75973d78ddeea537335aa"
+        }
+      ],
+      "zero_bonus_observation": {
+        "result_path": "verification/2314d8-1ef01f-f46149-728eb4-3d0b11-e5c86b-18ffe5-409147-8b5525-d409dd-efa4.json",
+        "sha256": "1a115d36b9f1876d76598b3e08cee91f4b0a91c29592cc1ac2c2340d21a40fdd",
+        "scope": "额外零每日奖励券扫记录；不作为日常非零正式UI通过，不启用零奖励模式"
+      }
+    },
+    {
+      "name": "律定·护佑之羽",
+      "evidence": "runs/reference/3665ab-98011b-6d965f-34d583-345e87-8c1e52-a57e61-be5bfc-86246a-5f2a05-a3cf.png",
+      "level": 75,
+      "cost": 20,
+      "material_ready": true,
+      "production_ready": false,
+      "availability": "open",
+      "observed_at": "2026-10-30T01:54:07.002134+08:00",
+      "material_evidence": [
+        {
+          "path": "runs/reference/247fe1-fa2f86-4f77bd-cb333b-f88035-26e0fd-5e7070-2a1d11-4e3804-ff4d93-b8e4.png",
+          "sha256": "247fe1fa2f864f77bdcb333bf8803526e0fd5e70702a1d114e3804ff4d93b8e4"
+        },
+        {
+          "path": "runs/reference/a0a8f0-9716bb-74fc5a-85677e-bebe0e-550763-d019d1-408319-538336-5241c9-a305.png",
+          "sha256": "a0a8f09716bb74fc5a85677ebebe0e550763d019d14083195383365241c9a305"
+        },
+        {
+          "path": "runs/reference/7e54b6-3e54b9-b672cc-7f871f-86be9a-73d21b-d6aefc-573fbd-149372-4fcc0d-e140.png",
+          "sha256": "7e54b63e54b9b672cc7f871f86be9a73d21bd6aefc573fbd1493724fcc0de140"
+        },
+        {
+          "path": "runs/reference/86bcee-0f94fa-b87f1d-33b82d-ffcdbd-fcd098-ea2ee4-9e2a5a-7d938f-deca2e-74bf.png",
+          "sha256": "86bcee0f94fab87f1d33b82dffcdbdfcd098ea2ee49e2a5a7d938fdeca2e74bf"
+        }
+      ],
+      "zero_bonus_observation": {
+        "result_path": "verification/0f8f1d-bce44a-6f3aba-190a6b-c09e39-6ab989-6f43e3-d96061-4b9191-acf86b-d49d.json",
+        "sha256": "bff13be73b4b4bea21a65659d71ec9d273b559115ae6d392266f5086e3881fb5",
+        "scope": "额外零每日奖励券扫记录；不作为日常非零正式UI通过，不启用零奖励模式"
+      }
+    },
+    {
+      "name": "律定·坚毅之盔",
+      "evidence": "runs/reference/3665ab-98011b-6d965f-34d583-345e87-8c1e52-a57e61-be5bfc-86246a-5f2a05-a3cf.png",
+      "level": 75,
+      "cost": 20,
+      "material_ready": true,
+      "production_ready": false,
+      "availability": "open",
+      "observed_at": "2026-10-30T01:54:07.002134+08:00",
+      "material_evidence": [
+        {
+          "path": "runs/reference/1e860c-9773d9-e02e81-536427-fc28d9-e3c650-9dbf17-4befe8-65e7ca-4126a8-e45c.png",
+          "sha256": "1e860c9773d9e02e81536427fc28d9e3c6509dbf174befe865e7ca4126a8e45c"
+        },
+        {
+          "path": "runs/reference/274876-55537f-c1378c-d483f9-938a8b-b5be36-070218-a48ef6-a2de9f-c6fb2e-cca4.png",
+          "sha256": "27487655537fc1378cd483f9938a8bb5be36070218a48ef6a2de9fc6fb2ecca4"
+        },
+        {
+          "path": "runs/reference/1c07d7-d08615-2d85ee-1e41e9-f935f6-00615e-dc3198-ace3da-0f0f2a-61363e-01a8.png",
+          "sha256": "1c07d7d086152d85ee1e41e9f935f600615edc3198ace3da0f0f2a61363e01a8"
+        },
+        {
+          "path": "runs/reference/5ee443-ffb579-4de572-975ec5-357dc5-007e2a-c33d31-991578-475e43-30d891-8f81.png",
+          "sha256": "5ee443ffb5794de572975ec5357dc5007e2ac33d31991578475e4330d8918f81"
+        }
+      ],
+      "zero_bonus_observation": {
+        "result_path": "verification/5168a4-943adb-ab0a1f-0247cb-e98bf1-39260a-36fe23-6280bb-67c1b0-474450-7499.json",
+        "sha256": "37e2aa4fbebb4f648742be5c771b3ce4b16e2770f8ab999e3833b084fd5fce4d",
+        "scope": "额外零每日奖励券扫记录；不作为日常非零正式UI通过，不启用零奖励模式"
+      }
+    },
+    {
+      "name": "律定·迅捷之鍪",
+      "evidence": "runs/reference/3665ab-98011b-6d965f-34d583-345e87-8c1e52-a57e61-be5bfc-86246a-5f2a05-a3cf.png",
+      "raw_ocr": "律定·迅捷之整",
+      "corrected_by_user": "2026-10-29",
+      "level": 75,
+      "cost": 20,
+      "material_ready": true,
+      "production_ready": false,
+      "availability": "open",
+      "observed_at": "2026-10-30T01:54:07.002134+08:00",
+      "material_evidence": [
+        {
+          "path": "runs/reference/24c406-800e7e-8dc509-f328e9-7e7358-c74573-d0b6e4-3922f2-8a4548-bb2c8c-f4be.png",
+          "sha256": "24c406800e7e8dc509f328e97e7358c74573d0b6e43922f28a4548bb2c8cf4be"
+        },
+        {
+          "path": "runs/reference/df52d0-6e60ef-5981f3-b672a4-2c65b0-c75c5b-9433f1-c87661-f10585-02372e-faff.png",
+          "sha256": "df52d06e60ef5981f3b672a42c65b0c75c5b9433f1c87661f1058502372efaff"
+        },
+        {
+          "path": "runs/reference/a6485e-2f308e-689f00-90e7ca-28e381-482165-73374f-8f0a84-0b1282-2f5d4e-b0ea.png",
+          "sha256": "a6485e2f308e689f0090e7ca28e38148216573374f8f0a840b12822f5d4eb0ea"
+        },
+        {
+          "path": "runs/reference/de4bfc-06501a-42c01c-315f8a-c601a3-750c19-f15981-c87d95-5f693d-ed122f-b7cc.png",
+          "sha256": "de4bfc06501a42c01c315f8ac601a3750c19f15981c87d955f693ded122fb7cc"
+        }
+      ],
+      "zero_bonus_observation": {
+        "result_path": "verification/4768d2-a22779-fd54b4-a68133-b660b2-054a33-3b2009-721d32-6eea2a-700386-5d52.json",
+        "sha256": "e1751aad29e2f789874077cf04ce73bf5a49a9baabde560d386f40efed4f709d",
+        "scope": "额外零每日奖励券扫记录；不作为日常非零正式UI通过，不启用零奖励模式"
+      }
+    },
+    {
+      "name": "律定·虔信之冠",
+      "evidence": "runs/reference/631b4d-08b7bf-0623bd-28c8f8-dbc467-95a767-3b007d-a95d8b-d0535b-cd4bc2-34eb.png",
+      "level": 75,
+      "cost": 20,
+      "material_ready": true,
+      "production_ready": false,
+      "availability": "open",
+      "observed_at": "2026-10-30T01:54:07.002134+08:00",
+      "material_evidence": [
+        {
+          "path": "runs/reference/82f065-1a689b-4e09f5-8f99af-ec5c63-b31a62-a47d71-96891d-4c7e69-a35c4f-996a.png",
+          "sha256": "82f0651a689b4e09f58f99afec5c63b31a62a47d7196891d4c7e69a35c4f996a"
+        },
+        {
+          "path": "runs/reference/82629a-a9c359-8f3b5e-92782c-3679a0-8d33ff-a61372-dd1841-a4b155-617bf9-9e2d.png",
+          "sha256": "82629aa9c3598f3b5e92782c3679a08d33ffa61372dd1841a4b155617bf99e2d"
+        },
+        {
+          "path": "runs/reference/0649e8-78f637-82ee02-f43e08-eb5640-f675b7-5c8ff6-57377f-4469f9-75cc77-27ab.png",
+          "sha256": "0649e878f63782ee02f43e08eb5640f675b75c8ff657377f4469f975cc7727ab"
+        },
+        {
+          "path": "runs/reference/c04cc7-77e382-2cd24f-73b738-4e8f75-5d113d-801aa7-bd9a80-b053fa-e599fd-472f.png",
+          "sha256": "c04cc777e3822cd24f73b7384e8f755d113d801aa7bd9a80b053fae599fd472f"
+        }
+      ],
+      "zero_bonus_observation": {
+        "result_path": "verification/0cdcd0-6637ad-4c815c-e0e45f-9fc298-316333-9046b6-6fce92-515326-c37e7c-72f1.json",
+        "sha256": "e3ed3e4b8d1eebb6755dab36ccb9e53849ff11c3e22e0c99a61e2b9deb3059ca",
+        "scope": "额外零每日奖励券扫记录；不作为日常非零正式UI通过，不启用零奖励模式"
+      }
+    }
+  ],
+  "card_ready": true,
+  "stage_ready": true,
+  "sweep_page_ready": true,
+  "reward_rule_ready": true,
+  "zero_rule_ready": true,
+  "return_ready": true,
+  "consume_ready": false,
+  "captures": [
+    {
+      "path": "runs/reference/ec7a71-37cc4e-f19daf-60ea23-b58f3b-54c930-a9259f-09074e-b10f94-2a810c-797c.png",
+      "sha256": "ec7a7137cc4ef19daf60ea23b58f3b54c930a9259f09074eb10f942a810c797c"
+    },
+    {
+      "path": "runs/reference/03de76-9ec27f-8c8cbb-fd3e46-cdc53a-323e52-1c81c7-5872ca-0a51ee-4c9855-5f9f.png",
+      "sha256": "03de769ec27f8c8cbbfd3e46cdc53a323e521c81c75872ca0a51ee4c98555f9f"
+    },
+    {
+      "path": "runs/reference/851545-db7227-11dae7-c1981e-3d0c7d-d63c14-2a16cc-371d56-eb8c04-3b2ebd-b916.png",
+      "sha256": "851545db722711dae7c1981e3d0c7dd63c142a16cc371d56eb8c043b2ebdb916"
+    },
+    {
+      "path": "runs/reference/a2ba96-e5d82d-963616-a8048a-924185-593f8c-d7bbfe-1aeb4e-c99e06-eefb18-6823.png",
+      "sha256": "a2ba96e5d82d963616a8048a924185593f8cd7bbfe1aeb4ec99e06eefb186823"
+    }
+  ],
+  "production_templates": {
+    "menu": "mod_01_08/menu_reviewed.png",
+    "confirm": "mod_01_08/confirm_reviewed.png",
+    "result": "mod_01_08/result_reviewed.png",
+    "repeat": "mod_01_08/repeat_reviewed.png",
+    "dismiss": "mod_01_08/dismiss_reviewed.png",
+    "sweep": "mod_01_08/sweep_blue.png",
+    "sweep_ticket": "mod_01_08/sweep_ticket_reviewed.png"
+  },
+  "production_port_implemented": true,
+  "production_port_ready": true,
+  "repeat_ready": false,
+  "batch_reentry_ready": true,
+  "preview_scope": "13关素材已验",
+  "derived_assets": [
+    {
+      "path": "resource/image/mod_01_08/menu_reviewed.png",
+      "sha256": "e9d56b7313bc1486caf8ad761b38884d7377b9d147677a47f03147c142f52098",
+      "source": "runs/reference/ec7a71-37cc4e-f19daf-60ea23-b58f3b-54c930-a9259f-09074e-b10f94-2a810c-797c.png",
+      "source_sha256": "ec7a7137cc4ef19daf60ea23b58f3b54c930a9259f09074eb10f942a810c797c",
+      "crop": [
+        680,
+        345,
+        230,
+        65
+      ],
+      "environment": {
+        "width": 1280,
+        "height": 720,
+        "base_width": 720,
+        "base_height": 1280,
+        "dpi": 320
+      }
+    },
+    {
+      "path": "resource/image/mod_01_08/confirm_reviewed.png",
+      "sha256": "bcd4a28e8c7ea5c981d1ea82ddff01bde50f2477b7a0575a34c79ada57ae2cb6",
+      "source": "runs/reference/03de76-9ec27f-8c8cbb-fd3e46-cdc53a-323e52-1c81c7-5872ca-0a51ee-4c9855-5f9f.png",
+      "source_sha256": "03de769ec27f8c8cbbfd3e46cdc53a323e521c81c75872ca0a51ee4c98555f9f",
+      "crop": [
+        688,
+        438,
+        111,
+        38
+      ],
+      "environment": {
+        "width": 1280,
+        "height": 720,
+        "base_width": 720,
+        "base_height": 1280,
+        "dpi": 320
+      }
+    },
+    {
+      "path": "resource/image/mod_01_08/result_reviewed.png",
+      "sha256": "06f9340af5aff976b3ee12af904ab610557aade0356241c5d76d78c5af8aee65",
+      "source": "runs/reference/851545-db7227-11dae7-c1981e-3d0c7d-d63c14-2a16cc-371d56-eb8c04-3b2ebd-b916.png",
+      "source_sha256": "851545db722711dae7c1981e3d0c7dd63c142a16cc371d56eb8c043b2ebdb916",
+      "crop": [
+        559,
+        80,
+        164,
+        42
+      ],
+      "environment": {
+        "width": 1280,
+        "height": 720,
+        "base_width": 720,
+        "base_height": 1280,
+        "dpi": 320
+      }
+    },
+    {
+      "path": "resource/image/mod_01_08/repeat_reviewed.png",
+      "sha256": "7132625e8055e31eb667719c70b3cb0bcdb263daef56e7f0ba34e70e86c84aa6",
+      "source": "runs/reference/851545-db7227-11dae7-c1981e-3d0c7d-d63c14-2a16cc-371d56-eb8c04-3b2ebd-b916.png",
+      "source_sha256": "851545db722711dae7c1981e3d0c7dd63c142a16cc371d56eb8c043b2ebdb916",
+      "crop": [
+        697,
+        561,
+        101,
+        36
+      ],
+      "environment": {
+        "width": 1280,
+        "height": 720,
+        "base_width": 720,
+        "base_height": 1280,
+        "dpi": 320
+      }
+    },
+    {
+      "path": "resource/image/mod_01_08/dismiss_reviewed.png",
+      "sha256": "ec0051560b384453a80049482678f76aa30b1fcb6396a650f231069955d514ab",
+      "source": "runs/reference/851545-db7227-11dae7-c1981e-3d0c7d-d63c14-2a16cc-371d56-eb8c04-3b2ebd-b916.png",
+      "source_sha256": "851545db722711dae7c1981e3d0c7dd63c142a16cc371d56eb8c043b2ebdb916",
+      "crop": [
+        482,
+        562,
+        98,
+        34
+      ],
+      "environment": {
+        "width": 1280,
+        "height": 720,
+        "base_width": 720,
+        "base_height": 1280,
+        "dpi": 320
+      }
+    },
+    {
+      "path": "resource/image/mod_01_08/sweep_blue.png",
+      "sha256": "8b52b610b8fd54b16a0e54356d8b14e8e1947df682dc9f20f9c7092c8249ae79",
+      "source": "runs/reference/a2ba96-e5d82d-963616-a8048a-924185-593f8c-d7bbfe-1aeb4e-c99e06-eefb18-6823.png",
+      "source_sha256": "a2ba96e5d82d963616a8048a924185593f8cd7bbfe1aeb4ec99e06eefb186823",
+      "crop": [
+        701,
+        650,
+        112,
+        35
+      ],
+      "environment": {
+        "width": 1280,
+        "height": 720,
+        "base_width": 720,
+        "base_height": 1280,
+        "dpi": 320
+      }
+    },
+    {
+      "path": "resource/image/mod_01_08/sweep_ticket_reviewed.png",
+      "sha256": "1bc013f4fa81447579f93a68e2e9e1cd79abb1e3fb4352dc3623f4d15d7b608b",
+      "source": "runs/reference/2fc1f7-5a71ae-864810-d610d7-f154bd-071c6b-488259-892bd5-22f640-b78f7e-6fd2.png",
+      "source_sha256": "2fc1f75a71ae864810d610d7f154bd071c6b488259892bd522f640b78f7e6fd2",
+      "crop": [
+        770,
+        643,
+        137,
+        44
+      ],
+      "environment": {
+        "width": 1280,
+        "height": 720,
+        "base_width": 720,
+        "base_height": 1280,
+        "dpi": 320
+      }
+    }
+  ],
+  "execution_scope": "两关分别单次UI已验·分段接续",
+  "ui_verified_scope": {
+    "result_path": "verification/2d5dbc-ff3361-6d6c4d-2c6080-c64592-3ada22-c3c04e-bfec97-cd7583-06ceda-b177.json",
+    "sha256": "0124d2e584ba5944f1d548330a76b14f59f179620e91eb94d809ce16f647c975",
+    "scope": "锋锐之枪Lv75单次，奖励/体力/券三项核销及secret；不外推势威之斧"
+  },
+  "zero_bonus_repeat_observed": true
+}

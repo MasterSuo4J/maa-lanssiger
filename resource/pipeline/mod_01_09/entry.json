@@ -1,0 +1,77 @@
+{
+  "MOD_01_09_Entry": {
+    "next": [
+      "MOD_01_09_ListCard"
+    ],
+    "timeout": 3000,
+    "post_delay": 0
+  },
+  "MOD_01_09_ListCard": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "mod_01_09/card_title.png"
+    ],
+    "roi": [
+      350,
+      70,
+      370,
+      600
+    ],
+    "threshold": [
+      0.93
+    ],
+    "action": "DoNothing",
+    "next": []
+  },
+  "MOD_01_09_PageTitle": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "mod_01_09/page_title.png"
+    ],
+    "roi": [
+      970,
+      0,
+      310,
+      90
+    ],
+    "threshold": [
+      0.96
+    ],
+    "action": "DoNothing",
+    "next": []
+  },
+  "MOD_01_09_PageBack": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "mod_01_09/page_back.png"
+    ],
+    "roi": [
+      0,
+      0,
+      150,
+      90
+    ],
+    "threshold": [
+      0.96
+    ],
+    "action": "DoNothing",
+    "next": []
+  },
+  "MOD_01_09_GrayButton": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "mod_01_09/gray_button.png"
+    ],
+    "roi": [
+      1134,
+      574,
+      146,
+      146
+    ],
+    "threshold": [
+      0.97
+    ],
+    "action": "DoNothing",
+    "next": []
+  }
+}

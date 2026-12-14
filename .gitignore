@@ -1,0 +1,36 @@
+# Personal settings, activity and diagnostics
+/config.json
+/configs/*
+!/configs/ui/
+/configs/ui/*
+!/configs/ui/example-default-three-v3.json
+/runs/
+/debug/
+*.jsonl
+*.log
+*.lock
+*.tmp
+.env
+.env.*
+
+# Downloaded OCR weights and dictionary
+/resource/model/ocr/*.onnx
+/resource/model/ocr/keys.txt
+*.part
+
+# Local tools and build output
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+/build/
+/dist/
+/runtime/
+*.exe
+*.zip
+*.7z

@@ -1,0 +1,672 @@
+{
+  "task_id": "MOD-01-02",
+  "verified_environment": {
+    "width": 720,
+    "height": 1280,
+    "dpi": 320
+  },
+  "target": "魔物训练十一阶",
+  "reward_total": 3,
+  "stamina_cost": 10,
+  "preview_ready": true,
+  "menu_close_verified": true,
+  "rules_confirmed": true,
+  "consume_ready": true,
+  "pending": "Verified current magic-training eleven/Lv65 path in segments. Other training types, different reward denominators, non-daily navigation, real disconnect/stop and low-stamina/device-negative states remain unverified.",
+  "selectors": {
+    "training_card": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_02/training_card.png"
+      ],
+      "roi": [
+        325,
+        250,
+        645,
+        165
+      ],
+      "threshold": [
+        0.95
+      ]
+    },
+    "training": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_02/training_title.png"
+      ],
+      "roi": [
+        1085,
+        0,
+        195,
+        100
+      ],
+      "threshold": [
+        0.95
+      ]
+    },
+    "target_name": {
+      "recognition": "OCR",
+      "roi": [
+        450,
+        95,
+        735,
+        580
+      ],
+      "threshold": 0.9,
+      "expected": [
+        "^魔物训练十一阶$"
+      ]
+    },
+    "target_row": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_02/target_row.png"
+      ],
+      "roi": [
+        675,
+        510,
+        225,
+        65
+      ],
+      "threshold": [
+        0.95
+      ]
+    },
+    "target_ball": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_02/target_ball.png"
+      ],
+      "roi": [
+        938,
+        515,
+        55,
+        62
+      ],
+      "threshold": [
+        0.95
+      ]
+    },
+    "sweep_menu": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_02/blessing_menu.png"
+      ],
+      "roi": [
+        695,
+        345,
+        210,
+        65
+      ],
+      "threshold": [
+        0.95
+      ]
+    },
+    "stamina_icon": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_02/stamina_icon.png"
+      ],
+      "roi": [
+        1035,
+        515,
+        55,
+        60
+      ],
+      "threshold": [
+        0.95
+      ]
+    },
+    "list_reward": {
+      "recognition": "OCR",
+      "roi": [
+        904,
+        383,
+        54,
+        33
+      ],
+      "threshold": 0.9,
+      "only_rec": true
+    },
+    "reward": {
+      "recognition": "OCR",
+      "roi": [
+        665,
+        8,
+        66,
+        37
+      ],
+      "threshold": 0.9,
+      "only_rec": true
+    },
+    "stamina": {
+      "recognition": "OCR",
+      "roi": [
+        823,
+        8,
+        125,
+        37
+      ],
+      "threshold": 0.9,
+      "only_rec": true
+    },
+    "row_cost": {
+      "recognition": "OCR",
+      "roi": [
+        1088,
+        525,
+        44,
+        43
+      ],
+      "threshold": 0.9,
+      "only_rec": true
+    },
+    "confirmation": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_02/confirm_prompt.png"
+      ],
+      "roi": [
+        410,
+        295,
+        465,
+        70
+      ],
+      "threshold": [
+        0.95
+      ]
+    },
+    "confirmation_text": {
+      "recognition": "OCR",
+      "roi": [
+        370,
+        220,
+        540,
+        195
+      ],
+      "threshold": 0.85
+    },
+    "result": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_02/result_title.png"
+      ],
+      "roi": [
+        540,
+        65,
+        210,
+        75
+      ],
+      "threshold": [
+        0.95
+      ]
+    },
+    "result_stamina_icon": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_02/result_stamina_icon.png"
+      ],
+      "roi": [
+        1035,
+        515,
+        55,
+        60
+      ],
+      "threshold": [
+        0.95
+      ]
+    }
+  },
+  "actions": {
+    "enter_training": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_02/training_card.png"
+      ],
+      "roi": [
+        325,
+        250,
+        645,
+        165
+      ],
+      "threshold": [
+        0.95
+      ],
+      "action": "Click"
+    },
+    "target_ball": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_02/target_ball.png"
+      ],
+      "roi": [
+        938,
+        515,
+        55,
+        62
+      ],
+      "threshold": [
+        0.95
+      ],
+      "action": "Click"
+    },
+    "close_menu": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_02/target_ball.png"
+      ],
+      "roi": [
+        938,
+        515,
+        55,
+        62
+      ],
+      "threshold": [
+        0.95
+      ],
+      "action": "Click"
+    },
+    "training_back": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_02/training_back.png"
+      ],
+      "roi": [
+        15,
+        0,
+        130,
+        75
+      ],
+      "threshold": [
+        0.95
+      ],
+      "action": "Click"
+    },
+    "sweep": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_02/sweep_button.png"
+      ],
+      "roi": [
+        690,
+        638,
+        155,
+        60
+      ],
+      "threshold": [
+        0.95
+      ],
+      "action": "Click"
+    },
+    "confirm": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_02/confirm_button.png"
+      ],
+      "roi": [
+        670,
+        420,
+        150,
+        75
+      ],
+      "threshold": [
+        0.95
+      ],
+      "action": "Click"
+    },
+    "cancel_confirmation": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_02/cancel_button.png"
+      ],
+      "roi": [
+        465,
+        420,
+        150,
+        75
+      ],
+      "threshold": [
+        0.95
+      ],
+      "action": "Click"
+    },
+    "dismiss_result": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_02/result_cancel.png"
+      ],
+      "roi": [
+        465,
+        540,
+        140,
+        75
+      ],
+      "threshold": [
+        0.95
+      ],
+      "action": "Click"
+    },
+    "repeat": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_02/repeat_button.png"
+      ],
+      "roi": [
+        680,
+        540,
+        145,
+        75
+      ],
+      "threshold": [
+        0.95
+      ],
+      "action": "Click"
+    }
+  },
+  "captures": [
+    {
+      "path": "runs/reference/ba8f9b-544e60-bbac63-2a8db5-b82acc-8bd810-4d00bc-1d2b5f-b3331a-f630b9-ff2e.png",
+      "sha256": "ba8f9b544e60bbac632a8db5b82acc8bd8104d00bc1d2b5fb3331af630b9ff2e"
+    },
+    {
+      "path": "runs/reference/ea0091-6a03f1-9836bb-546280-9b4fe5-d6318c-7408db-e168df-408879-539d5a-97c7.png",
+      "sha256": "ea00916a03f19836bb5462809b4fe5d6318c7408dbe168df408879539d5a97c7"
+    },
+    {
+      "path": "runs/reference/271767-5ba14d-1ea607-4c60fb-0f043f-fd0960-78140e-185edb-906481-ba5bf9-03ef.png",
+      "sha256": "2717675ba14d1ea6074c60fb0f043ffd096078140e185edb906481ba5bf903ef"
+    },
+    {
+      "path": "runs/reference/8516eb-4d67e4-f2b82f-3165ad-e13bcd-92485f-64abd8-9f0a7f-e71a44-cf34aa-b8d4.png",
+      "sha256": "8516eb4d67e4f2b82f3165ade13bcd92485f64abd89f0a7fe71a44cf34aab8d4"
+    },
+    {
+      "path": "runs/reference/ed5588-11c3d3-f9be05-281a17-c8522e-ddd708-693912-75671b-1affb4-4d0791-db70.png",
+      "sha256": "ed558811c3d3f9be05281a17c8522eddd70869391275671b1affb44d0791db70"
+    },
+    {
+      "path": "runs/reference/928e75-f811e6-b7c244-876219-e8061f-18c6f6-f6deac-9ef4c3-e97f7d-6a8dff-adf6.png",
+      "sha256": "928e75f811e6b7c244876219e8061f18c6f6f6deac9ef4c3e97f7d6a8dffadf6"
+    },
+    {
+      "path": "runs/reference/ef0e41-8b5adc-831bb3-b240f0-0f9048-a70618-54cac4-22738b-b4900d-b5b535-3a2a.png",
+      "sha256": "ef0e418b5adc831bb3b240f00f9048a7061854cac422738bb4900db5b5353a2a"
+    },
+    {
+      "path": "runs/reference/572853-23231e-1e16ef-dc1f10-5f7a86-ce00d1-008a1a-fa0bc8-d87bb4-8fc7d1-26bd.png",
+      "sha256": "57285323231e1e16efdc1f105f7a86ce00d1008a1afa0bc8d87bb48fc7d126bd"
+    },
+    {
+      "path": "runs/reference/1f4e35-86c070-aefc41-d24007-a8128a-0a1115-36bf7e-c646f2-64955b-8a3e37-0dbc.png",
+      "sha256": "1f4e3586c070aefc41d24007a8128a0a111536bf7ec646f264955b8a3e370dbc"
+    },
+    {
+      "path": "runs/reference/557f32-33c740-937d4c-6b4b6e-720e84-e14db2-c5069c-2c6252-61690f-995df7-16dd.png",
+      "sha256": "557f3233c740937d4c6b4b6e720e84e14db2c5069c2c625261690f995df716dd"
+    }
+  ],
+  "ignored_counter_rule": "User confirmed 2026-10-25: remaining/daily sweep count is not read and never participates in decisions.",
+  "confirmation_pattern": "是否确认要扫荡【魔物训练\\s*Lv\\.65】\\s*[?？]?",
+  "user_rules": "2026-10-25: ignore remaining sweep counters; zero daily reward skips, otherwise sweep to zero. No purchasing/refill. This verification is at most 3 sweeps/30 stamina.",
+  "repeat_path": "result",
+  "return_path_verified": true,
+  "stage_variants": {
+    "lancer_training_11": {
+      "name": "枪兵训练十一阶",
+      "level": 65,
+      "cost": 10,
+      "can_preview": true,
+      "can_execute": true,
+      "captures": [
+        {
+          "path": "runs/reference/e9a1a5-5233fe-2ff40d-f640cb-8059c7-a3b8b1-4305c7-69aa3e-afd2da-5a69f9-a623.png",
+          "sha256": "e9a1a55233fe2ff40df640cb8059c7a3b8b14305c769aa3eafd2da5a69f9a623"
+        },
+        {
+          "path": "runs/reference/64e8b1-250abf-e5619f-6848df-dd423b-882636-664849-d3a9ef-ffccf1-3f71fc-b651.png",
+          "sha256": "64e8b1250abfe5619f6848dfdd423b882636664849d3a9efffccf13f71fcb651"
+        },
+        {
+          "path": "runs/reference/046db3-dc881d-7322be-631d68-926e03-06a6ec-8f8d68-a3d7c4-491658-6e0d06-0129.png",
+          "sha256": "046db3dc881d7322be631d68926e0306a6ec8f8d68a3d7c44916586e0d060129"
+        },
+        {
+          "path": "runs/reference/449ee4-e2ea78-78c456-c1a98c-e211e7-08a5c0-61c4b2-5fdd7a-a16509-9682e8-8526.png",
+          "sha256": "449ee4e2ea7878c456c1a98ce211e708a5c061c4b25fdd7aa165099682e88526"
+        }
+      ],
+      "overrides": {
+        "target": "枪兵训练十一阶",
+        "reward_total": 2,
+        "confirmation_pattern": "是否确认要扫荡【枪兵训练\\s*Lv\\.65】\\s*[?？]?",
+        "selectors": {
+          "target_name": {
+            "recognition": "OCR",
+            "roi": [
+              450,
+              95,
+              735,
+              580
+            ],
+            "threshold": 0.9,
+            "expected": [
+              "^枪兵训练十一阶$"
+            ]
+          },
+          "target_row": {
+            "recognition": "TemplateMatch",
+            "template": [
+              "mod_01_02/lancer_target_row.png"
+            ],
+            "roi": [
+              675,
+              510,
+              225,
+              65
+            ],
+            "threshold": [
+              0.95
+            ]
+          },
+          "confirmation": {
+            "recognition": "TemplateMatch",
+            "template": [
+              "mod_01_02/lancer_confirm_prompt.png"
+            ],
+            "roi": [
+              410,
+              295,
+              465,
+              70
+            ],
+            "threshold": [
+              0.95
+            ]
+          },
+          "stamina": {
+            "recognition": "OCR",
+            "roi": [
+              825,
+              8,
+              112,
+              37
+            ],
+            "scale": 3,
+            "threshold": 0.9
+          }
+        }
+      }
+    },
+    "cavalry_training_11": {
+      "name": "骑兵训练十一阶",
+      "level": 65,
+      "cost": 10,
+      "can_preview": true,
+      "can_execute": true,
+      "captures": [
+        {
+          "path": "runs/reference/3852fe-dceb48-c027c6-705e86-5d1a82-80ae8e-fd5069-9114f5-df25ed-461911-9f2f.png",
+          "sha256": "3852fedceb48c027c6705e865d1a8280ae8efd50699114f5df25ed4619119f2f"
+        },
+        {
+          "path": "runs/reference/880afe-ecd374-e61716-ff0a05-a1ab50-832f52-b933ea-1f243b-22d352-62fd3e-c324.png",
+          "sha256": "880afeecd374e61716ff0a05a1ab50832f52b933ea1f243b22d35262fd3ec324"
+        },
+        {
+          "path": "runs/reference/ba9ee6-406d65-03f55c-0d5eb9-56348b-a318e5-f3c510-1b5245-741d5b-3212eb-a046.png",
+          "sha256": "ba9ee6406d6503f55c0d5eb956348ba318e5f3c5101b5245741d5b3212eba046"
+        }
+      ],
+      "overrides": {
+        "target": "骑兵训练十一阶",
+        "reward_total": 2,
+        "confirmation_pattern": "是否确认要扫荡【骑兵训练\\s*Lv\\.65】\\s*[?？]?",
+        "selectors": {
+          "target_name": {
+            "recognition": "OCR",
+            "roi": [
+              450,
+              95,
+              735,
+              580
+            ],
+            "threshold": 0.9,
+            "expected": [
+              "^骑兵训练十一阶$"
+            ]
+          },
+          "target_row": {
+            "recognition": "TemplateMatch",
+            "template": [
+              "mod_01_02/cavalry_target_row.png"
+            ],
+            "roi": [
+              675,
+              510,
+              225,
+              65
+            ],
+            "threshold": [
+              0.95
+            ]
+          },
+          "confirmation": {
+            "recognition": "TemplateMatch",
+            "template": [
+              "mod_01_02/cavalry_confirm_prompt.png"
+            ],
+            "roi": [
+              410,
+              295,
+              465,
+              70
+            ],
+            "threshold": [
+              0.95
+            ]
+          },
+          "stamina": {
+            "recognition": "OCR",
+            "roi": [
+              825,
+              8,
+              112,
+              37
+            ],
+            "scale": 3,
+            "threshold": 0.9
+          }
+        }
+      },
+      "ui_verified_scope": {
+        "result_path": "verification/f12274-6ea506-bf48d9-6982cb-3ae21d-167b77-356aff-1d89df-5ea889-852bb0-1a69.json",
+        "sha256": "863ca0020c4ae83789bf497411790538399888cabc52716f26de5f48e5a2a93b",
+        "scope": "骑兵连续执行及界面名称映射已复核"
+      }
+    }
+  },
+  "execution_scope": "骑兵连续已验·UI映射已复核",
+  "ui_verified_scope": {
+    "result_path": "verification/f12274-6ea506-bf48d9-6982cb-3ae21d-167b77-356aff-1d89df-5ea889-852bb0-1a69.json",
+    "sha256": "863ca0020c4ae83789bf497411790538399888cabc52716f26de5f48e5a2a93b",
+    "scope": "骑兵连续执行及界面名称映射已复核"
+  },
+  "derived_assets": [
+    {
+      "path": "resource/image/mod_01_02/lancer_target_row.png",
+      "sha256": "5103e6695b92a6a517b9392061d9725039509da022415b81c4b308f809b361a4",
+      "source": "runs/reference/e9a1a5-5233fe-2ff40d-f640cb-8059c7-a3b8b1-4305c7-69aa3e-afd2da-5a69f9-a623.png",
+      "source_sha256": "e9a1a55233fe2ff40df640cb8059c7a3b8b14305c769aa3eafd2da5a69f9a623",
+      "crop": [
+        690,
+        525,
+        190,
+        38
+      ],
+      "environment": {
+        "width": 1280,
+        "height": 720,
+        "base_width": 720,
+        "base_height": 1280,
+        "dpi": 320
+      }
+    },
+    {
+      "path": "resource/image/mod_01_02/lancer_confirm_prompt.png",
+      "sha256": "6c278f87f8d07b230c08248acd7a97adba91ea91326de46a6da4af4d837e53f6",
+      "source": "runs/reference/046db3-dc881d-7322be-631d68-926e03-06a6ec-8f8d68-a3d7c4-491658-6e0d06-0129.png",
+      "source_sha256": "046db3dc881d7322be631d68926e0306a6ec8f8d68a3d7c44916586e0d060129",
+      "crop": [
+        425,
+        315,
+        430,
+        32
+      ],
+      "environment": {
+        "width": 1280,
+        "height": 720,
+        "base_width": 720,
+        "base_height": 1280,
+        "dpi": 320
+      }
+    },
+    {
+      "path": "resource/image/mod_01_02/cavalry_target_row.png",
+      "sha256": "1ca8db52fa32125bfe195300ecfeac6d6f67e68b046d867df335c976567b60f7",
+      "source": "runs/reference/3852fe-dceb48-c027c6-705e86-5d1a82-80ae8e-fd5069-9114f5-df25ed-461911-9f2f.png",
+      "source_sha256": "3852fedceb48c027c6705e865d1a8280ae8efd50699114f5df25ed4619119f2f",
+      "crop": [
+        690,
+        525,
+        190,
+        38
+      ],
+      "environment": {
+        "width": 1280,
+        "height": 720,
+        "base_width": 720,
+        "base_height": 1280,
+        "dpi": 320
+      }
+    },
+    {
+      "path": "resource/image/mod_01_02/cavalry_confirm_prompt.png",
+      "sha256": "d814942156cffb4a0108c3f06d2eb3885a35f3cb7077f6c3d8aef5ca28d7a933",
+      "source": "runs/reference/ba9ee6-406d65-03f55c-0d5eb9-56348b-a318e5-f3c510-1b5245-741d5b-3212eb-a046.png",
+      "source_sha256": "ba9ee6406d6503f55c0d5eb956348ba318e5f3c5101b5245741d5b3212eba046",
+      "crop": [
+        420,
+        312,
+        440,
+        37
+      ],
+      "environment": {
+        "width": 1280,
+        "height": 720,
+        "base_width": 720,
+        "base_height": 1280,
+        "dpi": 320
+      }
+    }
+  ]
+}

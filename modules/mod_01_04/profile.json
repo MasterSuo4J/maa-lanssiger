@@ -1,0 +1,525 @@
+{
+  "task_id": "MOD-01-04",
+  "verified_environment": {
+    "width": 720,
+    "height": 1280,
+    "dpi": 320
+  },
+  "preview_ready": true,
+  "consume_ready": false,
+  "captures": [
+    {
+      "path": "runs/reference/a16506-d3e1fc-36e42c-b9fc19-235704-6dd973-18186a-07e322-3ed13e-55f02d-4b4e.png",
+      "sha256": "a16506d3e1fc36e42cb9fc192357046dd97318186a07e3223ed13e55f02d4b4e"
+    },
+    {
+      "path": "runs/reference/ed9596-3fe13d-28f45c-ccd15a-691b55-a8779d-2eda52-dbb54c-74017f-1758f2-4031.png",
+      "sha256": "ed95963fe13d28f45cccd15a691b55a8779d2eda52dbb54c74017f1758f24031"
+    },
+    {
+      "path": "runs/reference/c3ab51-38919f-5f5631-d6fb66-53ebff-549767-0eb3f8-be28d8-fd34b2-47de36-bc7e.png",
+      "sha256": "c3ab5138919f5f5631d6fb6653ebff5497670eb3f8be28d8fd34b247de36bc7e"
+    },
+    {
+      "path": "runs/reference/496181-f24b11-1288f8-948675-d15f59-aa8da8-507ee2-27be5f-99abd2-a9d4ba-a2ff.png",
+      "sha256": "496181f24b111288f8948675d15f59aa8da8507ee227be5f99abd2a9d4baa2ff"
+    },
+    {
+      "path": "runs/reference/4c8b3c-68f3ce-252cd0-567eae-2dbb23-c448e7-12b1c7-243a97-f47e1b-232ba1-932d.png",
+      "sha256": "4c8b3c68f3ce252cd0567eae2dbb23c448e712b1c7243a97f47e1b232ba1932d"
+    },
+    {
+      "path": "runs/reference/efbf28-2d6823-3f36d9-aa71ae-012baf-7ccb2c-74c165-a14dd3-7b9837-14705f-c385.png",
+      "sha256": "efbf282d68233f36d9aa71ae012baf7ccb2c74c165a14dd37b983714705fc385"
+    },
+    {
+      "path": "runs/reference/11a622-e37cc4-01f52f-69c625-95afbd-1dba90-378201-419f3b-16c1e4-8aa798-db9f.png",
+      "sha256": "11a622e37cc401f52f69c62595afbd1dba90378201419f3b16c1e48aa798db9f"
+    },
+    {
+      "path": "runs/reference/f42c32-3b4642-f9f9d4-2276ca-eb9bcf-c0e7fd-a63b9f-5ab093-3d2d35-ffa219-1e09.png",
+      "sha256": "f42c323b4642f9f9d42276caeb9bcfc0e7fda63b9f5ab0933d2d35ffa2191e09"
+    },
+    {
+      "path": "runs/reference/b596f7-7ce1c1-543f3e-bb7e5e-9dfc5e-c4cc3f-c312e9-324a5c-9fc7c3-8b6de9-9bcd.png",
+      "sha256": "b596f77ce1c1543f3ebb7e5e9dfc5ec4cc3fc312e9324a5c9fc7c38b6de99bcd"
+    },
+    {
+      "path": "runs/reference/a973fa-b8ef4a-7c50d1-851788-7bb920-e65f3f-18f9ef-a2f202-3610b4-a1397d-e866.png",
+      "sha256": "a973fab8ef4a7c50d18517887bb920e65f3f18f9efa2f2023610b4a1397de866"
+    },
+    {
+      "path": "runs/reference/753d5f-ee7194-25599e-12947a-23bff2-90dec9-d10786-fe8208-7af408-4ae09e-6c96.png",
+      "sha256": "753d5fee719425599e12947a23bff290dec9d10786fe82087af4084ae09e6c96"
+    },
+    {
+      "path": "runs/reference/619cf2-f2d83e-a0c245-5438d1-14b352-b48dd8-27a5b7-5b3e3e-bab7df-2d3745-1fb0.png",
+      "sha256": "619cf2f2d83ea0c2455438d114b352b48dd827a5b75b3e3ebab7df2d37451fb0"
+    },
+    {
+      "path": "runs/reference/fc5b08-5a8587-6ae3c5-20478f-247d36-486741-36b0d0-3143ba-13ac87-bf49fa-ac6f.png",
+      "sha256": "fc5b085a85876ae3c520478f247d3648674136b0d03143ba13ac87bf49faac6f"
+    },
+    {
+      "path": "runs/reference/c76452-1750b3-4045a6-0a2835-7c9816-518154-8529ef-ad056f-f85374-b815c3-d4eb.png",
+      "sha256": "c764521750b34045a60a28357c98165181548529efad056ff85374b815c3d4eb"
+    },
+    {
+      "path": "runs/reference/224720-ad0445-cdaceb-d8c115-cb6d88-e4da52-aedc1c-3c3ac0-3ab425-0af33d-8483.png",
+      "sha256": "224720ad0445cdacebd8c115cb6d88e4da52aedc1c3c3ac03ab4250af33d8483"
+    },
+    {
+      "path": "runs/reference/8095e3-10ab08-9baae9-3f7e19-b3d15f-11860a-58f784-0dfdcc-d569e1-6b64b6-8b82.png",
+      "sha256": "8095e310ab089baae93f7e19b3d15f11860a58f7840dfdccd569e16b64b68b82"
+    }
+  ],
+  "reward_max": 10,
+  "list_reward_aliases": {
+    "一": 1,
+    "I": 1
+  },
+  "reward_aliases": {
+    "一": 1
+  },
+  "card_reference_y": 283,
+  "scroll": [
+    650,
+    535,
+    650,
+    385,
+    500
+  ],
+  "reset_scroll": [
+    650,
+    230,
+    650,
+    600,
+    500
+  ],
+  "reset_swipes": 3,
+  "max_scrolls": 6,
+  "result_path": "dismiss_then_back",
+  "selectors": {
+    "sweep_disabled": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_04/sweep_disabled.png"
+      ],
+      "roi": [
+        820,
+        610,
+        180,
+        85
+      ],
+      "threshold": [
+        0.95
+      ]
+    },
+    "card": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_04/card_title.png"
+      ],
+      "roi": [
+        325,
+        75,
+        645,
+        620
+      ],
+      "threshold": [
+        0.9
+      ]
+    },
+    "key_icon": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_04/key_icon.png",
+        "mod_01_04/key_icon_core.png"
+      ],
+      "roi": [
+        900,
+        380,
+        45,
+        46
+      ],
+      "threshold": [
+        0.8,
+        0.95
+      ]
+    },
+    "list_reward": {
+      "recognition": "OCR",
+      "roi": [
+        830,
+        383,
+        131,
+        43
+      ],
+      "scale": 3,
+      "threshold": 0.2
+    },
+    "list_zero": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_04/list_zero.png",
+        "mod_01_04/list_zero_20261030.png"
+      ],
+      "roi": [
+        925,
+        384,
+        40,
+        46
+      ],
+      "threshold": [
+        0.95,
+        0.95
+      ]
+    },
+    "treasure": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_04/treasure_title.png"
+      ],
+      "roi": [
+        980,
+        0,
+        300,
+        90
+      ],
+      "threshold": [
+        0.95
+      ]
+    },
+    "treasure_reward": {
+      "recognition": "OCR",
+      "roi": [
+        680,
+        5,
+        58,
+        48
+      ],
+      "scale": 3,
+      "threshold": 0.2
+    },
+    "result": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_04/result_title.png"
+      ],
+      "roi": [
+        515,
+        55,
+        245,
+        95
+      ],
+      "threshold": [
+        0.95
+      ]
+    },
+    "result_reward": {
+      "recognition": "OCR",
+      "roi": [
+        680,
+        5,
+        58,
+        48
+      ],
+      "scale": 4,
+      "threshold": 0.2
+    },
+    "network_abnormal": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_04/network_abnormal.png"
+      ],
+      "roi": [
+        400,
+        235,
+        480,
+        110
+      ],
+      "threshold": [
+        0.95
+      ]
+    },
+    "announcement": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_04/announcement_title.png"
+      ],
+      "roi": [
+        730,
+        35,
+        200,
+        75
+      ],
+      "threshold": [
+        0.95
+      ]
+    },
+    "title_screen": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_04/title_logo.png"
+      ],
+      "roi": [
+        0,
+        0,
+        180,
+        110
+      ],
+      "threshold": [
+        0.95
+      ]
+    },
+    "list_reward_digit": {
+      "recognition": "OCR",
+      "roi": [
+        932,
+        391,
+        28,
+        27
+      ],
+      "scale": 3,
+      "threshold": 0.2,
+      "only_rec": true
+    }
+  },
+  "actions": {
+    "enter": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_04/card_title.png"
+      ],
+      "roi": [
+        325,
+        75,
+        645,
+        620
+      ],
+      "threshold": [
+        0.9
+      ],
+      "action": "Click",
+      "target_offset": [
+        20,
+        10,
+        -40,
+        -20
+      ]
+    },
+    "back": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_04/treasure_back.png"
+      ],
+      "roi": [
+        15,
+        0,
+        130,
+        75
+      ],
+      "threshold": [
+        0.95
+      ],
+      "action": "Click",
+      "target_offset": [
+        12,
+        8,
+        -24,
+        -16
+      ]
+    },
+    "sweep": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_04/sweep_button.png"
+      ],
+      "roi": [
+        820,
+        610,
+        180,
+        85
+      ],
+      "threshold": [
+        0.95
+      ],
+      "action": "Click",
+      "target_offset": [
+        18,
+        10,
+        -36,
+        -20
+      ]
+    },
+    "relogin": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_04/relogin_button.png"
+      ],
+      "roi": [
+        530,
+        345,
+        220,
+        100
+      ],
+      "threshold": [
+        0.95
+      ],
+      "action": "Click",
+      "target_offset": [
+        16,
+        8,
+        -32,
+        -16
+      ]
+    },
+    "close_announcement": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_04/announcement_close.png"
+      ],
+      "roi": [
+        1110,
+        35,
+        100,
+        90
+      ],
+      "threshold": [
+        0.95
+      ],
+      "action": "Click",
+      "target_offset": [
+        10,
+        8,
+        -20,
+        -16
+      ]
+    },
+    "start_game": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_04/start_game.png"
+      ],
+      "roi": [
+        530,
+        605,
+        215,
+        80
+      ],
+      "threshold": [
+        0.95
+      ],
+      "action": "Click",
+      "target_offset": [
+        15,
+        7,
+        -30,
+        -14
+      ]
+    },
+    "dismiss_result": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_04/dismiss_result.png"
+      ],
+      "roi": [
+        450,
+        530,
+        160,
+        100
+      ],
+      "threshold": [
+        0.95
+      ],
+      "action": "Click",
+      "target_offset": [
+        16,
+        10,
+        -32,
+        -20
+      ]
+    },
+    "repeat": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_04/repeat_button.png"
+      ],
+      "roi": [
+        665,
+        530,
+        165,
+        100
+      ],
+      "threshold": [
+        0.95
+      ],
+      "action": "Click",
+      "target_offset": [
+        16,
+        10,
+        -32,
+        -20
+      ]
+    }
+  },
+  "exit_paths": {
+    "result": [
+      "dismiss_result",
+      "back"
+    ]
+  },
+  "single_sweep_ready": true,
+  "repeat_ready": false,
+  "execution_scope": "最多单次",
+  "ui_verified_scope": {
+    "result_path": "verification/d81d84-674a8c-526d72-ac4c72-6764b9-a9c30d-542035-489ef9-c0a684-6f2e45-46e2.json",
+    "sha256": "d76d6e2b6a7ebc47cc178d4fcb4bd3e4d50e56d0e939a3a0e3c48d33ad725077",
+    "scope": "零次跳过已验证，消费已有单次核销"
+  },
+  "derived_assets": [
+    {
+      "path": "resource/image/mod_01_04/key_icon_core.png",
+      "sha256": "7e1ad00deed7252743eee01f53462a27be02ca51799febdd94e04583bf1dd325",
+      "source": "runs/reference/d69f0b-361307-b3379c-52a639-199c9e-2dbaa5-3b5c0e-4b5443-39020f-f58935-50f8.png",
+      "source_sha256": "d69f0b361307b3379c52a639199c9e2dbaa53b5c0e4b544339020ff5893550f8",
+      "crop": [
+        910,
+        461,
+        22,
+        28
+      ]
+    },
+    {
+      "path": "resource/image/mod_01_04/sweep_disabled.png",
+      "sha256": "ce6c96fe2743d8f37f15ec51d6778d6d959cabc114b566e6e0e54abc392fc6ec",
+      "source": "runs/reference/206506-2316fc-855003-8d0d44-1d7719-a3e311-57027b-da7492-04b525-503359-1293.png",
+      "source_sha256": "2065062316fc8550038d0d441d7719a3e31157027bda749204b5255033591293",
+      "crop": [
+        840,
+        618,
+        146,
+        62
+      ]
+    },
+    {
+      "path": "resource/image/mod_01_04/list_zero_20261030.png",
+      "sha256": "efe684a2c95eb98642713f52c4ecda9a7e8289394104a89bd71cea29392ff262",
+      "source": "runs/reference/a973fa-b8ef4a-7c50d1-851788-7bb920-e65f3f-18f9ef-a2f202-3610b4-a1397d-e866.png",
+      "source_sha256": "a973fab8ef4a7c50d18517887bb920e65f3f18f9efa2f2023610b4a1397de866",
+      "crop": [
+        936,
+        464,
+        18,
+        23
+      ],
+      "environment": {
+        "width": 1280,
+        "height": 720,
+        "base_width": 720,
+        "base_height": 1280,
+        "dpi": 320
+      }
+    }
+  ]
+}

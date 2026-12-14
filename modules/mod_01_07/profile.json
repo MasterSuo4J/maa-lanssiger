@@ -1,0 +1,149 @@
+{
+  "task_id": "MOD-01-07",
+  "card_ready": true,
+  "page_ready": true,
+  "sweep_ready": false,
+  "return_ready": true,
+  "card_template": "mod_01_07/card_title.png",
+  "card_threshold": 0.9,
+  "card_roi": [
+    325,
+    50,
+    650,
+    640
+  ],
+  "source_index": "resource/image/mod_01_07/index.json",
+  "stage_variants": {
+    "leviathan_lv70": {
+      "name": "利维艾尔",
+      "level": 70,
+      "cost": 20,
+      "can_preview": true,
+      "can_execute": true,
+      "captures": [
+        {
+          "path": "runs/reference/8acdb7-82cf39-3b6893-9875cf-bdaa53-21cbdc-8381a6-9b9489-7feada-13e8c1-af26.png",
+          "sha256": "8acdb782cf393b68939875cfbdaa5321cbdc8381a69b94897feada13e8c1af26"
+        },
+        {
+          "path": "runs/reference/9244c6-52e692-d9dde7-5ccea7-a4c0d7-6bc549-0d05af-38a3dc-7badad-56da4c-cf80.png",
+          "sha256": "9244c652e692d9dde75ccea7a4c0d76bc5490d05af38a3dc7badad56da4ccf80"
+        },
+        {
+          "path": "runs/reference/56de5f-eaa2fd-ececf9-fb092d-5a925a-5057e8-913dce-2f9e9d-874454-7e62a7-2c17.png",
+          "sha256": "56de5feaa2fdececf9fb092d5a925a5057e8913dce2f9e9d8744547e62a72c17"
+        }
+      ],
+      "overrides": {
+        "actual_stage_pattern": "利维艾尔",
+        "menu_button_template": "mod_01_07/menu_blue_leviathan.png",
+        "menu_button_roi": [
+          700,
+          635,
+          210,
+          70
+        ],
+        "sweep_ready": true,
+        "confirmation_phrase_template": "mod_01_07/leviathan_confirm_phrase.png"
+      },
+      "ui_verified_scope": {
+        "result_path": "verification/e0a273-3eb8d2-cf3327-ca4fc8-49bdcc-ad42a0-705aa8-14e489-ecd858-62890c-5a63.json",
+        "sha256": "fa5035b3eb9e68129af29b30542d24a6fcddb4f1ea941675ea7cc58714496f70",
+        "stage_key": "leviathan_lv70"
+      }
+    },
+    "scylla_lv70": {
+      "name": "斯库拉",
+      "level": 70,
+      "cost": 20,
+      "can_preview": true,
+      "can_execute": true,
+      "captures": [
+        {
+          "path": "runs/reference/9297cc-a9d8f8-ce3f36-eddf13-6e20c3-338251-14d05c-4a2795-f65a1b-5af59b-c906.png",
+          "sha256": "9297cca9d8f8ce3f36eddf136e20c333825114d05c4a2795f65a1b5af59bc906"
+        },
+        {
+          "path": "runs/reference/3081a5-5f4546-2d6aa2-ea931d-f1b684-9123f9-2bc9e2-a6631f-64f300-7aa0b3-a367.png",
+          "sha256": "3081a55f45462d6aa2ea931df1b6849123f92bc9e2a6631f64f3007aa0b3a367"
+        }
+      ],
+      "overrides": {
+        "actual_stage_pattern": "斯库拉",
+        "menu_button_template": "mod_01_07/menu_blue_leviathan.png",
+        "menu_button_roi": [
+          700,
+          635,
+          210,
+          70
+        ],
+        "sweep_ready": true,
+        "confirmation_phrase_template": "mod_01_07/scylla_confirm_phrase.png"
+      },
+      "ui_verified_scope": {
+        "result_path": "verification/e1c5da-01b385-7f0bbc-94e08d-e728a4-54ed70-bab8aa-760291-70ef28-a8e00d-643c.json",
+        "sha256": "a14313af0afb92540827cc9ef51ee4dfeb249eb6a5f8c58e957b8952b6956468",
+        "scope": "斯库拉单次执行、核销及返回秘境已验证"
+      }
+    }
+  },
+  "preview_scope": "按对象独立配置；斯库拉已验",
+  "derived_assets": [
+    {
+      "path": "resource/image/mod_01_07/menu_blue_leviathan.png",
+      "sha256": "d080b1384cd4d03ddda8a2223bdec637f16dd38810ad00213ad6c2ab7425321f",
+      "source": "runs/reference/8acdb7-82cf39-3b6893-9875cf-bdaa53-21cbdc-8381a6-9b9489-7feada-13e8c1-af26.png",
+      "source_sha256": "8acdb782cf393b68939875cfbdaa5321cbdc8381a69b94897feada13e8c1af26",
+      "crop": [
+        734,
+        649,
+        108,
+        37
+      ],
+      "environment": {
+        "width": 1280,
+        "height": 720,
+        "base_width": 720,
+        "base_height": 1280,
+        "dpi": 320
+      }
+    },
+    {
+      "path": "resource/image/mod_01_07/leviathan_confirm_phrase.png",
+      "sha256": "bafbdd0417281eace73bec2359d2b322f1b0e391e731eb2313eabeed6d3d6574",
+      "source": "runs/reference/56de5f-eaa2fd-ececf9-fb092d-5a925a-5057e8-913dce-2f9e9d-874454-7e62a7-2c17.png",
+      "source_sha256": "56de5feaa2fdececf9fb092d5a925a5057e8913dce2f9e9d8744547e62a72c17",
+      "crop": [
+        425,
+        315,
+        431,
+        33
+      ]
+    },
+    {
+      "path": "resource/image/mod_01_07/scylla_confirm_phrase.png",
+      "sha256": "90017f8b5107fde1bec02b6792c509c19ba8eb1c1e63b6e2da65d08a1d5801aa",
+      "source": "runs/reference/3081a5-5f4546-2d6aa2-ea931d-f1b684-9123f9-2bc9e2-a6631f-64f300-7aa0b3-a367.png",
+      "source_sha256": "3081a55f45462d6aa2ea931df1b6849123f92bc9e2a6631f64f3007aa0b3a367",
+      "crop": [
+        425,
+        315,
+        431,
+        33
+      ],
+      "environment": {
+        "width": 1280,
+        "height": 720,
+        "base_width": 720,
+        "base_height": 1280,
+        "dpi": 320
+      }
+    }
+  ],
+  "ui_verified_scope": {
+    "result_path": "verification/e1c5da-01b385-7f0bbc-94e08d-e728a4-54ed70-bab8aa-760291-70ef28-a8e00d-643c.json",
+    "sha256": "a14313af0afb92540827cc9ef51ee4dfeb249eb6a5f8c58e957b8952b6956468",
+    "scope": "斯库拉单次执行、核销及返回秘境已验证"
+  },
+  "execution_scope": "斯库拉单次UI已验"
+}

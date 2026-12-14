@@ -1,0 +1,150 @@
+{
+  "task_id": "MOD-05",
+  "operation": "arena_quick",
+  "verification": "真实非零速战与双态宝箱、单次完整调用至门票不足、world预览及home零门票退出已验证；多次连续最终版本及异常待验",
+  "templates": {
+    "entry_home": {
+      "template": "mod_05/entry_home.png",
+      "roi": [
+        250,
+        590,
+        250,
+        130
+      ],
+      "threshold": 0.9
+    },
+    "entry_world": {
+      "template": "mod_05/entry_world.png",
+      "roi": [
+        1130,
+        250,
+        150,
+        160
+      ],
+      "threshold": 0.9
+    },
+    "mode": {
+      "template": "mod_05/mode.png",
+      "roi": [
+        60,
+        240,
+        370,
+        140
+      ],
+      "threshold": 0.9
+    },
+    "list_title": {
+      "template": "mod_05/list_title.png",
+      "roi": [
+        450,
+        50,
+        420,
+        100
+      ],
+      "threshold": 0.9
+    },
+    "challenge": {
+      "template": "mod_05/challenge.png",
+      "roi": [
+        230,
+        440,
+        900,
+        145
+      ],
+      "threshold": 0.9
+    },
+    "quick": {
+      "template": "mod_05/quick.png",
+      "roi": [
+        280,
+        540,
+        260,
+        160
+      ],
+      "threshold": 0.9
+    },
+    "back": {
+      "template": "mod_05/back.png",
+      "roi": [
+        0,
+        0,
+        160,
+        90
+      ],
+      "threshold": 0.9
+    },
+    "chest": {
+      "template": "mod_05/chest.png",
+      "roi": [
+        450,
+        460,
+        350,
+        170
+      ],
+      "threshold": 0.87
+    },
+    "chest_closed": {
+      "template": "mod_05/chest_closed.png",
+      "roi": [
+        450,
+        220,
+        350,
+        270
+      ],
+      "threshold": 0.87
+    },
+    "windows_settlement_title": {
+      "template": "mod_05/windows_settlement_title.png",
+      "roi": [
+        480,
+        125,
+        330,
+        110
+      ],
+      "threshold": 0.95
+    },
+    "windows_continue": {
+      "template": "mod_05/windows_continue.png",
+      "roi": [
+        940,
+        620,
+        340,
+        100
+      ],
+      "threshold": 0.95
+    }
+  },
+  "target_roi": [
+    235,
+    380,
+    870,
+    180
+  ],
+  "menu_dismiss_box": [
+    160,
+    280,
+    40,
+    40
+  ],
+  "modes_dismiss_box": [
+    620,
+    20,
+    40,
+    30
+  ],
+  "settlement_titles": [
+    "速战结算"
+  ],
+  "result_prompts": [
+    "点击.*继续",
+    "点击.*关闭",
+    "点击.*返回",
+    "点击任意位置.*",
+    "点击屏幕.*"
+  ],
+  "result_recognition_note": "速战结算：真实标题＋继续提示；宝箱：真实宝箱前板模板＋继续提示。前景优先于背景挑战列表。",
+  "wait_seconds": 10,
+  "poll_seconds": 0.25,
+  "max_back_clicks": 8,
+  "max_result_panels": 4
+}

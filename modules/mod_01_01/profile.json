@@ -1,0 +1,778 @@
+{
+  "actions": {
+    "sweep": {
+      "recognition": "TemplateMatch",
+      "template": "mod_01_01/sweep_button.png",
+      "roi": [
+        690,
+        640,
+        155,
+        55
+      ],
+      "threshold": 0.9,
+      "action": "Click"
+    },
+    "confirm": {
+      "recognition": "TemplateMatch",
+      "template": "mod_01_01/confirm_button.png",
+      "roi": [
+        680,
+        425,
+        130,
+        65
+      ],
+      "threshold": 0.9,
+      "action": "Click"
+    },
+    "dismiss_result": {
+      "recognition": "TemplateMatch",
+      "template": "mod_01_01/result_cancel.png",
+      "roi": [
+        475,
+        548,
+        119,
+        65
+      ],
+      "threshold": 0.9,
+      "action": "Click"
+    },
+    "gym_back": {
+      "recognition": "TemplateMatch",
+      "template": "mod_01_01/gym_back.png",
+      "roi": [
+        15,
+        0,
+        125,
+        70
+      ],
+      "threshold": 0.9,
+      "action": "Click"
+    },
+    "repeat": {
+      "recognition": "TemplateMatch",
+      "template": "mod_01_01/repeat_button.png",
+      "roi": [
+        682,
+        548,
+        140,
+        68
+      ],
+      "threshold": 0.9,
+      "action": "Click"
+    },
+    "enter_gym": {
+      "recognition": "TemplateMatch",
+      "template": "mod_01_01/brother_card.png",
+      "roi": [
+        325,
+        80,
+        645,
+        165
+      ],
+      "threshold": 0.9,
+      "action": "Click"
+    },
+    "blessing_ball": {
+      "recognition": "TemplateMatch",
+      "template": "mod_01_01/lv75_ball.png",
+      "roi": [
+        930,
+        517,
+        62,
+        64
+      ],
+      "threshold": 0.9,
+      "action": "Click"
+    },
+    "select_stage_1": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_01/stage_1_enabled.png"
+      ],
+      "roi": [
+        90,
+        89,
+        345,
+        100
+      ],
+      "threshold": [
+        0.95
+      ],
+      "action": "Click"
+    },
+    "select_stage_2": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_01/stage_2_enabled.png"
+      ],
+      "roi": [
+        90,
+        194,
+        345,
+        100
+      ],
+      "threshold": [
+        0.95
+      ],
+      "action": "Click"
+    },
+    "select_stage_3": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_01/stage_3_enabled.png"
+      ],
+      "roi": [
+        90,
+        297,
+        345,
+        100
+      ],
+      "threshold": [
+        0.95
+      ],
+      "action": "Click"
+    },
+    "select_stage_4": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_01/stage_4_enabled.png"
+      ],
+      "roi": [
+        90,
+        401,
+        345,
+        100
+      ],
+      "threshold": [
+        0.95
+      ],
+      "action": "Click"
+    },
+    "select_stage_5": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_01/stage_5_enabled.png"
+      ],
+      "roi": [
+        90,
+        505,
+        345,
+        100
+      ],
+      "threshold": [
+        0.95
+      ],
+      "action": "Click"
+    },
+    "select_stage_6": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_01/stage_6_enabled.png"
+      ],
+      "roi": [
+        90,
+        608,
+        345,
+        100
+      ],
+      "threshold": [
+        0.95
+      ],
+      "action": "Click"
+    },
+    "sweep_ticket": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_01/sweep_ticket_button.png"
+      ],
+      "roi": [
+        773,
+        637,
+        145,
+        60
+      ],
+      "threshold": [
+        0.95
+      ],
+      "action": "Click"
+    }
+  },
+  "selectors": {
+    "confirmation": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_01/confirm_prompt.png"
+      ],
+      "roi": [
+        425,
+        280,
+        450,
+        100
+      ],
+      "threshold": [
+        0.9
+      ]
+    },
+    "cost": {
+      "recognition": "OCR",
+      "roi": [
+        1080,
+        532,
+        49,
+        36
+      ],
+      "threshold": 0.85,
+      "only_rec": true
+    },
+    "available_stamina": {
+      "recognition": "OCR",
+      "roi": [
+        825,
+        10,
+        146,
+        32
+      ],
+      "threshold": 0.85,
+      "only_rec": true
+    },
+    "confirmation_text": {
+      "recognition": "OCR",
+      "roi": [
+        400,
+        290,
+        480,
+        79
+      ],
+      "threshold": 0.7
+    },
+    "result": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_01/result_title.png"
+      ],
+      "roi": [
+        540,
+        65,
+        210,
+        75
+      ],
+      "threshold": [
+        0.9
+      ]
+    },
+    "result_reward": {
+      "recognition": "OCR",
+      "roi": [
+        660,
+        9,
+        50,
+        31
+      ],
+      "only_rec": true,
+      "threshold": 0.85
+    },
+    "list_reward": {
+      "recognition": "OCR",
+      "roi": [
+        907,
+        209,
+        52,
+        30
+      ],
+      "only_rec": true,
+      "threshold": 0.85
+    },
+    "gym": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_01/gym_title.png"
+      ],
+      "roi": [
+        1008,
+        0,
+        272,
+        85
+      ],
+      "threshold": [
+        0.9
+      ]
+    },
+    "target_row": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_01/lv75_row.png"
+      ],
+      "roi": [
+        470,
+        515,
+        450,
+        75
+      ],
+      "threshold": [
+        0.9
+      ]
+    },
+    "sweep_menu": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_01/blessing_menu.png"
+      ],
+      "roi": [
+        705,
+        348,
+        180,
+        60
+      ],
+      "threshold": [
+        0.9
+      ]
+    },
+    "current_anton": {
+      "recognition": "OCR",
+      "expected": [
+        "^安东的魔鬼训练$"
+      ],
+      "roi": [
+        710,
+        76,
+        220,
+        40
+      ],
+      "threshold": 0.85,
+      "only_rec": true
+    },
+    "selected_anton_border": {
+      "recognition": "ColorMatch",
+      "roi": [
+        93,
+        94,
+        5,
+        83
+      ],
+      "method": 40,
+      "lower": [
+        [
+          95,
+          100,
+          40
+        ]
+      ],
+      "upper": [
+        [
+          140,
+          255,
+          255
+        ]
+      ],
+      "count": 40
+    },
+    "stage_1_enabled": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_01/stage_1_enabled.png"
+      ],
+      "roi": [
+        90,
+        89,
+        345,
+        100
+      ],
+      "threshold": [
+        0.95
+      ]
+    },
+    "stage_1_selected": {
+      "recognition": "ColorMatch",
+      "roi": [
+        93,
+        94,
+        5,
+        83
+      ],
+      "method": 40,
+      "lower": [
+        [
+          95,
+          100,
+          40
+        ]
+      ],
+      "upper": [
+        [
+          140,
+          255,
+          255
+        ]
+      ],
+      "count": 40
+    },
+    "stage_2_enabled": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_01/stage_2_enabled.png"
+      ],
+      "roi": [
+        90,
+        194,
+        345,
+        100
+      ],
+      "threshold": [
+        0.95
+      ]
+    },
+    "stage_2_selected": {
+      "recognition": "ColorMatch",
+      "roi": [
+        93,
+        199,
+        5,
+        83
+      ],
+      "method": 40,
+      "lower": [
+        [
+          95,
+          100,
+          40
+        ]
+      ],
+      "upper": [
+        [
+          140,
+          255,
+          255
+        ]
+      ],
+      "count": 40
+    },
+    "stage_3_enabled": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_01/stage_3_enabled.png"
+      ],
+      "roi": [
+        90,
+        297,
+        345,
+        100
+      ],
+      "threshold": [
+        0.95
+      ]
+    },
+    "stage_3_selected": {
+      "recognition": "ColorMatch",
+      "roi": [
+        93,
+        302,
+        5,
+        83
+      ],
+      "method": 40,
+      "lower": [
+        [
+          95,
+          100,
+          40
+        ]
+      ],
+      "upper": [
+        [
+          140,
+          255,
+          255
+        ]
+      ],
+      "count": 40
+    },
+    "stage_4_enabled": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_01/stage_4_enabled.png"
+      ],
+      "roi": [
+        90,
+        401,
+        345,
+        100
+      ],
+      "threshold": [
+        0.95
+      ]
+    },
+    "stage_4_selected": {
+      "recognition": "ColorMatch",
+      "roi": [
+        93,
+        406,
+        5,
+        83
+      ],
+      "method": 40,
+      "lower": [
+        [
+          95,
+          100,
+          40
+        ]
+      ],
+      "upper": [
+        [
+          140,
+          255,
+          255
+        ]
+      ],
+      "count": 40
+    },
+    "stage_5_enabled": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_01/stage_5_enabled.png"
+      ],
+      "roi": [
+        90,
+        505,
+        345,
+        100
+      ],
+      "threshold": [
+        0.95
+      ]
+    },
+    "stage_5_selected": {
+      "recognition": "ColorMatch",
+      "roi": [
+        93,
+        510,
+        5,
+        83
+      ],
+      "method": 40,
+      "lower": [
+        [
+          95,
+          100,
+          40
+        ]
+      ],
+      "upper": [
+        [
+          140,
+          255,
+          255
+        ]
+      ],
+      "count": 40
+    },
+    "stage_6_enabled": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_01/stage_6_enabled.png"
+      ],
+      "roi": [
+        90,
+        608,
+        345,
+        100
+      ],
+      "threshold": [
+        0.95
+      ]
+    },
+    "stage_6_selected": {
+      "recognition": "ColorMatch",
+      "roi": [
+        93,
+        613,
+        5,
+        83
+      ],
+      "method": 40,
+      "lower": [
+        [
+          95,
+          100,
+          40
+        ]
+      ],
+      "upper": [
+        [
+          140,
+          255,
+          255
+        ]
+      ],
+      "count": 40
+    },
+    "lv75": {
+      "recognition": "OCR",
+      "roi": [
+        521,
+        535,
+        85,
+        31
+      ],
+      "only_rec": true,
+      "threshold": 0.85,
+      "expected": [
+        "^Lv\\.75$"
+      ]
+    },
+    "debug_confirmation": {
+      "recognition": "OCR",
+      "roi": [
+        400,
+        290,
+        480,
+        79
+      ],
+      "threshold": 0.7,
+      "expected": [
+        "^是否确认要扫荡【"
+      ]
+    },
+    "sweep_ticket": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "mod_01_01/sweep_ticket_button.png"
+      ],
+      "roi": [
+        773,
+        637,
+        145,
+        60
+      ],
+      "threshold": [
+        0.95
+      ]
+    },
+    "sweep_available": {
+      "recognition": "TemplateMatch",
+      "template": "mod_01_01/sweep_button.png",
+      "roi": [
+        690,
+        640,
+        155,
+        55
+      ],
+      "threshold": 0.9
+    }
+  },
+  "cost_pattern": "(\\d+)",
+  "available_stamina_pattern": "(\\d+)/150",
+  "confirmation_pattern": "是否确认要扫荡【安东的魔鬼训练\\nLv\\.75.*[?？]",
+  "task_id": "MOD-01-01",
+  "verified_environment": {
+    "width": 720,
+    "height": 1280,
+    "dpi": 320
+  },
+  "verified_stamina_cost": 20,
+  "capture_evidence": [
+    "runs/reference/ea1ef1-c5467c-9aee4d-03926b-7277f9-33fb0f-c02c71-4963ba-087e10-b1990c-aeb3.png",
+    "runs/reference/b6fc40-d4e1c4-b8c650-0b9748-e0d044-909c07-3b7e9a-65d62b-1c9969-5639e4-aaaf.png",
+    "runs/reference/637376-3e13e0-b27f58-0e723b-c4a6a4-d09098-01a65d-e7dc39-57ac8a-7afc9e-28a3.png",
+    "runs/reference/95d9fe-c103ad-245c46-4fdf63-393270-87ed01-ab29d6-4a9bbb-93bc3a-aa0a48-a511.png",
+    "runs/reference/38262b-55afa2-e66032-7354ae-772c36-2b6843-6a98f7-ca1c58-cd60d5-1219e2-f3b5.png",
+    "runs/reference/07a232-fd27dc-272516-331fd4-96ae54-d9c9d5-dd2513-f4c657-23e43d-df07df-6681.png",
+    "runs/reference/07a232-fd27dc-272516-331fd4-96ae54-d9c9d5-dd2513-f4c657-23e43d-df07df-6681.png",
+    "runs/reference/6eb10b-74ab47-43f4a0-b41b45-ad76bf-260ab8-aecf42-aaa3f1-489a95-43c797-af57.png",
+    "runs/reference/7c5e2c-116026-039f7d-166bed-e1c491-e1d48b-6a55d5-4574ac-ef64e3-72599b-3491.png",
+    "runs/reference/9364f0-cea15f-fd0dee-6cce23-9c3a80-993890-beb36d-7ef960-9bad37-1c26bc-4af6.png",
+    "runs/reference/829cbc-e06ada-8712d7-b3979a-9691df-3b0dab-aa4938-01245f-1a4a68-ab43c3-084c.png",
+    "runs/reference/5db616-b26013-ec3855-9e2af6-7022c1-a052e2-0be3bc-d49b2d-9ec182-7b08f0-2025.png",
+    "runs/reference/25a468-18959c-f494df-099b87-6052aa-7e3732-ad24d5-b615d6-c40226-9969b0-6847.png",
+    "runs/reference/119ac4-d13b14-5b83f9-4101c2-c828bc-9e3198-72972c-c8afec-e4d81f-63f4f2-3b9f.png",
+    "runs/reference/eeb397-0b8a0c-e039ab-d3a504-481fa3-4b77c0-857631-edaa5c-446e6d-177123-1b00.png",
+    "runs/reference/66dacf-df8124-3fed40-519125-e019f5-d60181-f0006a-25ec03-ee9195-63eb1f-55ca.png",
+    "runs/reference/2a1f4e-bfa3f2-75207e-8d704a-9fc3c2-3213ec-5ef316-4a2f8e-8f3ea7-6bc542-2204.png"
+  ],
+  "ready": true,
+  "list_ready": true,
+  "pending": "All six enabled selections verified; Anton normal reward sweeps and each other Lv75 debug settlement verified. Actual hamburger use/return path and gray state remain unverified.",
+  "repeat_path": "result",
+  "return_path": [
+    [
+      "result",
+      "dismiss_result"
+    ],
+    [
+      "gym",
+      "gym_back"
+    ]
+  ],
+  "stage_selectors": {
+    "安东的魔鬼训练": "select_stage_1",
+    "琼斯的秘技": "select_stage_2",
+    "逆袭之魂巴兰": "select_stage_3",
+    "自由的战士洛基": "select_stage_4",
+    "疾风之萨姆森": "select_stage_5",
+    "尼姆的慈爱之间": "select_stage_6"
+  },
+  "gray_selectors": {},
+  "enabled_selectors": {
+    "安东的魔鬼训练": "stage_1_enabled",
+    "琼斯的秘技": "stage_2_enabled",
+    "逆袭之魂巴兰": "stage_3_enabled",
+    "自由的战士洛基": "stage_4_enabled",
+    "疾风之萨姆森": "stage_5_enabled",
+    "尼姆的慈爱之间": "stage_6_enabled"
+  },
+  "current_stage_selectors": {
+    "安东的魔鬼训练": "stage_1_selected",
+    "琼斯的秘技": "stage_2_selected",
+    "逆袭之魂巴兰": "stage_3_selected",
+    "自由的战士洛基": "stage_4_selected",
+    "疾风之萨姆森": "stage_5_selected",
+    "尼姆的慈爱之间": "stage_6_selected"
+  },
+  "confirmation_aliases": {
+    "琼斯的秘技": [
+      "集中力！琼斯的秘技"
+    ],
+    "逆袭之魂巴兰": [
+      "逆袭之魂一巴兰"
+    ],
+    "自由的战士洛基": [
+      "自由的战士一洛基"
+    ]
+  },
+  "execution_scope": "4关正常UI消费已验",
+  "ui_verified_stages": [
+    "安东的魔鬼训练",
+    "琼斯的秘技",
+    "逆袭之魂巴兰",
+    "自由的战士洛基"
+  ],
+  "ui_verified_scope": {
+    "result_path": "verification/509781-99de20-88a502-2c28af-58dc42-e8462e-7434f1-362bd5-4459a3-ba3f19-243b.json",
+    "sha256": "a5ad48810663f1e0d48e51fc862f1d3124c75b3b258530efd8c612f380909b5c",
+    "scope": "多关正式执行、奖励用尽和计划余量不足"
+  },
+  "ui_stage_receipts": {
+    "逆袭之魂巴兰": {
+      "result_path": "verification/a76ea7-edd452-e8532a-8b1336-e10979-d231f3-70f342-2688e0-6eeb03-cd024c-d439.json",
+      "sha256": "463f2e0cd761634eb88ef351bb04b8b75e183d41e2dadb2ceddabf0cf9de210d",
+      "scope": "2026-10-31正常UI单次、共享奖励与secret换关"
+    },
+    "自由的战士洛基": {
+      "result_path": "verification/238186-7a44c8-dc29f3-7bf740-1a562a-e51839-bb2c12-ea71a4-eeedad-3ffb6a-05e3.json",
+      "sha256": "7106f1a105ee7478205184a267486615144f08f8e6103d71d9966b30fc45b24d",
+      "scope": "2026-10-31正常UI单次、共享奖励与secret换关"
+    }
+  },
+  "extra_zero_bonus_observations": {
+    "疾风之萨姆森": {
+      "result_path": "verification/8e2668-3221e6-664fd5-344926-0b7dd1-b17205-2fe5be-e854b4-e6f422-88feef-223e.json",
+      "sha256": "2939a34d048499b93442d3f5c18f1ae58bd043098e1ee7e8adedf073216fe832",
+      "scope": "额外零每日奖励券扫记录；不作为日常非零正式UI通过，不启用零奖励模式"
+    },
+    "尼姆的慈爱之间": {
+      "result_path": "verification/d435a3-c4bb46-050f4a-82e8ce-9c29c4-0298d1-1e00a9-710414-a1bce2-573237-1897.json",
+      "sha256": "2815452b7a924e7e6d24d798b97282894d6864b9df41a8f28dcca772b8939464",
+      "scope": "额外零每日奖励券扫记录；不作为日常非零正式UI通过，不启用零奖励模式"
+    }
+  }
+}

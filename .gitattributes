@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.png binary
+*.onnx binary
+# These files are verified byte for byte at runtime.
+verification/*.json -text
+resource/model/ocr/LICENSE -text

@@ -1,0 +1,86 @@
+{
+  "task_id": "MOD-01-09",
+  "environment": {
+    "base": [
+      720,
+      1280
+    ],
+    "dpi": 320,
+    "screenshot": [
+      1280,
+      720
+    ],
+    "runtime": "v5.12.3"
+  },
+  "assets": [
+    {
+      "name": "card_title",
+      "source": "runs/reference/ade343-b126fc-421278-7d9583-68a069-f09435-b2366b-570d84-3d55ec-7722ae-159c.png",
+      "source_sha256": "ade343b126fc4212787d958368a069f09435b2366b570d843d55ec7722ae159c",
+      "template": "resource/image/mod_01_09/card_title.png",
+      "template_sha256": "215bbe4a70803bb7ca2594c1a9807919794fd115ac3b1c90df9bdddf8f9fb758",
+      "roi": [
+        382,
+        548,
+        292,
+        113
+      ],
+      "provenance": "Fresh MOD-01-09 MaaFramework capture; initial calibration used existing MOD-01-08 capture, now self-contained"
+    },
+    {
+      "name": "page_title",
+      "source": "runs/reference/4122b6-8ee099-aece4b-5bf98f-41c029-788f40-90a5fa-caed2a-2c98ee-c5794e-96a5.png",
+      "source_sha256": "4122b68ee099aece4b5bf98f41c029788f4090a5facaed2a2c98eec5794e96a5",
+      "template": "resource/image/mod_01_09/page_title.png",
+      "template_sha256": "ce947f7f61f25b9ad97ca80e25ec588864f850ee3c3bca68d84cfa40b60e0286",
+      "roi": [
+        980,
+        6,
+        290,
+        75
+      ],
+      "provenance": "MaaFramework sample; gray cap state. No available button sample."
+    },
+    {
+      "name": "page_back",
+      "source": "runs/reference/4122b6-8ee099-aece4b-5bf98f-41c029-788f40-90a5fa-caed2a-2c98ee-c5794e-96a5.png",
+      "source_sha256": "4122b68ee099aece4b5bf98f41c029788f4090a5facaed2a2c98eec5794e96a5",
+      "template": "resource/image/mod_01_09/page_back.png",
+      "template_sha256": "70d69437f18480143190aa23294c01190b3d31b782dc2b67a864ca9346b1b63a",
+      "roi": [
+        20,
+        12,
+        112,
+        57
+      ],
+      "provenance": "MaaFramework sample; gray cap state. No available button sample."
+    },
+    {
+      "name": "gray_button",
+      "source": "runs/reference/4122b6-8ee099-aece4b-5bf98f-41c029-788f40-90a5fa-caed2a-2c98ee-c5794e-96a5.png",
+      "source_sha256": "4122b68ee099aece4b5bf98f41c029788f4090a5facaed2a2c98eec5794e96a5",
+      "template": "resource/image/mod_01_09/gray_button.png",
+      "template_sha256": "fc0040b2030049578d2b38ad5b3f4ce5a3755ca117f7d8a97be6b0e6fa42f174",
+      "roi": [
+        1140,
+        580,
+        136,
+        136
+      ],
+      "provenance": "MaaFramework sample; gray cap state. No available button sample."
+    }
+  ],
+  "gray_color_calibration": {
+    "source": "runs/reference/4122b6-8ee099-aece4b-5bf98f-41c029-788f40-90a5fa-caed2a-2c98ee-c5794e-96a5.png",
+    "roi": [
+      1174,
+      604,
+      75,
+      85
+    ],
+    "method": "HSV saturation <=25 via MaaFramework ColorMatch",
+    "sample_gray_pixels": 6375,
+    "total_pixels": 6375,
+    "required_pixels": 6000
+  }
+}

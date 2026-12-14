@@ -1,0 +1,150 @@
+{
+  "task_id": "MOD-07",
+  "operation": "fate_sweep",
+  "verification": "非零扫荡、结算外侧关闭及免费次数3到0分段实机验证；0次数正式流程通过；自动汉堡消费后续跑待自然不足实机验证",
+  "templates": {
+    "entry": {
+      "template": "mod_07/entry_live.png",
+      "roi": [
+        0,
+        500,
+        1280,
+        220
+      ],
+      "threshold": 0.9
+    },
+    "back": {
+      "template": "mod_07/back_live.png",
+      "roi": [
+        0,
+        0,
+        180,
+        90
+      ],
+      "threshold": 0.9
+    },
+    "fragments_active": {
+      "template": "mod_07/fragments_active.png",
+      "roi": [
+        500,
+        240,
+        240,
+        140
+      ],
+      "threshold": 0.9
+    },
+    "fragments_inactive": {
+      "template": "mod_07/fragments_inactive_stable.png",
+      "roi": [
+        500,
+        240,
+        240,
+        140
+      ],
+      "threshold": 0.9
+    },
+    "sword_gold": {
+      "template": "mod_07/sword_gold.png",
+      "roi": [
+        730,
+        140,
+        550,
+        580
+      ],
+      "threshold": 0.9,
+      "method": 3
+    },
+    "sword_gray": {
+      "template": "mod_07/sword_gray.png",
+      "roi": [
+        730,
+        140,
+        550,
+        580
+      ],
+      "threshold": 0.87
+    },
+    "counter_title": {
+      "template": "mod_07/counter_title.png",
+      "roi": [
+        900,
+        150,
+        370,
+        100
+      ],
+      "threshold": 0.9
+    },
+    "checked": {
+      "template": "mod_07/checked_live.png",
+      "roi": [
+        1130,
+        260,
+        130,
+        350
+      ],
+      "threshold": 0.9
+    },
+    "unchecked": {
+      "template": "mod_07/unchecked_scaled.png",
+      "roi": [
+        1130,
+        260,
+        130,
+        350
+      ],
+      "threshold": 0.88
+    },
+    "sweep": {
+      "template": "mod_07/sweep_scaled.png",
+      "roi": [
+        880,
+        590,
+        260,
+        130
+      ],
+      "threshold": 0.87
+    },
+    "entry_world": {
+      "template": "mod_07/entry_world.png",
+      "roi": [
+        0,
+        500,
+        1280,
+        220
+      ],
+      "threshold": 0.9
+    }
+  },
+  "count_roi": [
+    1100,
+    211,
+    150,
+    43
+  ],
+  "checkbox_roi": [
+    1130,
+    260,
+    130,
+    350
+  ],
+  "sweep_roi": [
+    880,
+    590,
+    260,
+    130
+  ],
+  "result_titles": [
+    "扫荡结算"
+  ],
+  "result_recognition_note": "20261106实机复现：点击结算标题不关闭；唯一扫荡结算标题与菜单排除确认后，点击已采样弹窗左外侧[170,480,30,40]。关闭等待每帧记录标题及列表，不再短路遗漏观察。",
+  "wait_seconds": 8,
+  "poll_seconds": 0.4,
+  "max_back_clicks": 8,
+  "max_recoveries": 3,
+  "result_dismiss_box": [
+    170,
+    480,
+    30,
+    40
+  ]
+}

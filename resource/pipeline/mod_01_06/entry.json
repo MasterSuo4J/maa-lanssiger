@@ -1,0 +1,180 @@
+{
+  "MOD_01_06_Entry": {
+    "next": [
+      "MOD_01_06_card"
+    ],
+    "timeout": 3000,
+    "post_delay": 0
+  },
+  "MOD_01_06_card": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "mod_01_06/card_title_static.png"
+    ],
+    "roi": [
+      350,
+      40,
+      370,
+      630
+    ],
+    "threshold": [
+      0.95
+    ],
+    "action": "DoNothing",
+    "next": [],
+    "green_mask": true
+  },
+  "MOD_01_06_page_title": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "mod_01_06/page_title.png"
+    ],
+    "roi": [
+      990,
+      0,
+      290,
+      100
+    ],
+    "threshold": [
+      0.96
+    ],
+    "action": "DoNothing",
+    "next": []
+  },
+  "MOD_01_06_page_back": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "mod_01_06/page_back.png"
+    ],
+    "roi": [
+      0,
+      0,
+      150,
+      90
+    ],
+    "threshold": [
+      0.96
+    ],
+    "action": "DoNothing",
+    "next": []
+  },
+  "MOD_01_06_delegate_button": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "mod_01_06/delegate_button.png"
+    ],
+    "roi": [
+      1000,
+      580,
+      150,
+      140
+    ],
+    "threshold": [
+      0.96
+    ],
+    "action": "DoNothing",
+    "next": []
+  },
+  "MOD_01_06_confirm_phrase": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "mod_01_06/confirm_phrase.png"
+    ],
+    "roi": [
+      430,
+      290,
+      260,
+      65
+    ],
+    "threshold": [
+      0.96
+    ],
+    "action": "DoNothing",
+    "next": []
+  },
+  "MOD_01_06_dialog_corner": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "mod_01_06/dialog_corner.png"
+    ],
+    "roi": [
+      340,
+      170,
+      85,
+      90
+    ],
+    "threshold": [
+      0.96
+    ],
+    "action": "DoNothing",
+    "next": []
+  },
+  "MOD_01_06_confirm_button": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "mod_01_06/confirm_button.png"
+    ],
+    "roi": [
+      660,
+      425,
+      165,
+      90
+    ],
+    "threshold": [
+      0.96
+    ],
+    "action": "DoNothing",
+    "next": []
+  },
+  "MOD_01_06_cancel_button": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "mod_01_06/cancel_button.png"
+    ],
+    "roi": [
+      450,
+      425,
+      170,
+      90
+    ],
+    "threshold": [
+      0.96
+    ],
+    "action": "DoNothing",
+    "next": []
+  },
+  "MOD_01_06_result_title": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "mod_01_06/result_title.png"
+    ],
+    "roi": [
+      495,
+      80,
+      300,
+      80
+    ],
+    "threshold": [
+      0.96
+    ],
+    "action": "DoNothing",
+    "next": []
+  },
+  "MOD_01_06_result_corner": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "mod_01_06/result_corner.png"
+    ],
+    "roi": [
+      310,
+      65,
+      95,
+      110
+    ],
+    "threshold": [
+      0.96
+    ],
+    "action": "DoNothing",
+    "next": []
+  }
+}

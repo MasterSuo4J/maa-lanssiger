@@ -1,0 +1,10 @@
+{
+  "record_type": "verification_summary",
+  "source_sha256": "2be444555bc6531732fa8745e26ae7ce66e4d1ea5635248fc4c237d0f91792e2",
+  "task_id": "MOD-11",
+  "ui_mode": "execute",
+  "mode": "execute",
+  "status": "completed",
+  "final_state": "world",
+  "observed_at": "2026-11-06"
+}

@@ -1,0 +1,577 @@
+{
+  "windows_button_quantity_roi": [
+    936,
+    226,
+    44,
+    40
+  ],
+  "selectors": {
+    "stamina_title": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "shared/stamina_title.png"
+      ],
+      "roi": [
+        575,
+        89,
+        126,
+        46
+      ],
+      "threshold": [
+        0.95
+      ]
+    },
+    "hamburger_tab": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "shared/hamburger_tab.png"
+      ],
+      "roi": [
+        270,
+        300,
+        144,
+        55
+      ],
+      "threshold": [
+        0.95
+      ]
+    },
+    "hamburger_one": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "shared/hamburger_one.png"
+      ],
+      "roi": [
+        844,
+        209,
+        161,
+        74
+      ],
+      "threshold": [
+        0.95
+      ]
+    },
+    "stamina_close": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "shared/stamina_close.png"
+      ],
+      "roi": [
+        1036,
+        133,
+        57,
+        58
+      ],
+      "threshold": [
+        0.95
+      ]
+    },
+    "hamburger_inventory": {
+      "recognition": "OCR",
+      "roi": [
+        523,
+        321,
+        65,
+        29
+      ],
+      "only_rec": true,
+      "threshold": 0.85
+    },
+    "hamburger_button_quantity": {
+      "recognition": "OCR",
+      "roi": [
+        943,
+        225,
+        36,
+        44
+      ],
+      "only_rec": true,
+      "threshold": 0.85
+    },
+    "hamburger_quantity": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "shared/quantity_one.png"
+      ],
+      "roi": [
+        790,
+        311,
+        31,
+        40
+      ],
+      "threshold": [
+        0.98
+      ]
+    },
+    "hamburger_gain": {
+      "recognition": "OCR",
+      "roi": [
+        737,
+        221,
+        61,
+        49
+      ],
+      "only_rec": true,
+      "threshold": 0.85
+    },
+    "hamburger_gain_title": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "shared/hamburger_gain_title.png"
+      ],
+      "roi": [
+        480,
+        145,
+        330,
+        110
+      ],
+      "threshold": [
+        0.95
+      ]
+    },
+    "hamburger_gain_item": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "shared/hamburger_gain_item.png"
+      ],
+      "roi": [
+        580,
+        300,
+        130,
+        120
+      ],
+      "threshold": [
+        0.95
+      ]
+    },
+    "hamburger_gain_amount": {
+      "recognition": "OCR",
+      "roi": [
+        650,
+        380,
+        65,
+        55
+      ],
+      "expected": [
+        "^50$"
+      ],
+      "threshold": 0.8
+    }
+  },
+  "actions": {
+    "use_one_hamburger": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "shared/hamburger_one.png"
+      ],
+      "roi": [
+        844,
+        209,
+        161,
+        74
+      ],
+      "threshold": [
+        0.95
+      ],
+      "action": "Click"
+    },
+    "close_stamina_menu": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "shared/stamina_close.png"
+      ],
+      "roi": [
+        1036,
+        133,
+        57,
+        58
+      ],
+      "threshold": [
+        0.95
+      ],
+      "action": "Click"
+    },
+    "open_stamina_menu": {
+      "recognition": "TemplateMatch",
+      "template": "shared/stamina_plus.png",
+      "roi": [
+        935,
+        0,
+        55,
+        60
+      ],
+      "threshold": 0.95,
+      "action": "Click"
+    },
+    "dismiss_hamburger_gain": {
+      "recognition": "TemplateMatch",
+      "template": [
+        "shared/hamburger_gain_title.png"
+      ],
+      "roi": [
+        480,
+        145,
+        330,
+        110
+      ],
+      "threshold": [
+        0.95
+      ],
+      "action": "Click",
+      "target": [
+        620,
+        645,
+        70,
+        40
+      ]
+    }
+  },
+  "capture_evidence": "runs/reference/3c24a2-71d1ad-615593-5cf926-59f9d6-b08557-a56ce9-07c758-4f95bd-46b760-4442.png",
+  "consumption_live_verified": true,
+  "stamina_gain_label": 50,
+  "contexts": {
+    "4": {
+      "actions": {
+        "open_stamina_menu": {
+          "recognition": "TemplateMatch",
+          "template": [
+            "shared/treasure_stamina_plus.png"
+          ],
+          "roi": [
+            935,
+            0,
+            55,
+            60
+          ],
+          "threshold": [
+            0.95
+          ],
+          "action": "Click"
+        }
+      }
+    },
+    "5": {
+      "selectors": {
+        "refill_underlay": {
+          "recognition": "TemplateMatch",
+          "template": [
+            "mod_01_05/land_title.png"
+          ],
+          "roi": [
+            1000,
+            0,
+            280,
+            95
+          ],
+          "threshold": [
+            0.95
+          ]
+        },
+        "refill_blessing": {
+          "recognition": "TemplateMatch",
+          "template": [
+            "mod_01_05/menu_title.png"
+          ],
+          "roi": [
+            695,
+            325,
+            290,
+            105
+          ],
+          "threshold": [
+            0.95
+          ]
+        },
+        "refill_target_row": {
+          "recognition": "TemplateMatch",
+          "template": [
+            "mod_01_05/lv70_label.png"
+          ],
+          "roi": [
+            600,
+            500,
+            235,
+            90
+          ],
+          "threshold": [
+            0.95
+          ]
+        },
+        "refill_stamina_plus": {
+          "recognition": "TemplateMatch",
+          "template": [
+            "shared/stamina_plus.png"
+          ],
+          "roi": [
+            935,
+            0,
+            55,
+            60
+          ],
+          "threshold": [
+            0.95
+          ]
+        }
+      },
+      "actions": {
+        "open_stamina_menu": {
+          "recognition": "TemplateMatch",
+          "template": [
+            "shared/stamina_plus.png"
+          ],
+          "roi": [
+            935,
+            0,
+            55,
+            60
+          ],
+          "threshold": [
+            0.95
+          ],
+          "action": "Click",
+          "target_offset": [
+            10,
+            10,
+            -20,
+            -20
+          ]
+        },
+        "dismiss_refill_blessing": {
+          "recognition": "TemplateMatch",
+          "template": [
+            "mod_01_05/menu_title.png"
+          ],
+          "roi": [
+            695,
+            325,
+            290,
+            105
+          ],
+          "threshold": [
+            0.95
+          ],
+          "action": "Click",
+          "target": [
+            972,
+            26,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    "7": {
+      "selectors": {
+        "available_stamina": {
+          "recognition": "OCR",
+          "roi": [
+            835,
+            0,
+            125,
+            50
+          ],
+          "scale": 3,
+          "threshold": 0.8
+        },
+        "refill_underlay": {
+          "recognition": "TemplateMatch",
+          "template": [
+            "mod_01_07/temple_title.png"
+          ],
+          "roi": [
+            960,
+            0,
+            320,
+            95
+          ],
+          "threshold": [
+            0.92
+          ]
+        },
+        "refill_blessing": {
+          "recognition": "TemplateMatch",
+          "template": [
+            "mod_01_07/menu_title.png"
+          ],
+          "roi": [
+            680,
+            340,
+            280,
+            80
+          ],
+          "threshold": [
+            0.95
+          ]
+        },
+        "refill_target_row": {
+          "recognition": "TemplateMatch",
+          "template": [
+            "mod_01_07/lv70_label.png"
+          ],
+          "roi": [
+            590,
+            505,
+            240,
+            85
+          ],
+          "threshold": [
+            0.95
+          ]
+        },
+        "refill_stamina_plus": {
+          "recognition": "TemplateMatch",
+          "template": [
+            "shared/stamina_plus.png"
+          ],
+          "roi": [
+            950,
+            0,
+            65,
+            60
+          ],
+          "threshold": [
+            0.95
+          ]
+        }
+      },
+      "actions": {
+        "open_stamina_menu": {
+          "recognition": "TemplateMatch",
+          "template": [
+            "shared/stamina_plus.png"
+          ],
+          "roi": [
+            950,
+            0,
+            65,
+            60
+          ],
+          "threshold": [
+            0.95
+          ],
+          "action": "Click",
+          "target_offset": [
+            10,
+            10,
+            -20,
+            -20
+          ]
+        },
+        "dismiss_refill_blessing": {
+          "recognition": "TemplateMatch",
+          "template": [
+            "mod_01_07/menu_title.png"
+          ],
+          "roi": [
+            680,
+            340,
+            280,
+            80
+          ],
+          "threshold": [
+            0.95
+          ],
+          "action": "Click",
+          "target": [
+            979,
+            27,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    "8": {
+      "actions": {
+        "open_stamina_menu": {
+          "recognition": "TemplateMatch",
+          "template": [
+            "shared/law_stamina_plus.png"
+          ],
+          "roi": [
+            1015,
+            0,
+            65,
+            60
+          ],
+          "threshold": [
+            0.95
+          ],
+          "action": "Click"
+        }
+      }
+    }
+  },
+  "derived_assets": [
+    {
+      "path": "resource/image/shared/treasure_stamina_plus.png",
+      "sha256": "dfdfe8a393b919184361c60fa77c0b4b41b34ffe2c9a01e6fe1d584e85d22389",
+      "source": "runs/reference/edbc12-83089f-de5e29-76540c-575ffc-854016-2d5fd4-669c09-236bce-a2bd50-2020.png",
+      "source_sha256": "edbc1283089fde5e2976540c575ffc8540162d5fd4669c09236bcea2bd502020",
+      "crop": [
+        942,
+        10,
+        34,
+        34
+      ]
+    },
+    {
+      "path": "resource/image/shared/law_stamina_plus.png",
+      "sha256": "f07648f8c10fa551a871a4573a4b4be3ec302afa31e49826ae5b88ae7b294f4f",
+      "source": "runs/reference/e42710-095aa3-b3740d-cf115e-654af0-569f30-bd271e-378d20-41e946-40f1ad-f5d0.png",
+      "source_sha256": "e42710095aa3b3740dcf115e654af0569f30bd271e378d2041e94640f1adf5d0",
+      "crop": [
+        1030,
+        11,
+        27,
+        31
+      ]
+    },
+    {
+      "path": "resource/image/shared/hamburger_gain_title.png",
+      "sha256": "deabd7348c5913692b5242060dacdb14450d56f08fd78e19ccb3b8a45f614a92",
+      "source": "runs/reference/df07fc-c83bf8-df309e-003f09-4a1cd0-ec61d8-ffa853-5080db-c8b0ba-c459f5-cb34.png",
+      "source_sha256": "df07fcc83bf8df309e003f094a1cd0ec61d8ffa8535080dbc8b0bac459f5cb34",
+      "crop": [
+        510,
+        163,
+        275,
+        73
+      ]
+    },
+    {
+      "path": "resource/image/shared/hamburger_gain_item.png",
+      "sha256": "9756a5c8732117204c114570a862e78c2e0d1e13b94feeb29ee8a0743518d64d",
+      "source": "runs/reference/df07fc-c83bf8-df309e-003f09-4a1cd0-ec61d8-ffa853-5080db-c8b0ba-c459f5-cb34.png",
+      "source_sha256": "df07fcc83bf8df309e003f094a1cd0ec61d8ffa8535080dbc8b0bac459f5cb34",
+      "crop": [
+        609,
+        328,
+        64,
+        47
+      ]
+    }
+  ],
+  "gain_popup_dismissal_authorization": {
+    "user_text": "点击空白处",
+    "scope": "获得物品体力50结果弹窗",
+    "target_note": "点击结果面板外的下方空白；面板内部空白不会关闭，关闭后先核实标题消失再打开补充菜单。"
+  },
+  "batch_live_verified_quantities": [
+    1,
+    2
+  ],
+  "actual_shortage_result_reconciled": true,
+  "continuous_shortage_end_to_end_live_verified": true,
+  "consumption_receipt": {
+    "result_path": "verification/2c1731-f4edb1-e07a9e-e55b48-ec1b7c-0c85fa-190912-f54804-52458d-8a96a3-6335.json",
+    "sha256": "6be0a4d7e32385fb4ec589017cfd13da2b6cda8d5edf60029f3da98a657f5e57",
+    "scope": "真实不足1个中断恢复核销；主动配置2个完整逐笔闭环，不混称连续自动不足测试"
+  },
+  "normal_daily_ui_continuous_shortage_live_verified": false,
+  "continuous_shortage_scope": {
+    "result_path": "verification/8a6d9d-938689-243737-b2db55-29ad05-18517f-f88111-a41160-05be71-19e767-babd.json",
+    "sha256": "45588c6a516cd10963616699fa85d67839924ddd1f04f20e6262c5a80033c843",
+    "scope": "体力不足补充后扫荡已在零每日奖励额外验收中验证，日常正式 UI 整体调用待验证"
+  }
+}

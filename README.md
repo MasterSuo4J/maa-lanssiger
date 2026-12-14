@@ -1,0 +1,57 @@
+# 梦幻模拟战助手
+
+基于 [MaaFramework](https://github.com/MaaXYZ/MaaFramework) 的 Windows 桌面助手。支持《梦幻模拟战》Windows 客户端和雷电模拟器 14，可勾选日常任务、调整顺序、保存预设，并逐项查看执行结果。
+
+**[下载最新版 · Windows x64](https://github.com/MasterSuo4J/maa-lanssiger/releases/latest/download/maa-lanssiger-windows-x64.exe)**　[版本说明](https://github.com/MasterSuo4J/maa-lanssiger/releases/latest)　[SHA-256 校验文件](https://github.com/MasterSuo4J/maa-lanssiger/releases/latest/download/SHA256SUMS.txt)
+
+独立版适用于 Windows 10 / 11 x64，内置 Python、MaaFramework 和中文 OCR 模型。首次启动会解包到 `%LOCALAPPDATA%\LangrisserAssistant\app`。升级时先关闭旧版，再打开新 EXE，原有配置、预设和本机账本会保留。
+
+## 快速开始
+
+1. 登录游戏，停在浮空城或世界地图，关闭遮挡界面的弹窗。
+2. 打开助手，在顶部选择客户端。选好目标后点击「连接检查（无输入）」。
+3. 勾选任务，调整顺序和次数上限。可先点「设备预览（不消费）」核对路径，预览会切换游戏页面。
+4. 确认计划后点击「开始执行」。运行期间请勿手动操作同一游戏窗口。
+
+| 客户端 | 连接设置 |
+| --- | --- |
+| Windows 游戏客户端 | 只保留一个标题为「梦幻模拟战」的游戏窗口。若游戏以管理员身份运行，按提示打开同权限助手，在新窗口重新点击操作。 |
+| 安卓模拟器（雷电 14） | 基础分辨率设为 720 × 1280，DPI 设为 320，游戏横屏为 1280 × 720。点击「刷新设备」，未找到设备时手动选择雷电目录中的 `adb.exe`。 |
+
+## 支持的 15 项任务
+
+| 分组 | 内容 |
+| --- | --- |
+| 秘境扫荡 | 兄贵健身房、安杰丽卡特训屋、女神的试炼、逃跑的宝藏、羁绊之地、永恒的神殿、律定之途 |
+| 委托和领取 | 超时空试炼、极星的国度 |
+| 挑战和事件 | 命运之扉扫荡、竞技场快速战斗、世界地图事件扫荡 |
+| 好友和任务 | 友情值赠送领取、友情券召唤、任务奖励一键领取 |
+
+**执行会消耗游戏内资源。** 秘境扫荡受所选上限、实际剩余奖励和关卡限制约束，宝藏按剩余挑战钥匙判断。支持补体力的任务会按需逐个使用已有汉堡，同一份本机账本按北京时间每天最多 20 个，结果未知也占额度。助手不购买资源，不追加奖励次数。
+
+## 从源码运行
+
+使用带 Tcl/Tk 的 64 位 Python 3.11，在项目根目录打开 PowerShell。
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe setup_ocr.py
+.\.venv\Scripts\python.exe -m ui
+```
+
+`setup_ocr.py` 按[资源清单](resource/model/ocr/manifest.json)下载约 15 MB 的中文模型和字典，校验 SHA-256 后写入本地。也可将同一版本独立版的 `resource/model/ocr` 复制到对应目录，再运行脚本校验。需要构建 EXE 时参阅[打包说明](tools/README.md)。
+
+可用以下命令离线检查示例预设，无需连接游戏。
+
+```powershell
+.\.venv\Scripts\python.exe -m ui --check configs/ui/example-default-three-v3.json
+```
+
+## 本地数据
+
+- 设备配置保存在 `config.json`，上次的任务选择保存在 `configs/last-ui.json`。源码首次运行使用 [默认配置](config.example.json)。
+- `runs/` 保存本机执行记录、截图和消费账本。请勿公开上传，也请保留正在使用的账本。源码与独立版默认使用各自目录，避免在同一天切换目录重复执行。
+- 仓库中的 `verification/` 和 `capture-provenance.json` 是任务校验需要的匿名摘要和素材指纹。原始截图和账号记录留在本机。
+
+本项目为非官方工具。游戏更新可能影响识别，建议先预览。MaaFramework 的许可文本见 [LGPL v3](licenses/MaaFramework-LGPL-3.0.md) 和 [GPL v3](licenses/GPL-3.0.txt)。OCR 资源来自 [MaaCommonAssets](https://github.com/MaaXYZ/MaaCommonAssets)，附[许可文本](resource/model/ocr/LICENSE)。

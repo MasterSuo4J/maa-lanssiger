@@ -1,0 +1,104 @@
+{
+  "task_id": "MOD-01-05",
+  "verified_environment": {
+    "width": 720,
+    "height": 1280,
+    "dpi": 320
+  },
+  "preview_ready": true,
+  "consume_ready": false,
+  "repeat_ready": false,
+  "captures": [
+    {
+      "path": "runs/reference/b8acb0-3bdb3e-0dcf0d-7c6f10-9c0a22-219512-4703b0-19b556-b2a7b7-b284b5-00b7.png",
+      "sha256": "b8acb03bdb3e0dcf0d7c6f109c0a222195124703b019b556b2a7b7b284b500b7"
+    },
+    {
+      "path": "runs/reference/6610ef-d6b401-2caea5-5e40ef-ab818c-f1cd50-f454f5-bb7da1-5ad160-da932e-d23d.png",
+      "sha256": "6610efd6b4012caea55e40efab818cf1cd50f454f5bb7da15ad160da932ed23d"
+    },
+    {
+      "path": "runs/reference/ac8021-4ab80e-de8055-f95831-e699d2-5255ef-574d43-83bbbf-6ecf76-548081-7791.png",
+      "sha256": "ac80214ab80ede8055f95831e699d25255ef574d4383bbbf6ecf765480817791"
+    },
+    {
+      "path": "runs/reference/0ec200-5ff188-93fe45-414507-3513f3-302f7e-ef6892-3770e8-b13ece-b8c544-a6aa.png",
+      "sha256": "0ec2005ff18893fe454145073513f3302f7eef68923770e8b13eceb8c544a6aa"
+    },
+    {
+      "path": "runs/reference/2682fb-a3e409-d2d81b-4a1316-2e2272-f0dae3-0b0117-2ea2de-fdab77-2e3ebe-54af.png",
+      "sha256": "2682fba3e409d2d81b4a13162e2272f0dae30b01172ea2defdab772e3ebe54af"
+    },
+    {
+      "path": "runs/reference/cddf9c-cd019f-8da08d-8f0928-525a03-830c3c-42b7a0-49afd7-83a637-449e3a-b88a.png",
+      "sha256": "cddf9ccd019f8da08d8f0928525a03830c3c42b7a049afd783a637449e3ab88a"
+    },
+    {
+      "path": "runs/reference/7d9558-22726c-bd8b66-08d6da-46155f-4469c5-e15170-5b17c1-3984a0-1f0d2e-af47.png",
+      "sha256": "7d955822726cbd8b6608d6da46155f4469c5e151705b17c13984a01f0d2eaf47"
+    },
+    {
+      "path": "runs/reference/d4e140-b5dad2-b586e5-0187ff-1461ea-4728c6-ad3f87-ceef88-acf1e5-8b7632-e663.png",
+      "sha256": "d4e140b5dad2b586e50187ff1461ea4728c6ad3f87ceef88acf1e58b7632e663"
+    },
+    {
+      "path": "runs/reference/5d6d74-1cb480-6578d9-365898-0cb273-ffe0ce-5057f7-f83e14-9abceb-83d01b-3561.png",
+      "sha256": "5d6d741cb4806578d93658980cb273ffe0ce5057f7f83e149abceb83d01b3561"
+    }
+  ],
+  "scroll_up": [
+    650,
+    565,
+    650,
+    245,
+    500
+  ],
+  "scroll_down": [
+    650,
+    245,
+    650,
+    565,
+    500
+  ],
+  "reset_swipes": 3,
+  "max_search_swipes": 6,
+  "templates": {
+    "card": "mod_01_05/card_title.png",
+    "reward_label": "mod_01_05/reward_label.png",
+    "land": "mod_01_05/land_title.png",
+    "back": "mod_01_05/land_back.png",
+    "lv70_label": "mod_01_05/lv70_label.png",
+    "lv70_ball": "mod_01_05/lv70_ball.png",
+    "lv70_cost20": "mod_01_05/lv70_cost20.png",
+    "menu": "mod_01_05/menu_title.png",
+    "sweep": "mod_01_05/sweep_button.png",
+    "confirm_lv70": "mod_01_05/confirm_lv70.png",
+    "confirm_corner": "mod_01_05/confirm_corner.png",
+    "confirm_button": "mod_01_05/confirm_button.png",
+    "result": "mod_01_05/result_title.png",
+    "dismiss_result": "mod_01_05/dismiss_result.png",
+    "repeat_button": "mod_01_05/repeat_button.png",
+    "result_zero": "mod_01_05/result_zero.png"
+  },
+  "single_sweep_ready": true,
+  "execution_scope": "Lv70单次UI已复验",
+  "ui_verified_scope": {
+    "result_path": "verification/1ee72a-43abad-bb275b-8406b3-10794c-23b01b-58d394-06e798-55822c-ac4fff-75e7.json",
+    "sha256": "ad664392428a91f9f6be8fa2f7696f4a52af287b27d8e71875808f94f8a996e7",
+    "scope": "10月31日长关卡名确认位置修复后正式单次通过"
+  },
+  "ticket_menu_ready": true,
+  "ticket_capture": {
+    "path": "runs/reference/ed6ddc-3b8491-cabe49-52a398-34de16-37cb4c-efc504-db1753-11ef04-99b253-103e.png",
+    "sha256": "ed6ddc3b8491cabe4952a39834de1637cb4cefc504db175311ef0499b253103e",
+    "template": "shared/sweep_ticket.png",
+    "template_sha256": "1bc013f4fa81447579f93a68e2e9e1cd79abb1e3fb4352dc3623f4d15d7b608b",
+    "scope": "橙色券入口、确认、结算、券核对已在额外零奖励场景记录；日常正奖励券扫待条件"
+  },
+  "extra_zero_bonus_observation": {
+    "result_path": "verification/ee5984-b22ee5-c7538b-d58994-e79a5c-93af53-babb00-30a107-15b24f-d13518-d3f2.json",
+    "sha256": "e61e6d09560fd1fd0fe44df7075cfd79707c632b7ecb0f91d6bfc556fec97ef4",
+    "scope": "额外零每日奖励券扫记录；不作为日常非零正式UI通过，不启用零奖励模式"
+  },
+  "zero_bonus_repeat_observed": true
+}

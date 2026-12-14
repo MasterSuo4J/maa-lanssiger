@@ -1,0 +1,72 @@
+{
+  "assets": [
+    {
+      "name": "entry_live",
+      "path": "resource/image/mod_07/entry_live.png",
+      "sha256": "1206b05e3a092bc08653d3ff46ba3efe1fe43301c6d39e7084f96308785b1195",
+      "source_kind": "maaframework_capture",
+      "framework_capture": true
+    },
+    {
+      "name": "back_live",
+      "path": "resource/image/mod_07/back_live.png",
+      "sha256": "34adec2d013b3a976c72e5f6be8bbde351a1f2803e882adae1b79960340f0b44",
+      "source_kind": "maaframework_capture",
+      "framework_capture": true
+    },
+    {
+      "name": "fragments_inactive_stable",
+      "path": "resource/image/mod_07/fragments_inactive_stable.png",
+      "sha256": "5c623d9c32562df392ebe263f1348ca562e2e74883cd0cc093099797956d3a46",
+      "framework_capture": true
+    },
+    {
+      "name": "fragments_active",
+      "path": "resource/image/mod_07/fragments_active.png",
+      "sha256": "65dbefd0d11997d0e3330b2e11cedc33c9d5570c115255609867b7fd113ea2e4",
+      "framework_capture": true
+    },
+    {
+      "name": "sword_gray",
+      "path": "resource/image/mod_07/sword_gray.png",
+      "sha256": "84c4a0cf529959589a1ffc75ce37f7cb9a1350246c3a3f4919dde7322c399991",
+      "framework_capture": true
+    },
+    {
+      "name": "sword_gold",
+      "path": "resource/image/mod_07/sword_gold.png",
+      "sha256": "e75683d009357ae758c95b47874c7a29dc184148cde23ef92bcf63f95ea71b14",
+      "framework_capture": true
+    },
+    {
+      "name": "counter_title",
+      "path": "resource/image/mod_07/counter_title.png",
+      "sha256": "57cd4219ff85a145f79c494f31585f20df5ff683d28f1dabf35c1f3d0a6eb847",
+      "framework_capture": true
+    },
+    {
+      "name": "checked_live",
+      "path": "resource/image/mod_07/checked_live.png",
+      "sha256": "64cb0bd34650529c52927696ee80d00589e5fb6d09490969672e76f7e22416a6",
+      "framework_capture": true
+    },
+    {
+      "name": "unchecked_scaled",
+      "path": "resource/image/mod_07/unchecked_scaled.png",
+      "sha256": "0f7c24261019c539199d942d7e5c42a4aaf2ae6e336e897bf372557a862958b3",
+      "framework_capture": false
+    },
+    {
+      "name": "sweep_scaled",
+      "path": "resource/image/mod_07/sweep_scaled.png",
+      "sha256": "cfa5e7335112b7eb3a26354f58eac27c0b0b5f9dbe49d75f078bc7eddfb0e0db",
+      "framework_capture": false
+    },
+    {
+      "name": "entry_world",
+      "path": "resource/image/mod_07/entry_world.png",
+      "sha256": "cea3fff53d8da15880990f25098bb29319d5ec654f63a7d650021d9f09bb6fe2",
+      "framework_capture": true
+    }
+  ]
+}

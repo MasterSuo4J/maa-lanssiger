@@ -1,0 +1,338 @@
+{
+  "MOD_01_01_sweep_Entry": {
+    "next": [
+      "MOD_01_01_sweep_Click"
+    ],
+    "timeout": 3000,
+    "post_delay": 0
+  },
+  "MOD_01_01_sweep_Click": {
+    "recognition": "TemplateMatch",
+    "template": "mod_01_01/sweep_button.png",
+    "roi": [
+      690,
+      640,
+      155,
+      55
+    ],
+    "threshold": 0.9,
+    "action": "Click",
+    "next": [],
+    "pre_delay": 0,
+    "post_delay": 500
+  },
+  "MOD_01_01_confirm_Entry": {
+    "next": [
+      "MOD_01_01_confirm_Click"
+    ],
+    "timeout": 3000,
+    "post_delay": 0
+  },
+  "MOD_01_01_confirm_Click": {
+    "recognition": "TemplateMatch",
+    "template": "mod_01_01/confirm_button.png",
+    "roi": [
+      680,
+      425,
+      130,
+      65
+    ],
+    "threshold": 0.9,
+    "action": "Click",
+    "next": [],
+    "pre_delay": 0,
+    "post_delay": 500
+  },
+  "MOD_01_01_dismiss_result_Entry": {
+    "next": [
+      "MOD_01_01_dismiss_result_Click"
+    ],
+    "timeout": 3000,
+    "post_delay": 0
+  },
+  "MOD_01_01_dismiss_result_Click": {
+    "recognition": "TemplateMatch",
+    "template": "mod_01_01/result_cancel.png",
+    "roi": [
+      475,
+      548,
+      119,
+      65
+    ],
+    "threshold": 0.9,
+    "action": "Click",
+    "next": [],
+    "pre_delay": 0,
+    "post_delay": 500
+  },
+  "MOD_01_01_gym_back_Entry": {
+    "next": [
+      "MOD_01_01_gym_back_Click"
+    ],
+    "timeout": 3000,
+    "post_delay": 0
+  },
+  "MOD_01_01_gym_back_Click": {
+    "recognition": "TemplateMatch",
+    "template": "mod_01_01/gym_back.png",
+    "roi": [
+      15,
+      0,
+      125,
+      70
+    ],
+    "threshold": 0.9,
+    "action": "Click",
+    "next": [],
+    "pre_delay": 0,
+    "post_delay": 500
+  },
+  "MOD_01_01_repeat_Entry": {
+    "next": [
+      "MOD_01_01_repeat_Click"
+    ],
+    "timeout": 3000,
+    "post_delay": 0
+  },
+  "MOD_01_01_repeat_Click": {
+    "recognition": "TemplateMatch",
+    "template": "mod_01_01/repeat_button.png",
+    "roi": [
+      682,
+      548,
+      140,
+      68
+    ],
+    "threshold": 0.9,
+    "action": "Click",
+    "next": [],
+    "pre_delay": 0,
+    "post_delay": 500
+  },
+  "MOD_01_01_enter_gym_Entry": {
+    "next": [
+      "MOD_01_01_enter_gym_Click"
+    ],
+    "timeout": 3000,
+    "post_delay": 0
+  },
+  "MOD_01_01_enter_gym_Click": {
+    "recognition": "TemplateMatch",
+    "template": "mod_01_01/brother_card.png",
+    "roi": [
+      325,
+      80,
+      645,
+      165
+    ],
+    "threshold": 0.9,
+    "action": "Click",
+    "next": [],
+    "pre_delay": 0,
+    "post_delay": 500
+  },
+  "MOD_01_01_blessing_ball_Entry": {
+    "next": [
+      "MOD_01_01_blessing_ball_Click"
+    ],
+    "timeout": 3000,
+    "post_delay": 0
+  },
+  "MOD_01_01_blessing_ball_Click": {
+    "recognition": "TemplateMatch",
+    "template": "mod_01_01/lv75_ball.png",
+    "roi": [
+      930,
+      517,
+      62,
+      64
+    ],
+    "threshold": 0.9,
+    "action": "Click",
+    "next": [],
+    "pre_delay": 0,
+    "post_delay": 500
+  },
+  "MOD_01_01_select_stage_1_Entry": {
+    "next": [
+      "MOD_01_01_select_stage_1_Click"
+    ],
+    "timeout": 3000,
+    "post_delay": 0
+  },
+  "MOD_01_01_select_stage_1_Click": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "mod_01_01/stage_1_enabled.png"
+    ],
+    "roi": [
+      90,
+      89,
+      345,
+      100
+    ],
+    "threshold": [
+      0.95
+    ],
+    "action": "Click",
+    "next": [],
+    "pre_delay": 0,
+    "post_delay": 500
+  },
+  "MOD_01_01_select_stage_2_Entry": {
+    "next": [
+      "MOD_01_01_select_stage_2_Click"
+    ],
+    "timeout": 3000,
+    "post_delay": 0
+  },
+  "MOD_01_01_select_stage_2_Click": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "mod_01_01/stage_2_enabled.png"
+    ],
+    "roi": [
+      90,
+      194,
+      345,
+      100
+    ],
+    "threshold": [
+      0.95
+    ],
+    "action": "Click",
+    "next": [],
+    "pre_delay": 0,
+    "post_delay": 500
+  },
+  "MOD_01_01_select_stage_3_Entry": {
+    "next": [
+      "MOD_01_01_select_stage_3_Click"
+    ],
+    "timeout": 3000,
+    "post_delay": 0
+  },
+  "MOD_01_01_select_stage_3_Click": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "mod_01_01/stage_3_enabled.png"
+    ],
+    "roi": [
+      90,
+      297,
+      345,
+      100
+    ],
+    "threshold": [
+      0.95
+    ],
+    "action": "Click",
+    "next": [],
+    "pre_delay": 0,
+    "post_delay": 500
+  },
+  "MOD_01_01_select_stage_4_Entry": {
+    "next": [
+      "MOD_01_01_select_stage_4_Click"
+    ],
+    "timeout": 3000,
+    "post_delay": 0
+  },
+  "MOD_01_01_select_stage_4_Click": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "mod_01_01/stage_4_enabled.png"
+    ],
+    "roi": [
+      90,
+      401,
+      345,
+      100
+    ],
+    "threshold": [
+      0.95
+    ],
+    "action": "Click",
+    "next": [],
+    "pre_delay": 0,
+    "post_delay": 500
+  },
+  "MOD_01_01_select_stage_5_Entry": {
+    "next": [
+      "MOD_01_01_select_stage_5_Click"
+    ],
+    "timeout": 3000,
+    "post_delay": 0
+  },
+  "MOD_01_01_select_stage_5_Click": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "mod_01_01/stage_5_enabled.png"
+    ],
+    "roi": [
+      90,
+      505,
+      345,
+      100
+    ],
+    "threshold": [
+      0.95
+    ],
+    "action": "Click",
+    "next": [],
+    "pre_delay": 0,
+    "post_delay": 500
+  },
+  "MOD_01_01_select_stage_6_Entry": {
+    "next": [
+      "MOD_01_01_select_stage_6_Click"
+    ],
+    "timeout": 3000,
+    "post_delay": 0
+  },
+  "MOD_01_01_select_stage_6_Click": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "mod_01_01/stage_6_enabled.png"
+    ],
+    "roi": [
+      90,
+      608,
+      345,
+      100
+    ],
+    "threshold": [
+      0.95
+    ],
+    "action": "Click",
+    "next": [],
+    "pre_delay": 0,
+    "post_delay": 500
+  },
+  "MOD_01_01_sweep_ticket_Entry": {
+    "next": [
+      "MOD_01_01_sweep_ticket_Click"
+    ],
+    "timeout": 3000,
+    "post_delay": 0
+  },
+  "MOD_01_01_sweep_ticket_Click": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "mod_01_01/sweep_ticket_button.png"
+    ],
+    "roi": [
+      773,
+      637,
+      145,
+      60
+    ],
+    "threshold": [
+      0.95
+    ],
+    "action": "Click",
+    "next": [],
+    "pre_delay": 0,
+    "post_delay": 500
+  }
+}

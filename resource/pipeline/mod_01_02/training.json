@@ -1,0 +1,260 @@
+{
+  "MOD_01_02_Entry": {
+    "next": [
+      "MOD_01_02_ListCard"
+    ],
+    "timeout": 3000,
+    "post_delay": 0
+  },
+  "MOD_01_02_enter_training_Entry": {
+    "next": [
+      "MOD_01_02_enter_training_Click"
+    ],
+    "timeout": 3000,
+    "post_delay": 0
+  },
+  "MOD_01_02_enter_training_Click": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "mod_01_02/training_card.png"
+    ],
+    "roi": [
+      325,
+      250,
+      645,
+      165
+    ],
+    "threshold": [
+      0.95
+    ],
+    "action": "Click",
+    "next": [],
+    "pre_delay": 0,
+    "post_delay": 800
+  },
+  "MOD_01_02_target_ball_Entry": {
+    "next": [
+      "MOD_01_02_target_ball_Click"
+    ],
+    "timeout": 3000,
+    "post_delay": 0
+  },
+  "MOD_01_02_target_ball_Click": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "mod_01_02/target_ball.png"
+    ],
+    "roi": [
+      938,
+      515,
+      55,
+      62
+    ],
+    "threshold": [
+      0.95
+    ],
+    "action": "Click",
+    "next": [],
+    "pre_delay": 0,
+    "post_delay": 800
+  },
+  "MOD_01_02_close_menu_Entry": {
+    "next": [
+      "MOD_01_02_close_menu_Click"
+    ],
+    "timeout": 3000,
+    "post_delay": 0
+  },
+  "MOD_01_02_close_menu_Click": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "mod_01_02/target_ball.png"
+    ],
+    "roi": [
+      938,
+      515,
+      55,
+      62
+    ],
+    "threshold": [
+      0.95
+    ],
+    "action": "Click",
+    "next": [],
+    "pre_delay": 0,
+    "post_delay": 800
+  },
+  "MOD_01_02_training_back_Entry": {
+    "next": [
+      "MOD_01_02_training_back_Click"
+    ],
+    "timeout": 3000,
+    "post_delay": 0
+  },
+  "MOD_01_02_training_back_Click": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "mod_01_02/training_back.png"
+    ],
+    "roi": [
+      15,
+      0,
+      130,
+      75
+    ],
+    "threshold": [
+      0.95
+    ],
+    "action": "Click",
+    "next": [],
+    "pre_delay": 0,
+    "post_delay": 800
+  },
+  "MOD_01_02_sweep_Entry": {
+    "next": [
+      "MOD_01_02_sweep_Click"
+    ],
+    "timeout": 3000,
+    "post_delay": 0
+  },
+  "MOD_01_02_sweep_Click": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "mod_01_02/sweep_button.png"
+    ],
+    "roi": [
+      690,
+      638,
+      155,
+      60
+    ],
+    "threshold": [
+      0.95
+    ],
+    "action": "Click",
+    "next": [],
+    "pre_delay": 0,
+    "post_delay": 800
+  },
+  "MOD_01_02_confirm_Entry": {
+    "next": [
+      "MOD_01_02_confirm_Click"
+    ],
+    "timeout": 3000,
+    "post_delay": 0
+  },
+  "MOD_01_02_confirm_Click": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "mod_01_02/confirm_button.png"
+    ],
+    "roi": [
+      670,
+      420,
+      150,
+      75
+    ],
+    "threshold": [
+      0.95
+    ],
+    "action": "Click",
+    "next": [],
+    "pre_delay": 0,
+    "post_delay": 800
+  },
+  "MOD_01_02_cancel_confirmation_Entry": {
+    "next": [
+      "MOD_01_02_cancel_confirmation_Click"
+    ],
+    "timeout": 3000,
+    "post_delay": 0
+  },
+  "MOD_01_02_cancel_confirmation_Click": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "mod_01_02/cancel_button.png"
+    ],
+    "roi": [
+      465,
+      420,
+      150,
+      75
+    ],
+    "threshold": [
+      0.95
+    ],
+    "action": "Click",
+    "next": [],
+    "pre_delay": 0,
+    "post_delay": 800
+  },
+  "MOD_01_02_dismiss_result_Entry": {
+    "next": [
+      "MOD_01_02_dismiss_result_Click"
+    ],
+    "timeout": 3000,
+    "post_delay": 0
+  },
+  "MOD_01_02_dismiss_result_Click": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "mod_01_02/result_cancel.png"
+    ],
+    "roi": [
+      465,
+      540,
+      140,
+      75
+    ],
+    "threshold": [
+      0.95
+    ],
+    "action": "Click",
+    "next": [],
+    "pre_delay": 0,
+    "post_delay": 800
+  },
+  "MOD_01_02_repeat_Entry": {
+    "next": [
+      "MOD_01_02_repeat_Click"
+    ],
+    "timeout": 3000,
+    "post_delay": 0
+  },
+  "MOD_01_02_repeat_Click": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "mod_01_02/repeat_button.png"
+    ],
+    "roi": [
+      680,
+      540,
+      145,
+      75
+    ],
+    "threshold": [
+      0.95
+    ],
+    "action": "Click",
+    "next": [],
+    "pre_delay": 0,
+    "post_delay": 800
+  },
+  "MOD_01_02_ListCard": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "mod_01_02/training_card.png"
+    ],
+    "roi": [
+      325,
+      250,
+      645,
+      165
+    ],
+    "threshold": [
+      0.95
+    ],
+    "action": "DoNothing",
+    "next": []
+  }
+}

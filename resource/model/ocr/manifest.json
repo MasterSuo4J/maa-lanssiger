@@ -1,0 +1,26 @@
+{
+  "repository": "https://github.com/MaaXYZ/MaaCommonAssets",
+  "commit": "dabcd4681ac990dc4361de26416d986abd80e4aa",
+  "files": {
+    "det.onnx": {
+      "source": "https://raw.githubusercontent.com/MaaXYZ/MaaCommonAssets/dabcd4681ac990dc4361de26416d986abd80e4aa/OCR/ppocr_v4/zh_cn/det.onnx",
+      "bytes": 4731945,
+      "sha256": "767e663dded50813dca0abc9a49859e345e0f74a48b387661188f096a9211d74"
+    },
+    "rec.onnx": {
+      "source": "https://raw.githubusercontent.com/MaaXYZ/MaaCommonAssets/dabcd4681ac990dc4361de26416d986abd80e4aa/OCR/ppocr_v4/zh_cn/rec.onnx",
+      "bytes": 10816419,
+      "sha256": "da4815ea386ee8083be319da8d20e70f4fdb0b6404ba0d2da7f675831e1b37fa"
+    },
+    "keys.txt": {
+      "source": "https://raw.githubusercontent.com/MaaXYZ/MaaCommonAssets/dabcd4681ac990dc4361de26416d986abd80e4aa/OCR/ppocr_v4/zh_cn/keys.txt",
+      "bytes": 26249,
+      "sha256": "28b2362ad4ab2dc38769aa72feb535e3a9ddb3fd2a7585a05920e6393b1dc7f7"
+    },
+    "LICENSE": {
+      "source": "https://raw.githubusercontent.com/MaaXYZ/MaaCommonAssets/dabcd4681ac990dc4361de26416d986abd80e4aa/LICENSE",
+      "bytes": 1060,
+      "sha256": "2f8ab70ffd1bd53863a27835be02757a657de693e2a2aef9111dbbfa2c5737f0"
+    }
+  }
+}

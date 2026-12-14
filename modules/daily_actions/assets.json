@@ -1,0 +1,344 @@
+{
+  "assets": [
+    {
+      "name": "friends_entry_world",
+      "path": "resource/image/daily_actions/friends_entry_world.png",
+      "sha256": "9c769d7731fa6a7304168a840ef1575f13c9c89d9598257fa692ba16d0ea3920",
+      "origin": "user_attachment",
+      "framework_capture": false
+    },
+    {
+      "name": "friends_entry_world-scale130",
+      "path": "resource/image/daily_actions/friends_entry_world-scale130.png",
+      "sha256": "673d2cca1c64a08ee28f853b4362a4e4d82912e623cfdf0e8f4f17582167f50d",
+      "origin": "derived_user_attachment",
+      "framework_capture": false
+    },
+    {
+      "name": "friends_entry_world-scale133",
+      "path": "resource/image/daily_actions/friends_entry_world-scale133.png",
+      "sha256": "5f64468b63747cc1b1c405b4e0b465fd23ea53238c749ec53c92d4aa0b52da0a",
+      "origin": "derived_user_attachment",
+      "framework_capture": false
+    },
+    {
+      "name": "friends_entry_home",
+      "path": "resource/image/daily_actions/friends_entry_home.png",
+      "sha256": "9f9b0169d9ae57d6fee6b7065049c691b2534983f9333b9365edfbb857ad19d7",
+      "origin": "user_attachment",
+      "framework_capture": false
+    },
+    {
+      "name": "friends_entry_home-scale130",
+      "path": "resource/image/daily_actions/friends_entry_home-scale130.png",
+      "sha256": "7fdc95dc755e1059a4836abf2903ad519c11028fd0902edf9b00f5734c07ac96",
+      "origin": "derived_user_attachment",
+      "framework_capture": false
+    },
+    {
+      "name": "friends_entry_home-scale133",
+      "path": "resource/image/daily_actions/friends_entry_home-scale133.png",
+      "sha256": "45c44716bf1c4c5dc06d4f38e53743ef992c0e1fd224f77f689813f503143ce8",
+      "origin": "derived_user_attachment",
+      "framework_capture": false
+    },
+    {
+      "name": "gift_all",
+      "path": "resource/image/daily_actions/gift_all.png",
+      "sha256": "211328db3d95128c3701caf4018c655c43466424f0d11610636e3d8e9e561e5a",
+      "origin": "user_attachment",
+      "framework_capture": false
+    },
+    {
+      "name": "gift_all-scale130",
+      "path": "resource/image/daily_actions/gift_all-scale130.png",
+      "sha256": "f44c6eb64e1730ebfeab5d69a7f4883cd9a597b8544d23a88f617e9e898806e6",
+      "origin": "derived_user_attachment",
+      "framework_capture": false
+    },
+    {
+      "name": "gift_all-scale133",
+      "path": "resource/image/daily_actions/gift_all-scale133.png",
+      "sha256": "462dbc26fe618426c1f6e67fe4bee13405c718cb31060b2e721726187548f8eb",
+      "origin": "derived_user_attachment",
+      "framework_capture": false
+    },
+    {
+      "name": "claim_friends",
+      "path": "resource/image/daily_actions/claim_friends.png",
+      "sha256": "24e1e138c4744b43a6ca1fed6ae150e9b63f102bba5dc556e5d26c75da5fe801",
+      "origin": "user_attachment",
+      "framework_capture": false
+    },
+    {
+      "name": "claim_friends-scale130",
+      "path": "resource/image/daily_actions/claim_friends-scale130.png",
+      "sha256": "fab737590c2ea4252aba09c67a3e71a4b27e7121199d744361554729143b77dc",
+      "origin": "derived_user_attachment",
+      "framework_capture": false
+    },
+    {
+      "name": "claim_friends-scale133",
+      "path": "resource/image/daily_actions/claim_friends-scale133.png",
+      "sha256": "7fcc98a826e8e37eb2634a67ac88d35ae0c2e32a1ab9b6d7fe827a31092f2f86",
+      "origin": "derived_user_attachment",
+      "framework_capture": false
+    },
+    {
+      "name": "summon_entry_home",
+      "path": "resource/image/daily_actions/summon_entry_home.png",
+      "sha256": "b163f47a209dc22f9d9e10d7fee17ec6fa6ef47e051606e2cffbe7bc3a5154f2",
+      "origin": "user_attachment",
+      "framework_capture": false
+    },
+    {
+      "name": "summon_entry_home-scale130",
+      "path": "resource/image/daily_actions/summon_entry_home-scale130.png",
+      "sha256": "f5ee8fd707120f711c32e59b8e871df82290f6a18c17281574a67ee6493f7473",
+      "origin": "derived_user_attachment",
+      "framework_capture": false
+    },
+    {
+      "name": "summon_entry_home-scale133",
+      "path": "resource/image/daily_actions/summon_entry_home-scale133.png",
+      "sha256": "ecc20847eeb882eccc3a9686affb7a67c5414f2b4b54a5e1a486ff35f05bf17c",
+      "origin": "derived_user_attachment",
+      "framework_capture": false
+    },
+    {
+      "name": "summon_entry_world",
+      "path": "resource/image/daily_actions/summon_entry_world.png",
+      "sha256": "a8ffbfd8c669fe8407518fa5aa66abdc513e44fcaf0909668f6028b24fe89350",
+      "origin": "user_attachment",
+      "framework_capture": false
+    },
+    {
+      "name": "summon_entry_world-scale130",
+      "path": "resource/image/daily_actions/summon_entry_world-scale130.png",
+      "sha256": "f6f305b7232f7fdc197e8285f5c9dcba881176f95ffb7ac938c836b998ced021",
+      "origin": "derived_user_attachment",
+      "framework_capture": false
+    },
+    {
+      "name": "summon_entry_world-scale133",
+      "path": "resource/image/daily_actions/summon_entry_world-scale133.png",
+      "sha256": "49a27fc320db9898f6c25febb05ed9407ba91469ff228d172656fec16f84d2c9",
+      "origin": "derived_user_attachment",
+      "framework_capture": false
+    },
+    {
+      "name": "friendship_tab",
+      "path": "resource/image/daily_actions/friendship_tab.png",
+      "sha256": "058028343cb82067cb2eb5c6b6efd3d050db1fd864bde3db68bc1f5bcec9aabb",
+      "origin": "user_attachment",
+      "framework_capture": false
+    },
+    {
+      "name": "friendship_tab-scale130",
+      "path": "resource/image/daily_actions/friendship_tab-scale130.png",
+      "sha256": "1040f3688dcc0f0f88eec89e70c12d3c8490ad52985e5a1f3af69715ea3f62a8",
+      "origin": "derived_user_attachment",
+      "framework_capture": false
+    },
+    {
+      "name": "friendship_tab-scale133",
+      "path": "resource/image/daily_actions/friendship_tab-scale133.png",
+      "sha256": "2ec7edc1a452bda55ab830108df1b3d985eda61b21a792acf1de551bf4bbf9ee",
+      "origin": "derived_user_attachment",
+      "framework_capture": false
+    },
+    {
+      "name": "summon_once",
+      "path": "resource/image/daily_actions/summon_once.png",
+      "sha256": "6c1fd3e5cf2e58bd80409dfd89ff7df2d2912a13b5ea86dcd856be0395805434",
+      "origin": "user_attachment",
+      "framework_capture": false
+    },
+    {
+      "name": "summon_once-scale130",
+      "path": "resource/image/daily_actions/summon_once-scale130.png",
+      "sha256": "9735dd4500128e4495fe6b6f7f062f74dbe49ade3e89fb0ae8389ae2465e8907",
+      "origin": "derived_user_attachment",
+      "framework_capture": false
+    },
+    {
+      "name": "summon_once-scale133",
+      "path": "resource/image/daily_actions/summon_once-scale133.png",
+      "sha256": "2b4419a0d0219bb013cf7a2358553d4f721b4cf6ce104831538a02f31ed80e13",
+      "origin": "derived_user_attachment",
+      "framework_capture": false
+    },
+    {
+      "name": "orb",
+      "path": "resource/image/daily_actions/orb.png",
+      "sha256": "09f7dde00d983b62fc62d7f8a94bc3577687095224f30d96c5c06822eadadeb5",
+      "origin": "user_attachment",
+      "framework_capture": false
+    },
+    {
+      "name": "orb-scale130",
+      "path": "resource/image/daily_actions/orb-scale130.png",
+      "sha256": "553259b1186db467beb2fd21afe6bb23d482328c5c7e218d16abc42e43febb7e",
+      "origin": "derived_user_attachment",
+      "framework_capture": false
+    },
+    {
+      "name": "orb-scale133",
+      "path": "resource/image/daily_actions/orb-scale133.png",
+      "sha256": "f92bfdb925dc6b6e30f0b5fde9708e5ae20bf5a671d1dfcf9024028e9b48673c",
+      "origin": "derived_user_attachment",
+      "framework_capture": false
+    },
+    {
+      "name": "confirm",
+      "path": "resource/image/daily_actions/confirm.png",
+      "sha256": "d4de9fe0b5a07ad1237bee702dbf662a045ad5c98c9a85d79f0ccc4f25f0f1f7",
+      "origin": "user_attachment",
+      "framework_capture": false
+    },
+    {
+      "name": "confirm-scale130",
+      "path": "resource/image/daily_actions/confirm-scale130.png",
+      "sha256": "8a0537c53f8985a8ad815f56775aefafce22794f4704db6ce686d31762d661cf",
+      "origin": "derived_user_attachment",
+      "framework_capture": false
+    },
+    {
+      "name": "confirm-scale133",
+      "path": "resource/image/daily_actions/confirm-scale133.png",
+      "sha256": "85016b439c31b7c9b7bf979871b182f9c65f899823ff9c98a9ebfe2b230d3a82",
+      "origin": "derived_user_attachment",
+      "framework_capture": false
+    },
+    {
+      "name": "tasks_entry_world",
+      "path": "resource/image/daily_actions/tasks_entry_world.png",
+      "sha256": "07535f991679e75cb9795cecf265da213737e7bc99c35674b17ded9da3c81c06",
+      "origin": "user_attachment",
+      "framework_capture": false
+    },
+    {
+      "name": "tasks_entry_world-scale130",
+      "path": "resource/image/daily_actions/tasks_entry_world-scale130.png",
+      "sha256": "c8cc6329d15678238f0e4a7f978754259f9f426f84bdfdec47efa0171ca13851",
+      "origin": "derived_user_attachment",
+      "framework_capture": false
+    },
+    {
+      "name": "tasks_entry_world-scale133",
+      "path": "resource/image/daily_actions/tasks_entry_world-scale133.png",
+      "sha256": "04271189730041ac79f5c56b14c7d6e160792020371fe3ab7c472af641427763",
+      "origin": "derived_user_attachment",
+      "framework_capture": false
+    },
+    {
+      "name": "tasks_entry_home",
+      "path": "resource/image/daily_actions/tasks_entry_home.png",
+      "sha256": "06995497c17ac474fa474cc7c1683952da4cc4369d630509b27cf56939f271c7",
+      "origin": "user_attachment",
+      "framework_capture": false
+    },
+    {
+      "name": "tasks_entry_home-scale130",
+      "path": "resource/image/daily_actions/tasks_entry_home-scale130.png",
+      "sha256": "da8c22691889aa878aedd092b2160e027ed77f0965796a2de42fc1c971cad582",
+      "origin": "derived_user_attachment",
+      "framework_capture": false
+    },
+    {
+      "name": "tasks_entry_home-scale133",
+      "path": "resource/image/daily_actions/tasks_entry_home-scale133.png",
+      "sha256": "135ab13344f0b3e61dc38603965daefeb44417df489fb4282a0c029c91faab62",
+      "origin": "derived_user_attachment",
+      "framework_capture": false
+    },
+    {
+      "name": "claim_tasks",
+      "path": "resource/image/daily_actions/claim_tasks.png",
+      "sha256": "514549dc743604c2a05957444d4cb0e53fc6288c986c4352c46312534765278c",
+      "origin": "user_attachment",
+      "framework_capture": false
+    },
+    {
+      "name": "claim_tasks-scale130",
+      "path": "resource/image/daily_actions/claim_tasks-scale130.png",
+      "sha256": "d6bb073aa332c325e4fbf833b46e70c5fd569e150e9b67142344879cfd2784c5",
+      "origin": "derived_user_attachment",
+      "framework_capture": false
+    },
+    {
+      "name": "claim_tasks-scale133",
+      "path": "resource/image/daily_actions/claim_tasks-scale133.png",
+      "sha256": "c4b37a865bc9e572a194759caef9bb314d766f507c76a0058ca8c8d8edc73c1f",
+      "origin": "derived_user_attachment",
+      "framework_capture": false
+    },
+    {
+      "name": "existing_back:secret_back.png",
+      "path": "resource/image/secret_back.png",
+      "sha256": "271e6107c8005f6737b084596ff948f77925766e9e9650cdc049dc2ae3215427",
+      "origin": "existing_navigation_template"
+    },
+    {
+      "name": "existing_back:mod_05/back.png",
+      "path": "resource/image/mod_05/back.png",
+      "sha256": "71247f153fb315b83083df3616a3209a4173eef31d198a73da3cd5e90fa35888",
+      "origin": "existing_navigation_template"
+    },
+    {
+      "name": "existing_back:mod_07/back_live.png",
+      "path": "resource/image/mod_07/back_live.png",
+      "sha256": "34adec2d013b3a976c72e5f6be8bbde351a1f2803e882adae1b79960340f0b44",
+      "origin": "existing_navigation_template"
+    },
+    {
+      "name": "orb_left_bright",
+      "path": "resource/image/daily_actions/orb_left_bright.png",
+      "sha256": "ed0467c25530239251f5700edeaf2354c04709b43945b36ed0dd58845220add2",
+      "origin": "maa_device_capture",
+      "framework_capture": true
+    },
+    {
+      "name": "orb_left_guide",
+      "path": "resource/image/daily_actions/orb_left_guide.png",
+      "sha256": "12345a82c56f361dd3c724106c872f777ad6e17fb0ccca242123633ef3d4651a",
+      "origin": "maa_device_capture",
+      "framework_capture": true
+    },
+    {
+      "name": "orb_right_bright",
+      "path": "resource/image/daily_actions/orb_right_bright.png",
+      "sha256": "08a95ae433f867158efa7f5b01b3c30bc0572571498e0b9c515bb86fd51b2425",
+      "origin": "maa_device_capture",
+      "framework_capture": true
+    },
+    {
+      "name": "orb_right_guide",
+      "path": "resource/image/daily_actions/orb_right_guide.png",
+      "sha256": "0fd68481ef719835a47633f4c8cdc2c719489675c623ba3baf60957b9f02a789",
+      "origin": "maa_device_capture",
+      "framework_capture": true
+    },
+    {
+      "name": "tasks_claim_disabled",
+      "path": "resource/image/daily_actions/tasks_claim_disabled.png",
+      "sha256": "0b32d1d95188d09ca47e29cd2794e5fcbf9c1724f3179f2b68c097cc5bc33597",
+      "origin": "maa_device_capture",
+      "framework_capture": true
+    },
+    {
+      "name": "tasks_page_title",
+      "path": "resource/image/daily_actions/tasks_page_title.png",
+      "sha256": "5a5cd0136bc124b89c7d5016c8cb0a1c44d06046fe817003691b2f11d65214af",
+      "origin": "maa_device_capture",
+      "framework_capture": true
+    },
+    {
+      "name": "gift_all_windows",
+      "path": "resource/image/daily_actions/gift_all_windows.png",
+      "sha256": "159b0baaba7f2c4f6101ef496e51ed52b96628d71644602825ab0279ea1d3e3d",
+      "origin": "maa_device_capture",
+      "framework_capture": true
+    }
+  ]
+}

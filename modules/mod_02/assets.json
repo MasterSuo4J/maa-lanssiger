@@ -1,0 +1,34 @@
+{
+  "assets": [
+    {
+      "name": "entry",
+      "path": "resource/image/mod_02/entry.png",
+      "sha256": "21586a87b74e434eaebcd3aa5839ed101a63fcf3d4d5785e2e3415b7cd70f3e9",
+      "source_kind": "MaaFramework screenshot"
+    },
+    {
+      "name": "list_title",
+      "path": "resource/image/mod_02/list_title.png",
+      "sha256": "7817a2fb152f072a67483287ceab26bd0919f786dfe6628f1c3a4f0f4aadcdfb",
+      "source_kind": "MaaFramework screenshot"
+    },
+    {
+      "name": "sweep",
+      "path": "resource/image/mod_02/sweep.png",
+      "sha256": "1286704759b8f3e43716924c906f58ba00f6fca4c185fb1fac45eea298aa47fd",
+      "source_kind": "MaaFramework screenshot"
+    },
+    {
+      "name": "stamina_title",
+      "path": "resource/image/shared/stamina_title.png",
+      "sha256": "0bb4404a3bf904542c329d37b7e7e2ccac5b1427d5e807b2d2fa652dbc575133",
+      "source_kind": "existing common modal asset; MOD-02 insufficient branch not live verified"
+    },
+    {
+      "name": "stamina_close",
+      "path": "resource/image/shared/stamina_close.png",
+      "sha256": "227853b92510c22829e374639fcfb608bed1626927b880c3c65d71fe60f77d39",
+      "source_kind": "existing common modal asset; MOD-02 insufficient branch not live verified"
+    }
+  ]
+}

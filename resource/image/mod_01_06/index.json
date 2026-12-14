@@ -1,0 +1,169 @@
+{
+  "task_id": "MOD-01-06",
+  "environment": {
+    "base": [
+      720,
+      1280
+    ],
+    "dpi": 320,
+    "screenshot": [
+      1280,
+      720
+    ],
+    "runtime": "v5.12.3"
+  },
+  "assets": [
+    {
+      "name": "card_title",
+      "source": "runs/reference/d2aadf-61466c-a1a83e-e9d008-57daf0-ea3212-d51d5a-e2f4f6-bbb060-1624dd-9703.png",
+      "template": "resource/image/mod_01_06/card_title.png",
+      "crop": [
+        380,
+        65,
+        300,
+        47
+      ],
+      "source_sha256": "d2aadf61466ca1a83ee9d00857daf0ea3212d51d5ae2f4f6bbb0601624dd9703",
+      "template_sha256": "4fb5aac70163aff8af1b403c5b25b554fcfcc85dd7cc8fd77f1d7db6149f86f5"
+    },
+    {
+      "name": "page_title",
+      "source": "runs/reference/6b1320-b4e205-f6897a-c6e43a-30a5dd-454bc3-13f0df-29db1c-237d4d-8a5ecc-396e.png",
+      "template": "resource/image/mod_01_06/page_title.png",
+      "crop": [
+        1010,
+        0,
+        260,
+        85
+      ],
+      "source_sha256": "6b1320b4e205f6897ac6e43a30a5dd454bc313f0df29db1c237d4d8a5ecc396e",
+      "template_sha256": "d7e07c37c65d79feae0a5b73ab9e486c77d16ba6fff831dabeec4bd1b90e0bdd"
+    },
+    {
+      "name": "page_back",
+      "source": "runs/reference/6b1320-b4e205-f6897a-c6e43a-30a5dd-454bc3-13f0df-29db1c-237d4d-8a5ecc-396e.png",
+      "template": "resource/image/mod_01_06/page_back.png",
+      "crop": [
+        15,
+        5,
+        125,
+        64
+      ],
+      "source_sha256": "6b1320b4e205f6897ac6e43a30a5dd454bc313f0df29db1c237d4d8a5ecc396e",
+      "template_sha256": "bf86bfece27a2c21d5241f6956e153ffbb35e09605dd550ce16e1c6c5fa0b5e0"
+    },
+    {
+      "name": "delegate_button",
+      "source": "runs/reference/6b1320-b4e205-f6897a-c6e43a-30a5dd-454bc3-13f0df-29db1c-237d4d-8a5ecc-396e.png",
+      "template": "resource/image/mod_01_06/delegate_button.png",
+      "crop": [
+        1020,
+        608,
+        109,
+        107
+      ],
+      "source_sha256": "6b1320b4e205f6897ac6e43a30a5dd454bc313f0df29db1c237d4d8a5ecc396e",
+      "template_sha256": "acf6b52f68eecb482208d86275a0096a8f912fb2061c801c91ddc0a6d4083fc7"
+    },
+    {
+      "name": "confirm_phrase",
+      "source": "runs/reference/5d800c-fa3cdc-b11fa7-ef08a5-05fa62-b7daf2-bd010a-c7060c-590497-c8b4cf-d485.png",
+      "template": "resource/image/mod_01_06/confirm_phrase.png",
+      "crop": [
+        450,
+        305,
+        212,
+        37
+      ],
+      "source_sha256": "5d800cfa3cdcb11fa7ef08a505fa62b7daf2bd010ac7060c590497c8b4cfd485",
+      "template_sha256": "e9b162ba21212c354626f1875659d34ea3f232d41ce78f04a50fbe199533c588"
+    },
+    {
+      "name": "dialog_corner",
+      "source": "runs/reference/5d800c-fa3cdc-b11fa7-ef08a5-05fa62-b7daf2-bd010a-c7060c-590497-c8b4cf-d485.png",
+      "template": "resource/image/mod_01_06/dialog_corner.png",
+      "crop": [
+        350,
+        180,
+        53,
+        59
+      ],
+      "source_sha256": "5d800cfa3cdcb11fa7ef08a505fa62b7daf2bd010ac7060c590497c8b4cfd485",
+      "template_sha256": "e3fec4c433357e33a1458fa0a05cd0447f0260ce63c4273aa9850d1a4ee04f94"
+    },
+    {
+      "name": "confirm_button",
+      "source": "runs/reference/5d800c-fa3cdc-b11fa7-ef08a5-05fa62-b7daf2-bd010a-c7060c-590497-c8b4cf-d485.png",
+      "template": "resource/image/mod_01_06/confirm_button.png",
+      "crop": [
+        678,
+        442,
+        131,
+        58
+      ],
+      "source_sha256": "5d800cfa3cdcb11fa7ef08a505fa62b7daf2bd010ac7060c590497c8b4cfd485",
+      "template_sha256": "adf2ca4e3fa433cf071ec4d5649452562825bf6104fff911b340a2ac7ca888a3"
+    },
+    {
+      "name": "cancel_button",
+      "source": "runs/reference/5d800c-fa3cdc-b11fa7-ef08a5-05fa62-b7daf2-bd010a-c7060c-590497-c8b4cf-d485.png",
+      "template": "resource/image/mod_01_06/cancel_button.png",
+      "crop": [
+        471,
+        441,
+        132,
+        59
+      ],
+      "source_sha256": "5d800cfa3cdcb11fa7ef08a505fa62b7daf2bd010ac7060c590497c8b4cfd485",
+      "template_sha256": "489ebaf2420e763cfe7b2bcc8ac48f6a5ca57e7fcc86b1dc6b989436a7cb3915"
+    },
+    {
+      "name": "result_title",
+      "source": "runs/reference/cf9bb2-0c4177-c08368-95912d-bf0002-6dc5c1-715dd8-5e6b14-d1694d-73dce3-5b24.png",
+      "template": "resource/image/mod_01_06/result_title.png",
+      "crop": [
+        515,
+        96,
+        255,
+        47
+      ],
+      "source_sha256": "cf9bb20c4177c0836895912dbf00026dc5c1715dd85e6b14d1694d73dce35b24",
+      "template_sha256": "06b5492a56aa4410572dc1b5d01af0006fd998bd4235b9ae95f8b29c4ed9977d"
+    },
+    {
+      "name": "result_corner",
+      "source": "runs/reference/cf9bb2-0c4177-c08368-95912d-bf0002-6dc5c1-715dd8-5e6b14-d1694d-73dce3-5b24.png",
+      "template": "resource/image/mod_01_06/result_corner.png",
+      "crop": [
+        327,
+        80,
+        58,
+        75
+      ],
+      "source_sha256": "cf9bb20c4177c0836895912dbf00026dc5c1715dd85e6b14d1694d73dce35b24",
+      "template_sha256": "a55c45e819ee7f6f10b28319f947e0bcb11cf817ac3fde8013a5e11d85a910f6"
+    },
+    {
+      "name": "card_title_static",
+      "source": "runs/reference/d2aadf-61466c-a1a83e-e9d008-57daf0-ea3212-d51d5a-e2f4f6-bbb060-1624dd-9703.png",
+      "template": "resource/image/mod_01_06/card_title_static.png",
+      "crop": [
+        380,
+        65,
+        300,
+        47
+      ],
+      "source_sha256": "d2aadf61466ca1a83ee9d00857daf0ea3212d51d5ae2f4f6bbb0601624dd9703",
+      "template_sha256": "89670123e686daa25657f32b250cc81702016a654a3a0537531e60cf7a64dc0b",
+      "derived_at": "2026-11-05",
+      "derivation": {
+        "base_template": "resource/image/mod_01_06/card_title.png",
+        "base_template_sha256": "4fb5aac70163aff8af1b403c5b25b554fcfcc85dd7cc8fd77f1d7db6149f86f5",
+        "keep_pixels": "max(B,G,R) < 70 or min(B,G,R) > 220; preserve original pixel values",
+        "masked_pixels": "all remaining pixels set to BGR [0,255,0] for native Maa green_mask",
+        "retained_pixels": 4932,
+        "purpose": "Retain dark letter strokes and white outlines across the full title; exclude colored animation/background."
+      }
+    }
+  ]
+}

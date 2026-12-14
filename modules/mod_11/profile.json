@@ -1,0 +1,134 @@
+{
+  "source_index": "modules/daily_actions/assets.json",
+  "verification": "安卓一键领取、关闭奖励窗并返回已实测。2026-12-01 Windows 每日任务页灰色一键领取有实机原图，灰态识别已用原图回放；Windows 蓝态实际领取待验。",
+  "wait_seconds": 15,
+  "animation_seconds": 60,
+  "poll_seconds": 0.35,
+  "action_delay_seconds": 0.7,
+  "max_back_clicks": 6,
+  "max_list_swipes": 12,
+  "task_id": "MOD-11",
+  "operation": "task_rewards",
+  "reward_outside": [
+    32,
+    10,
+    70,
+    40
+  ],
+  "templates": {
+    "entry_home": {
+      "roi": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "threshold": 0.88,
+      "template": [
+        "daily_actions/tasks_entry_home.png",
+        "daily_actions/tasks_entry_home-scale130.png",
+        "daily_actions/tasks_entry_home-scale133.png"
+      ],
+      "expected": [
+        "^任务$"
+      ]
+    },
+    "entry_world": {
+      "roi": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "threshold": 0.88,
+      "template": [
+        "daily_actions/tasks_entry_world.png",
+        "daily_actions/tasks_entry_world-scale130.png",
+        "daily_actions/tasks_entry_world-scale133.png"
+      ],
+      "expected": [
+        "^任务$"
+      ]
+    },
+    "claim_tasks": {
+      "roi": [
+        1050,
+        530,
+        210,
+        175
+      ],
+      "threshold": 0.88,
+      "template": [
+        "daily_actions/claim_tasks.png",
+        "daily_actions/claim_tasks-scale130.png",
+        "daily_actions/claim_tasks-scale133.png"
+      ],
+      "expected": [
+        "^一键\\s*领取$"
+      ],
+      "active_blue": {
+        "lower": [
+          85,
+          85,
+          70
+        ],
+        "upper": [
+          130,
+          255,
+          255
+        ],
+        "minimum_ratio": 0.15
+      }
+    },
+    "back": {
+      "template": [
+        "secret_back.png",
+        "mod_05/back.png",
+        "mod_07/back_live.png"
+      ],
+      "roi": [
+        0,
+        0,
+        180,
+        100
+      ],
+      "threshold": 0.86
+    },
+    "claim_tasks_disabled": {
+      "roi": [
+        1050,
+        530,
+        210,
+        175
+      ],
+      "threshold": 0.95,
+      "template": "daily_actions/tasks_claim_disabled.png"
+    },
+    "tasks_page_title": {
+      "roi": [
+        1100,
+        0,
+        180,
+        100
+      ],
+      "threshold": 0.91,
+      "template": "daily_actions/tasks_page_title.png"
+    }
+  },
+  "verification_sources": [
+    {
+      "kind": "浮空城实机预览",
+      "path": "verification/65ae1a-4182f8-35b6d4-125d0f-a5e94a-b41f92-652121-521d0b-305713-a74e79-aa20.json",
+      "date": "2026-11-06",
+      "condition": "仅入口/页面定位及返回，业务输入0",
+      "sha256": "dafa025817f881492ab91025af4479a2e60deac89658278014ed784b7b0091df"
+    },
+    {
+      "kind": "世界地图实机执行",
+      "path": "verification/2be444-555bc6-531732-fa8745-e26ae7-ce66e4-d1ea56-35248f-c4c237-d0f917-92e2.json",
+      "date": "2026-11-06",
+      "condition": "一键领取、关闭奖励窗并返回；三项连续队列中的一次执行",
+      "sha256": "1aa57d6e8b9dfab1acf1fdb2292efea8986d499f4a2150542e9b0da6aafefd77"
+    }
+  ]
+}

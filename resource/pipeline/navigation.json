@@ -1,0 +1,246 @@
+{
+  "HomeHeroes": {
+    "recognition": "TemplateMatch",
+    "template": "home_heroes.png",
+    "roi": [
+      20,
+      665,
+      125,
+      45
+    ],
+    "threshold": 0.9,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "HomeWorld": {
+    "recognition": "TemplateMatch",
+    "template": "home_world.png",
+    "roi": [
+      1125,
+      665,
+      140,
+      45
+    ],
+    "threshold": 0.9,
+    "action": "DoNothing"
+  },
+  "HomeSecret": {
+    "recognition": "TemplateMatch",
+    "template": "home_secret.png",
+    "roi": [
+      250,
+      660,
+      95,
+      60
+    ],
+    "threshold": 0.9,
+    "action": "DoNothing"
+  },
+  "SecretTitle": {
+    "recognition": "TemplateMatch",
+    "template": "secret_title.png",
+    "roi": [
+      1045,
+      0,
+      235,
+      100
+    ],
+    "threshold": 0.9,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "SecretDaily": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "secret_daily.png",
+      "secret_daily_320.png"
+    ],
+    "roi": [
+      535,
+      15,
+      215,
+      60
+    ],
+    "threshold": 0.9,
+    "action": "DoNothing"
+  },
+  "EnsureSecret": {
+    "next": [
+      "ClickSecret"
+    ],
+    "timeout": 3000,
+    "post_delay": 0,
+    "pre_delay": 0
+  },
+  "ClickSecret": {
+    "recognition": "TemplateMatch",
+    "template": "home_secret.png",
+    "roi": [
+      250,
+      660,
+      95,
+      60
+    ],
+    "threshold": 0.9,
+    "action": "Click",
+    "pre_delay": 0,
+    "post_delay": 600,
+    "next": [
+      "SecretTitle"
+    ],
+    "timeout": 8000
+  },
+  "EnsureHome": {
+    "next": [
+      "ClickSecretBack"
+    ],
+    "timeout": 3000,
+    "post_delay": 0,
+    "pre_delay": 0
+  },
+  "ClickSecretBack": {
+    "recognition": "TemplateMatch",
+    "template": "secret_back.png",
+    "roi": [
+      10,
+      0,
+      135,
+      75
+    ],
+    "threshold": 0.9,
+    "action": "Click",
+    "pre_delay": 0,
+    "post_delay": 600,
+    "next": [
+      "HomeHeroes",
+      "WorldFloatingCity"
+    ],
+    "timeout": 8000
+  },
+  "WorldFloatingCity": {
+    "recognition": "TemplateMatch",
+    "template": "world_floating_city.png",
+    "roi": [
+      0,
+      672,
+      135,
+      45
+    ],
+    "threshold": 0.9,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0
+  },
+  "WorldSecret": {
+    "recognition": "TemplateMatch",
+    "template": "world_secret.png",
+    "roi": [
+      1170,
+      238,
+      108,
+      46
+    ],
+    "threshold": 0.9,
+    "action": "DoNothing"
+  },
+  "WorldHeroes": {
+    "recognition": "TemplateMatch",
+    "template": "world_heroes.png",
+    "roi": [
+      145,
+      673,
+      100,
+      44
+    ],
+    "threshold": 0.9,
+    "action": "DoNothing"
+  },
+  "EnsureWorldSecret": {
+    "next": [
+      "ClickWorldSecret"
+    ],
+    "timeout": 3000,
+    "post_delay": 0,
+    "pre_delay": 0
+  },
+  "ClickWorldSecret": {
+    "recognition": "TemplateMatch",
+    "template": "world_secret.png",
+    "roi": [
+      1170,
+      238,
+      108,
+      46
+    ],
+    "threshold": 0.9,
+    "action": "Click",
+    "pre_delay": 0,
+    "post_delay": 600,
+    "next": [
+      "SecretTitle"
+    ],
+    "timeout": 8000
+  },
+  "EnsureFloatingCity": {
+    "next": [
+      "ClickFloatingCity"
+    ],
+    "timeout": 3000,
+    "post_delay": 0,
+    "pre_delay": 0
+  },
+  "ClickFloatingCity": {
+    "recognition": "TemplateMatch",
+    "template": "world_floating_city.png",
+    "roi": [
+      0,
+      672,
+      135,
+      45
+    ],
+    "threshold": 0.9,
+    "action": "Click",
+    "pre_delay": 0,
+    "post_delay": 600,
+    "next": [
+      "HomeHeroes"
+    ],
+    "timeout": 8000
+  },
+  "EnsureWorld": {
+    "next": [
+      "ClickHomeWorld"
+    ],
+    "timeout": 3000,
+    "post_delay": 0,
+    "pre_delay": 0
+  },
+  "ClickHomeWorld": {
+    "recognition": "TemplateMatch",
+    "template": "home_world.png",
+    "roi": [
+      1125,
+      665,
+      140,
+      45
+    ],
+    "threshold": 0.9,
+    "action": "Click",
+    "pre_delay": 0,
+    "post_delay": 600,
+    "next": [
+      "WorldFloatingCity"
+    ],
+    "timeout": 8000
+  },
+  "ExitSecret": {
+    "next": [
+      "ClickSecretBack"
+    ],
+    "timeout": 3000,
+    "post_delay": 0,
+    "pre_delay": 0
+  }
+}

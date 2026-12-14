@@ -1,0 +1,196 @@
+{
+  "source_index": "modules/daily_actions/assets.json",
+  "verification": "2026-11-06 world起点友情券单抽1次、球体拖动、动画确定并返回已实机通过；home预览通过；空态/异常/真实停止待验",
+  "wait_seconds": 15,
+  "animation_seconds": 60,
+  "poll_seconds": 0.35,
+  "action_delay_seconds": 0.7,
+  "max_back_clicks": 6,
+  "max_list_swipes": 12,
+  "task_id": "MOD-06",
+  "operation": "friendship_summon",
+  "list_swipe": [
+    1130,
+    610,
+    1130,
+    210,
+    650
+  ],
+  "animation_center": [
+    620,
+    340,
+    40,
+    40
+  ],
+  "templates": {
+    "entry_home": {
+      "roi": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "threshold": 0.88,
+      "template": [
+        "daily_actions/summon_entry_home.png",
+        "daily_actions/summon_entry_home-scale130.png",
+        "daily_actions/summon_entry_home-scale133.png"
+      ],
+      "expected": [
+        "^召唤$"
+      ]
+    },
+    "entry_world": {
+      "roi": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "threshold": 0.88,
+      "template": [
+        "daily_actions/summon_entry_world.png",
+        "daily_actions/summon_entry_world-scale130.png",
+        "daily_actions/summon_entry_world-scale133.png"
+      ],
+      "expected": [
+        "^召唤$"
+      ]
+    },
+    "summon_title": {
+      "roi": [
+        900,
+        0,
+        380,
+        180
+      ],
+      "threshold": 0.88,
+      "expected": [
+        "^召唤$"
+      ]
+    },
+    "friendship_tab": {
+      "roi": [
+        900,
+        70,
+        380,
+        650
+      ],
+      "threshold": 0.88,
+      "template": [
+        "daily_actions/friendship_tab.png",
+        "daily_actions/friendship_tab-scale130.png",
+        "daily_actions/friendship_tab-scale133.png"
+      ],
+      "expected": [
+        "^友情[券劵]召唤$"
+      ]
+    },
+    "summon_once": {
+      "roi": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "threshold": 0.88,
+      "template": [
+        "daily_actions/summon_once.png",
+        "daily_actions/summon_once-scale130.png",
+        "daily_actions/summon_once-scale133.png"
+      ],
+      "expected": [
+        "^召唤\\s*1\\s*次$"
+      ]
+    },
+    "orb": {
+      "roi": [
+        100,
+        40,
+        1080,
+        640
+      ],
+      "threshold": 0.8,
+      "template": [
+        "daily_actions/orb.png",
+        "daily_actions/orb-scale130.png",
+        "daily_actions/orb-scale133.png"
+      ]
+    },
+    "confirm": {
+      "roi": [
+        180,
+        350,
+        920,
+        370
+      ],
+      "threshold": 0.88,
+      "template": [
+        "daily_actions/confirm.png",
+        "daily_actions/confirm-scale130.png",
+        "daily_actions/confirm-scale133.png"
+      ],
+      "expected": [
+        "^确定$"
+      ]
+    },
+    "back": {
+      "template": [
+        "secret_back.png",
+        "mod_05/back.png",
+        "mod_07/back_live.png"
+      ],
+      "roi": [
+        0,
+        0,
+        180,
+        100
+      ],
+      "threshold": 0.86
+    },
+    "orb_left": {
+      "roi": [
+        475,
+        110,
+        190,
+        210
+      ],
+      "threshold": 0.92,
+      "grayscale": true,
+      "template": [
+        "daily_actions/orb_left_bright.png",
+        "daily_actions/orb_left_guide.png"
+      ]
+    },
+    "orb_right": {
+      "roi": [
+        650,
+        190,
+        220,
+        270
+      ],
+      "threshold": 0.92,
+      "grayscale": true,
+      "template": [
+        "daily_actions/orb_right_bright.png",
+        "daily_actions/orb_right_guide.png"
+      ]
+    }
+  },
+  "verification_sources": [
+    {
+      "kind": "浮空城实机预览",
+      "path": "verification/b7d03f-768038-bfb2fb-8f89ad-a57171-963435-ce8870-af4d67-2acb0d-2e7ec9-c9c7.json",
+      "date": "2026-11-06",
+      "condition": "仅入口/页面定位及返回，业务输入0",
+      "sha256": "1966bf16393c4fb565fff92c4888f09a4f052347d6a1e80de23f212bd231f82f"
+    },
+    {
+      "kind": "世界地图实机执行",
+      "path": "verification/964716-558b10-12fe0b-0ed933-f19dfd-ee283e-23198d-3fd71f-2920a6-6c4212-9b3b.json",
+      "date": "2026-11-06",
+      "condition": "友情券单抽1次、球体拖动、动画确定并返回；三项连续队列中的一次执行",
+      "sha256": "81b9d2dea91e07d7189a2fefe6658156d1239e0be6105110a2a61324c9fc8618"
+    }
+  ]
+}

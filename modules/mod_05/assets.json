@@ -1,0 +1,70 @@
+{
+  "assets": [
+    {
+      "name": "entry_home",
+      "path": "resource/image/mod_05/entry_home.png",
+      "sha256": "91c006be9d594a2a8c1ac1f29d65f1587e03ad981846a14400e3e3ae48c141cb",
+      "origin": "MaaFramework live capture"
+    },
+    {
+      "name": "mode",
+      "path": "resource/image/mod_05/mode.png",
+      "sha256": "c699ba4e0e70837f6f126a41b202d422829122c1b4339a3c16192299d8ec12c2",
+      "origin": "MaaFramework live capture"
+    },
+    {
+      "name": "list_title",
+      "path": "resource/image/mod_05/list_title.png",
+      "sha256": "2660ba2c665b05e482435762f8a1fb64aa17026edb8d731fde2b34234f7682f8",
+      "origin": "MaaFramework live capture"
+    },
+    {
+      "name": "challenge",
+      "path": "resource/image/mod_05/challenge.png",
+      "sha256": "7fcddfc303d761c90b765095bcf5cda58592bd46c19324e1675ca116f9120546",
+      "origin": "MaaFramework live capture"
+    },
+    {
+      "name": "quick",
+      "path": "resource/image/mod_05/quick.png",
+      "sha256": "80a90e43e0b050248068c1a0947a59c58216d8defa21f7c95d33f4e26afe0d9d",
+      "origin": "MaaFramework live capture"
+    },
+    {
+      "name": "back",
+      "path": "resource/image/mod_05/back.png",
+      "sha256": "71247f153fb315b83083df3616a3209a4173eef31d198a73da3cd5e90fa35888",
+      "origin": "MaaFramework live capture"
+    },
+    {
+      "name": "entry_world",
+      "path": "resource/image/mod_05/entry_world.png",
+      "sha256": "2c5bd0c57a8a79fc991eb5b240f42a5daf52a20b53e2887193e9012f8181ee24",
+      "origin": "MaaFramework live capture"
+    },
+    {
+      "name": "chest",
+      "path": "resource/image/mod_05/chest.png",
+      "sha256": "afd8fac1582e9710c83322e6fcda81dff97610271bdccda03bc3f3856d87835f",
+      "origin": "MaaFramework failure capture; real reward chest"
+    },
+    {
+      "name": "chest_closed",
+      "path": "resource/image/mod_05/chest_closed.png",
+      "sha256": "5b0cc41bf3b225a12daaa7bd12a1a6bfe55a058abd9746500052e9dc8f43af1a",
+      "origin": "MaaFramework failure capture; closed reward chest"
+    },
+    {
+      "name": "windows_settlement_title",
+      "path": "resource/image/mod_05/windows_settlement_title.png",
+      "sha256": "1e63fd3f8abaff854e443463d3c3cdf391138b9b091c327a17365c3f55098fc8",
+      "origin": "MaaFramework Windows result 425; crop coordinates relative to the saved ROI (545,138,732,564)"
+    },
+    {
+      "name": "windows_continue",
+      "path": "resource/image/mod_05/windows_continue.png",
+      "sha256": "0b84f0159d5bfc9c60ae283857b444d28888693631ae338bdf3cc2c30a409ea8",
+      "origin": "MaaFramework Windows result 425; crop coordinates relative to the saved ROI (545,138,732,564)"
+    }
+  ]
+}

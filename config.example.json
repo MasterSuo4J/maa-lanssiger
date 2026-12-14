@@ -1,0 +1,10 @@
+{
+  "adb_path": "",
+  "address": "emulator-5554",
+  "job_timeout_seconds": 20,
+  "state_timeout_seconds": 10,
+  "poll_seconds": 0.5,
+  "stable_samples": 2,
+  "max_transitions": 2,
+  "evidence_mode": "normal"
+}
