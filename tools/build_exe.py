@@ -1,10 +1,12 @@
 """Build a self-contained Windows x64 launcher from a prepared application + runtime."""
 import argparse
 import ast
+from datetime import date, datetime
 import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import sys
 import shutil
 import stat
@@ -18,6 +20,30 @@ ROOT = Path(__file__).resolve().parents[1]
 LAUNCHER = ROOT / "tools/launcher/Program.cs"
 DECODER_SHA256 = "adf62bfb345ea21e32eafc14d9aedc6fe064cfab2a0bcb972b28c435f1ef1dc4"
 MODELS = {"resource/model/ocr/det.onnx", "resource/model/ocr/rec.onnx"}
+EXE_NAME = "maa-lanssiger-windows-x64.exe"
+
+
+def assembly_info(release):
+    version = f"{release.year}.{release.month}.{release.day}.0"
+    return f"""using System.Reflection;
+[assembly: AssemblyTitle("梦幻模拟战助手")]
+[assembly: AssemblyDescription("MaaFramework 日常任务助手")]
+[assembly: AssemblyProduct("梦幻模拟战助手")]
+[assembly: AssemblyVersion("{version}")]
+[assembly: AssemblyFileVersion("{version}")]
+[assembly: AssemblyInformationalVersion("{release:%Y.%m.%d}")]
+"""
+
+
+def sign_and_verify(candidate, thumbprint, timestamp_url):
+    """Use an existing code-signing identity in the current user's Windows store."""
+    tool = shutil.which("signtool.exe")
+    if not tool:
+        raise FileNotFoundError("Run from a Windows SDK developer shell with SignTool on PATH.")
+    subprocess.run([tool, "sign", "/s", "My", "/sha1", thumbprint, "/fd", "SHA256",
+                    "/tr", timestamp_url, "/td", "SHA256", str(candidate)], check=True)
+    # SignTool also returns a nonzero code for warnings such as a missing timestamp.
+    subprocess.run([tool, "verify", "/pa", "/all", "/tw", str(candidate)], check=True)
 
 
 def check_compact_image_api(staging):
@@ -52,7 +78,7 @@ def check_compact_image_api(staging):
                     raise ValueError(f"Unsupported compact OpenCV operation in {source}: {node.attr}")
 
 
-def build(staging, output, decoder):
+def build(staging, output, decoder, release, thumbprint, timestamp_url):
     staging, output = staging.resolve(strict=True), output.resolve()
     if output.suffix.lower() != ".exe" or output.is_relative_to(staging):
         raise ValueError("Choose an output .exe outside the staging directory")
@@ -101,24 +127,28 @@ def build(staging, output, decoder):
             'internal static class PayloadId { public const string Sha256 = "' + digest
             + '", ZipSha256 = "' + zip_digest + '", DecoderSha256 = "' + DECODER_SHA256 + '"; }\n',
             encoding="ascii")
+        (temp / "AssemblyInfo.cs").write_text(assembly_info(release), encoding="utf-8-sig")
         subprocess.run([str(compiler), "/nologo", "/target:winexe", "/platform:x64", "/optimize+",
                         "/debug-", "/reference:System.IO.Compression.dll",
                         "/reference:System.Windows.Forms.dll", "/reference:System.Drawing.dll",
                         "/resource:payload.7z,application.7z", f"/resource:{decoder},decoder.exe",
-                        f"/resource:{LAUNCHER.with_name('LZMA-SDK.txt').resolve()},LZMA-SDK.txt", "/out:friend.exe",
-                        str(LAUNCHER.resolve()), "PayloadId.cs"], cwd=temp, check=True)
-        candidate = temp / "friend.exe"
+                        f"/resource:{LAUNCHER.with_name('LZMA-SDK.txt').resolve()},LZMA-SDK.txt", "/out:" + EXE_NAME,
+                        str(LAUNCHER.resolve()), "PayloadId.cs", "AssemblyInfo.cs"], cwd=temp, check=True)
+        candidate = temp / EXE_NAME
+        if thumbprint:
+            sign_and_verify(candidate, thumbprint, timestamp_url)
         size = candidate.stat().st_size
         if size > LIMIT:
             raise ValueError(f"EXE is {size:,} bytes, exceeding the {LIMIT:,} byte limit")
         with candidate.open("rb") as stream:
             executable_hash = hashlib.file_digest(stream, "sha256").hexdigest()
         candidate.replace(output)
-    print(json.dumps(dict(exe=str(output), files=len(contents), bytes=size, limit=LIMIT,
+    print(json.dumps(dict(exe=str(output), version=release.strftime("%Y.%m.%d"),
+                          signed=bool(thumbprint), files=len(contents), bytes=size, limit=LIMIT,
                           sha256=executable_hash), ensure_ascii=False))
 
 
-def package(runtime, output, decoder):
+def package(runtime, output, decoder, release, thumbprint, timestamp_url):
     """Use tracked app files and the verified OCR data. Never stage personal settings."""
     subprocess.run([sys.executable, str(ROOT / "setup_ocr.py")], check=True)
     paths = subprocess.check_output([
@@ -135,13 +165,22 @@ def package(runtime, output, decoder):
             shutil.copyfile(ROOT / name, target)
         shutil.copyfile(ROOT / "config.example.json", staging / "config.json")
         shutil.copytree(runtime, staging / "runtime")
-        build(staging, output, decoder)
+        build(staging, output, decoder, release, thumbprint, timestamp_url)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--runtime", type=Path, default=ROOT / "build/runtime")
     parser.add_argument("--decoder", type=Path, default=ROOT / "build/7zdec.exe")
-    parser.add_argument("--output", type=Path, default=ROOT / "dist/maa-lanssiger-windows-x64.exe")
+    parser.add_argument("--output", type=Path, default=ROOT / "dist" / EXE_NAME)
+    parser.add_argument("--version", type=lambda s: datetime.strptime(s, "%Y.%m.%d").date(),
+                        default=date.today(), metavar="YYYY.MM.DD")
+    parser.add_argument("--sign-thumbprint", help="Windows code signing certificate thumbprint")
+    parser.add_argument("--timestamp-url", help="RFC 3161 timestamp service URL")
     args = parser.parse_args()
-    package(args.runtime, args.output, args.decoder)
+    if args.sign_thumbprint is not None or args.timestamp_url is not None:
+        if not re.fullmatch(r"[0-9A-Fa-f]{40}", args.sign_thumbprint or ""):
+            parser.error("Specify the 40-digit hexadecimal certificate thumbprint.")
+        if not re.fullmatch(r"https?://[^\s]+", args.timestamp_url or ""):
+            parser.error("Signing requires --timestamp-url with an RFC 3161 service URL.")
+    package(args.runtime, args.output, args.decoder, args.version, args.sign_thumbprint, args.timestamp_url)

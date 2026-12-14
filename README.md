@@ -6,6 +6,18 @@
 
 独立版适用于 Windows 10 / 11 x64，内置 Python、MaaFramework 和中文 OCR 模型。首次启动会解包到 `%LOCALAPPDATA%\LangrisserAssistant\app`。升级时先关闭旧版，再打开新 EXE，原有配置、预设和本机账本会保留。
 
+### 下载或启动时收到 Windows 提示
+
+目前发布的 [v2026.12.14 独立版](https://github.com/MasterSuo4J/maa-lanssiger/releases/tag/v2026.12.14) **没有代码签名**。下载时的「不常下载」和启动时的「Windows 已保护你的电脑」可能来自 [Microsoft Defender SmartScreen](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation) 的信誉检查。
+
+请核对下载来源与版本。下载后可在文件所在目录打开 PowerShell，运行下列命令，将结果与同一版本的 `SHA256SUMS.txt` 比对。
+
+```powershell
+Get-FileHash .\maa-lanssiger-windows-x64.exe -Algorithm SHA256
+```
+
+摘要一致只能确认文件与发布副本一致，无法验证发布者身份或保证文件安全。若摘要不符、Windows 报出具体威胁名称或文件被隔离，请停止运行，保留提示原文和版本号。无需关闭系统防护。需要审阅代码的用户可以[从源码运行](#从源码运行)。
+
 ## 快速开始
 
 1. 登录游戏，停在浮空城或世界地图，关闭遮挡界面的弹窗。
