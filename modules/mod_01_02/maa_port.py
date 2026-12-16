@@ -65,6 +65,8 @@ class MaaTrainingPort:
         self.target_confirmed = False
         self.reserved_state = None
         self.reward_total = profile.get("reward_total")
+        self._entry_reward = None
+        self._layout_pending = False
 
     def guard(self):
         if self.stopped.is_set():
@@ -136,8 +138,11 @@ class MaaTrainingPort:
         self.nav.record("module_action_finished", task=PREFIX, action=key,
                         nodes=[n.name for n in detail.nodes] if detail else [])
 
-    def wait_for(self, key):
-        end = time.monotonic() + self.nav.config["state_timeout_seconds"]
+    def wait_for(self, key, *, entry=None):
+        start = time.monotonic()
+        end = start + self.nav.config["state_timeout_seconds"]
+        unchanged = 0
+        retried = False
         stable = 0
         while time.monotonic() < end:
             self.guard()
@@ -146,10 +151,54 @@ class MaaTrainingPort:
             stable = stable + 1 if reco and reco.hit and len(reco.filtered_results) == 1 else 0
             if stable >= self.nav.config["stable_samples"]:
                 return image
+            if key == "training" and entry is not None:
+                # Only a continuous, unchanged source page permits one entry hold.
+                # Any transition (including an unknown frame) disarms it for good.
+                if (reco and reco.hit) or not self._same_entry(image, entry):
+                    entry = None
+                else:
+                    unchanged += 1
+                    elapsed = time.monotonic() - start
+                    if unchanged >= max(2, self.nav.config["stable_samples"]) and elapsed >= (2 if retried else .8):
+                        if retried:
+                            raise TrainingFailure("training_entry_unchanged")
+                        if time.monotonic() >= end or not self._hold_entry(entry, end):
+                            entry = None
+                        retried = True
+                        unchanged = 0
+                        start = time.monotonic()
             if stable == 0 and key in ("confirmation", "result"):
                 interrupt_batch_wait_on_refill(self, 2, image)
             time.sleep(self.nav.config["poll_seconds"])
         raise TrainingFailure("page_timeout: " + key)
+
+    def _same_entry(self, image, entry):
+        box, reward = entry
+        if self.nav.recognize(image) != "secret":
+            return False
+        try:
+            return (tuple(self.one("training_card", image).box) == box
+                    and self.reward(self.text("list_reward", image)) == reward)
+        except TrainingFailure:
+            return False
+
+    def _hold_entry(self, entry, end):
+        if self.nav.offline:
+            raise TrainingFailure("offline_input_forbidden")
+        self.nav.verify_environment()
+        image = self.frame("recheck-training-entry")
+        if self.has("training", image) or not self._same_entry(image, entry):
+            return False
+        box, reward = entry
+        x, y, w, h = box
+        x, y = x + w // 2, y + h // 2
+        self.nav.record("mod_01_02_entry_retry", card_box=box, point=[x, y],
+                        reward=[reward.remaining, reward.total], hold_ms=150, evidence=self.proof)
+        self.guard()
+        if time.monotonic() >= end:
+            return False
+        self.nav.wait(self.nav.controller.post_swipe(x, y, x, y, 150), PREFIX + "EntryHold")
+        return True
 
     def validate_rules(self, consuming):
         p = self.profile
@@ -193,6 +242,7 @@ class MaaTrainingPort:
 
     @evidence_boundary("list_reward")
     def list_reward(self):
+        self._entry_reward = None
         self.verify_list()
         values = []
         for _ in range(2):
@@ -201,18 +251,28 @@ class MaaTrainingPort:
             values.append(self.reward(self.text("list_reward", image)))
         if values[0] != values[1]:
             raise TrainingFailure("list_reward_unstable")
+        if is_windows_client(self.nav) and values[0].remaining:
+            self._entry_reward = values[0]
         return values[0]
 
     def enter_training(self, *, list_verified=False):
-        if list_verified:
+        entry = None
+        reward = getattr(self, "_entry_reward", None)
+        self._entry_reward = None
+        if not list_verified:
+            self.verify_list()
+        if list_verified or reward is not None:
             image = self.frame("before-enter-training")
             if self.nav.recognize(image) != "secret":
                 raise TrainingFailure("entry_list_changed")
-            self.one("training_card", image)
-        else:
-            self.verify_list()
+            card = self.one("training_card", image)
+            if reward is not None:
+                if self.reward(self.text("list_reward", image)) != reward:
+                    raise TrainingFailure("entry_reward_changed")
+                entry = (tuple(card.box), reward)
         self.action("enter_training")
-        self.wait_for("training")
+        self.wait_for("training", entry=entry)
+        self._layout_pending = is_windows_client(self.nav) and self.profile.get("target_mode") == "fixed"
 
     def counts(self, image):
         if self.profile.get('target_mode') == 'fixed':
@@ -225,6 +285,25 @@ class MaaTrainingPort:
         return Snapshot(reward, int(match[1]))
 
     def target(self, image):
+        if not self._layout_pending:
+            return self._target(image)
+        # The PC title can become stable while the Lv65 row is still sliding.
+        # Only the first observation after entry can wait for the layout.
+        self._layout_pending = False
+        end = time.monotonic() + min(2, self.nav.config["state_timeout_seconds"])
+        while True:
+            self.guard()
+            try:
+                return self._target(image)
+            except TrainingFailure as exc:
+                transient = ("recognition_missing_or_ambiguous: target_", "ocr_text_missing: target_",
+                             "training_eleven_level65_row_mismatch", "target_ball_not_associated_")
+                if not str(exc).startswith(transient) or time.monotonic() >= end:
+                    raise
+            time.sleep(min(.15, self.nav.config["poll_seconds"]))
+            image = self.frame("training-layout")
+
+    def _target(self, image):
         self.one("training", image)
         row = self.one("target_name", image)
         # The reviewed row and blue ball must both occupy the same unique row.

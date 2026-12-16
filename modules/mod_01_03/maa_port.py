@@ -219,8 +219,33 @@ class MaaTrialPort:
             self.verify_list()
         self.action("enter")
         self.wait_page("trial")
-        self.actual_stage = self.target(self.frame("target"))
+        self.actual_stage = self.entry_target()
         return self.actual_stage
+
+    def entry_target(self):
+        # On Windows the title can settle before the level panel slides in.
+        # Retry only the read here. open_menu rechecks a fresh frame before input.
+        if not is_windows_client(self.nav):
+            return self.target(self.frame("target"))
+        config = self.nav.config
+        deadline = time.monotonic() + min(2.0, config["state_timeout_seconds"])
+        while True:
+            self.guard()
+            try:
+                return self.target(self.frame("target"))
+            except TrialFailure as error:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0 or str(error) not in (
+                    "recognition_missing_or_ambiguous: level_label",
+                    "recognition_missing_or_ambiguous: level",
+                    "recognition_missing_or_ambiguous: ball",
+                    "level_label_changed",
+                ):
+                    raise
+                if self.stopped.wait(min(.08, config["poll_seconds"], remaining)):
+                    raise KeyboardInterrupt()
+                if time.monotonic() >= deadline:
+                    raise
 
     @evidence_boundary("snapshot")
     def snapshot(self, phase):

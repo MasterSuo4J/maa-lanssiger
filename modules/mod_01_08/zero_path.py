@@ -6,6 +6,7 @@ import time
 import cv2
 from maa.pipeline import JOCR, JTemplateMatch
 from navigation import lower_card_swipes
+from runner.clients import is_windows_client
 
 from .recognition import LIST_SWIPE
 
@@ -57,6 +58,23 @@ def _reward(nav, image, card):
     return remaining, maximum
 
 
+def visible_card(nav, capture_frame, label):
+    """Reacquire an already located card during PC scroll deceleration."""
+    deadline = time.monotonic() + 1.2
+    image = capture_frame(label)
+    card = _card(nav, image)
+    while card is None and is_windows_client(nav) and time.monotonic() < deadline:
+        nav.check_stop()
+        if nav.recognize(image) != 'secret':
+            break
+        time.sleep(.08)
+        image = capture_frame(label+'-settling')
+        if nav.recognize(image) != 'secret':
+            break
+        card = _card(nav, image)
+    return image, card
+
+
 def locate_card(nav):
     nav.ensure_state("secret")
     swipes = lower_card_swipes(nav, [LIST_SWIPE] * 4)
@@ -79,8 +97,7 @@ def run_zero_path(nav):
     locate_card(nav)
     values = []
     for index in range(2):
-        image = capture(nav, f"card-reward-{index}")
-        fresh_card = _card(nav, image)
+        image, fresh_card = visible_card(nav, lambda label: capture(nav, label), f"card-reward-{index}")
         if fresh_card is None:
             raise RuntimeError("card_lost_before_reward")
         values.append(_reward(nav, image, fresh_card))

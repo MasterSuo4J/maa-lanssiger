@@ -2,18 +2,26 @@
 
 基于 [MaaFramework](https://github.com/MaaXYZ/MaaFramework) 的 Windows 桌面助手。支持《梦幻模拟战》Windows 客户端和雷电模拟器 14，可勾选日常任务、调整顺序、保存预设，并逐项查看执行结果。
 
-**[下载最新版 · Windows x64](https://github.com/MasterSuo4J/maa-lanssiger/releases/latest/download/maa-lanssiger-windows-x64.exe)**　[版本说明](https://github.com/MasterSuo4J/maa-lanssiger/releases/latest)　[SHA-256 校验文件](https://github.com/MasterSuo4J/maa-lanssiger/releases/latest/download/SHA256SUMS.txt)
+**[下载 Windows x64 绿色版 ZIP](https://github.com/MasterSuo4J/maa-lanssiger/releases/latest/download/maa-lanssiger-windows-x64.zip)**　[版本说明](https://github.com/MasterSuo4J/maa-lanssiger/releases/latest)　[SHA-256 校验文件](https://github.com/MasterSuo4J/maa-lanssiger/releases/latest/download/SHA256SUMS.txt)
 
-独立版适用于 Windows 10 / 11 x64，内置 Python、MaaFramework 和中文 OCR 模型。首次启动会解包到 `%LOCALAPPDATA%\LangrisserAssistant\app`。升级时先关闭旧版，再打开新 EXE，原有配置、预设和本机账本会保留。
+适用于 Windows 10 / 11 x64，内置 Python、MaaFramework、中文 OCR 模型和运行库。**完整解压到可写的本地目录，双击「梦幻模拟战助手.exe」**。请保留同目录的 `app` 文件夹。分享给朋友时请发送原始 ZIP。
+
+### 从旧版迁移
+
+绿色版直接使用解压目录中的 `app`，不会自动读取旧安装版的数据。迁移前请关闭助手，备份正在使用的数据目录。
+
+- 旧安装版的数据目录为 `%LOCALAPPDATA%\LangrisserAssistant\app`。旧绿色版的数据目录为原解压目录下的 `app`。
+- 如需沿用配置和账本，在新版本首次运行前，将原数据目录中已有的 `config.json`、`configs` 和 `runs` 完整复制到新解压的 `app` 下。仅迁移这三项，不要覆盖新版程序和运行库。
+- 同一账号请继续使用同一份账本，避免在不同副本间轮流执行或合并多份账本。
 
 ### 下载或启动时收到 Windows 提示
 
-目前发布的 [v2026.12.14 独立版](https://github.com/MasterSuo4J/maa-lanssiger/releases/tag/v2026.12.14) **没有代码签名**。下载时的「不常下载」和启动时的「Windows 已保护你的电脑」可能来自 [Microsoft Defender SmartScreen](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation) 的信誉检查。
+[v2026.12.16 绿色版](https://github.com/MasterSuo4J/maa-lanssiger/releases/tag/v2026.12.16) 的启动程序**没有代码签名**。下载时的「不常下载」和启动时的「Windows 已保护你的电脑」可能来自 [Microsoft Defender SmartScreen](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation) 的信誉检查。
 
 请核对下载来源与版本。下载后可在文件所在目录打开 PowerShell，运行下列命令，将结果与同一版本的 `SHA256SUMS.txt` 比对。
 
 ```powershell
-Get-FileHash .\maa-lanssiger-windows-x64.exe -Algorithm SHA256
+Get-FileHash .\maa-lanssiger-windows-x64.zip -Algorithm SHA256
 ```
 
 摘要一致只能确认文件与发布副本一致，无法验证发布者身份或保证文件安全。若摘要不符、Windows 报出具体威胁名称或文件被隔离，请停止运行，保留提示原文和版本号。无需关闭系统防护。需要审阅代码的用户可以[从源码运行](#从源码运行)。
@@ -21,9 +29,13 @@ Get-FileHash .\maa-lanssiger-windows-x64.exe -Algorithm SHA256
 ## 快速开始
 
 1. 登录游戏，停在浮空城或世界地图，关闭遮挡界面的弹窗。
-2. 打开助手，在顶部选择客户端。选好目标后点击「连接检查（无输入）」。
-3. 勾选任务，调整顺序和次数上限。可先点「设备预览（不消费）」核对路径，预览会切换游戏页面。
-4. 确认计划后点击「开始执行」。运行期间请勿手动操作同一游戏窗口。
+2. 在主窗口选择客户端。首次使用时，打开「更多 → 连接设置」，选择目标并点击「连接检查（无输入）」。
+3. 点击任务左侧的方框勾选，拖动任务或选中后点「上移」「下移」排序。双击任务名打开详细配置，修改会自动保存。兄贵和律定可以添加关卡、调整关卡顺序并逐关设置次数上限。
+4. 点击「开始执行」，需要中止时点击「停止」。运行期间请勿手动操作同一游戏窗口。执行中修改配置只影响下一次运行。
+
+「更多 → 计划与预设」可以查看执行顺序和资源估算、保存或载入预设、离线检查计划。点击其中的「设备预览（不消费）」会切换游戏页面。
+
+点击「日志」可打开或收起独立窗口，在「逐关结果」中双击一行查看详情。「记录界面日志」默认开启，关闭后停止追加界面日志，重启后保留开关选择。运行结果、失败提示和本机账本仍会保留。
 
 | 客户端 | 连接设置 |
 | --- | --- |
@@ -52,7 +64,7 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m ui
 ```
 
-`setup_ocr.py` 按[资源清单](resource/model/ocr/manifest.json)下载约 15 MB 的中文模型和字典，校验 SHA-256 后写入本地。也可将同一版本独立版的 `resource/model/ocr` 复制到对应目录，再运行脚本校验。需要构建 EXE 时参阅[打包说明](tools/README.md)。
+`setup_ocr.py` 按[资源清单](resource/model/ocr/manifest.json)下载约 15 MB 的中文模型和字典，校验 SHA-256 后写入本地。也可将同一版本绿色版的 `app/resource/model/ocr` 复制到源码的 `resource/model/ocr` 目录，再运行脚本校验。需要构建 ZIP 时参阅[打包说明](tools/README.md)。
 
 可用以下命令离线检查示例预设，无需连接游戏。
 
@@ -63,7 +75,7 @@ py -3.11 -m venv .venv
 ## 本地数据
 
 - 设备配置保存在 `config.json`，上次的任务选择保存在 `configs/last-ui.json`。源码首次运行使用 [默认配置](config.example.json)。
-- `runs/` 保存本机执行记录、截图和消费账本。请勿公开上传，也请保留正在使用的账本。源码与独立版默认使用各自目录，避免在同一天切换目录重复执行。
+- `runs/` 保存本机执行记录、截图和消费账本。请勿公开上传，也请保留正在使用的账本。源码与绿色版默认使用各自目录，避免在同一天切换目录重复执行。
 - 仓库中的 `verification/` 和 `capture-provenance.json` 是任务校验需要的匿名摘要和素材指纹。原始截图和账号记录留在本机。
 
 本项目为非官方工具。游戏更新可能影响识别，建议先预览。MaaFramework 的许可文本见 [LGPL v3](licenses/MaaFramework-LGPL-3.0.md) 和 [GPL v3](licenses/GPL-3.0.txt)。OCR 资源来自 [MaaCommonAssets](https://github.com/MaaXYZ/MaaCommonAssets)，附[许可文本](resource/model/ocr/LICENSE)。

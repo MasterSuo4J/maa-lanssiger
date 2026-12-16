@@ -14,11 +14,11 @@ from uuid import uuid4
 from runner.catalog import capabilities, DAILY_OPERATIONS
 from runner.clients import WINDOWS_DEVICE_ID
 from runner.plan import PlanError, parse_plan, validate_mode, estimate, migrate_preset
-from runner.targets import FIXED, CURRENT_TASKS, stage_options, DEFAULT_SWEEP_REQUEST
+from runner.targets import stage_options, DEFAULT_SWEEP_REQUEST
 from runner.storage import ROOT, atomic_json, read_config, read_json
 from runner.worker import QueueWorker
 from runner.resources import history_text
-from shared.resource_rules import RESOURCE_MODE,RULES
+from shared.resource_rules import RESOURCE_MODE
 from .preferences import restore_drafts
 
 CLIENT_LABELS = {"android": "安卓模拟器（雷电 14）", "windows": "Windows 游戏客户端"}
@@ -54,6 +54,7 @@ REASONS = {"zero_rewards": "奖励为零", "zero_rewards_verified": "奖励为�
            "new_cycle_rule_requires_confirmation_no_input": "每日委托规则未启用，已返回秘境并停止",
            "reward_cap": "奖励已达上限，本次未领取"}
 REASONS["counter_out_of_reviewed_range"] = "奖励计数超出本项已验证范围，已停止"
+REASONS["page_timeout: debug_confirmation"] = "等待扫荡确认页超时"
 REASONS.update(unexecuted_remainder='逐行查看未完成原因：请求上限余量、每日奖励仍有、重复限制、无可用事件或资源不足',
                task_claim_button_disabled='任务页「一键领取」为灰色，本次未领取，已返回主页面',
                selected_stage_limit_reached='已按本次联调计划确认关卡结算并返回',
@@ -80,16 +81,47 @@ TREASURE_REASONS = {
     'counter_out_of_reviewed_range': '挑战钥匙数超出已验证范围，已停止',
     'batch_reward_unverified': '本批次结束后的挑战钥匙数未确认，已停止',
 }
-TICKET_SCOPES = {'05羁绊＋08律定（共享）': ('MOD-01-05', 'MOD-01-08'),
-                 '仅08律定（旧预设范围）': ('MOD-01-08',), '仅05羁绊': ('MOD-01-05',), '不适用任何任务': ()}
+TASK_ACTIONS = {
+    "delegate": "每日委托", "claim": "状态检查", "fate_sweep": "免费挑战",
+    "arena_quick": "快速战斗", "world_event": "扫荡 1 次",
+    "friends_exchange": "赠送并领取", "friendship_summon": "单次召唤", "task_rewards": "一键领取",
+}
+BACKGROUND = "#f5f7fb"
+INK = "#1e3048"
+MUTED = "#546982"
+BLUE = "#215fca"
+BORDER = "#d6dfeb"
+FONT = "Microsoft YaHei UI"
+TASK_HINT = "双击任务修改配置，拖动任务调整顺序。"
 
 
 def number(text):
     return int(text) if isinstance(text, str) and re.fullmatch(r"[0-9]+", text) else text
 
 
-def queue_result_text(result):
+def queue_result_text(result, catalog=None):
     status, reason = result['status'], result['reason']
+    if catalog and status in ('completed_with_errors', 'completed_with_remainder'):
+        # Keep the worker's verdict. A recovered navigation failure and an
+        # incomplete task can both occur in the same run.
+        problems = []
+        for row in result.get('rows', ()):
+            if row.get('status') not in ('failed', 'stopped', 'limited', 'completed_with_remainder'):
+                continue
+            cap = catalog.get(row.get('task_id'))
+            name = cap.name if cap else row.get('task_id', '任务')
+            label = '失败' if row['status'] == 'failed' else '未完成'
+            remaining = row.get('daily_rewards_remaining')
+            if row.get('outcome_uncertain'):
+                label += '（结果未决）'
+            elif row.get('reason') == 'resource_insufficient':
+                label += '（资源不足）'
+            elif row.get('operation') == 'sweep' and remaining is not None and remaining > 0:
+                label += f'（余{remaining}次）'
+            problems.append(name + label)
+        if problems:
+            more = f'，另有{len(problems)-2}项，详见执行结果' if len(problems) > 2 else ''
+            return STATUS[status] + ' · ' + '、'.join(problems[:2]) + more
     if status == 'completed_with_remainder' and reason == 'unexecuted_remainder':
         unused = [row for row in result.get('rows', ()) if row.get('not_executed')]
         if unused and all(row.get('operation') == 'sweep' and row.get('status') in ('skipped','rewards_exhausted')
@@ -103,15 +135,17 @@ def queue_result_text(result):
 class App:
     def __init__(self, root=None, worker=None, *, state_path=LAST_CONFIGURATION):
         self.root = root or tk.Tk()
-        self.root.title("梦幻模拟战 · 本次任务与运行")
-        self.root.geometry("1450x930")
-        self.root.minsize(1180, 780)
-        self.root.configure(bg="#eef2f7")
+        self.root.title("梦幻模拟战助手")
+        self.root.configure(bg=BACKGROUND)
+        self.scale = self.root.winfo_fpixels("1i") / 96
+        self.size_window(self.root, 432, 642, 390, 350)
         self.catalog = capabilities()
         self.order = list(self.catalog)
         self.selected = set()
         self.drafts = {key: dict(task_id=key, operation=cap.operation, stages=[]) for key, cap in self.catalog.items()}
         self.current = self.order[0]
+        self.task_key = self.current
+        self.drag_key = None
         self.events = queue.Queue()
         self.worker = worker or QueueWorker(on_event=self.events.put)
         self.closing = False
@@ -126,13 +160,9 @@ class App:
         self.client = tk.StringVar(value=CLIENT_LABELS["android"])
         self.name = tk.StringVar(value="本次秘境")
         self.device = tk.StringVar(value=read_config()["address"])
-        self.state = tk.StringVar(value="未开始 · 勾选、保存、检查均不操作设备")
+        self.state = tk.StringVar(value=TASK_HINT)
         self.stage_choice, self.count = tk.StringVar(), tk.StringVar(value=str(DEFAULT_SWEEP_REQUEST))
-        self.auto_refill=tk.BooleanVar(value=True)
-        self.hamburgers_per_refill=tk.StringVar(value='1')
-        self.law_sweep_ticket_limit=tk.StringVar(value='0')
-        self.sweep_ticket_limit=self.law_sweep_ticket_limit
-        self.ticket_scope=tk.StringVar(value=next(iter(TICKET_SCOPES)))
+        self.log_enabled = tk.BooleanVar(value=True)
         self.migration_note=''
         self._style()
         self._build()
@@ -143,260 +173,480 @@ class App:
         self.render_plan()
         self.last_saved = self.editor_value()
         self.autosave_ready = True
-        self.name.trace_add("write", self.schedule_save)
-        self.device.trace_add("write", self.schedule_save)
+        self.name.trace_add("write", self.plan_field_changed)
+        self.device.trace_add("write", self.plan_field_changed)
+        self.log_enabled.trace_add("write", self.schedule_save)
         self.root.protocol("WM_DELETE_WINDOW", self.close)
-        self.root.after(100, self.poll)
+        self.poll_timer = self.root.after(100, self.poll)
+        self.root.bind("<Destroy>", self.cancel_timers, add="+")
+
+    def cancel_timers(self, event):
+        if event.widget is self.root:
+            for timer in (self.poll_timer, self.save_timer):
+                if timer is not None:
+                    self.root.after_cancel(timer)
+
+    def px(self, value):
+        return round(value * self.scale)
+
+    def size_window(self, window, width, height, min_width, min_height):
+        width = min(self.px(width), self.root.winfo_screenwidth() - self.px(32))
+        height = min(self.px(height), self.root.winfo_screenheight() - self.px(100))
+        window.geometry(f"{width}x{height}")
+        window.minsize(min(width, self.px(min_width)), min(height, self.px(min_height)))
+        return width, height
+
+    def panel(self, title, width, height, min_width, min_height):
+        # Keep the main Stop button usable while a panel is open.
+        window = tk.Toplevel(self.root, bg=BACKGROUND)
+        window.withdraw()
+        window.title(title)
+        self.size_window(window, width, height, min_width, min_height)
+        window.protocol("WM_DELETE_WINDOW", window.withdraw)
+        window.bind("<Escape>", lambda event: window.withdraw())
+        return window
+
+    def show_panel(self, window, size=None):
+        if window.state() == "withdrawn":
+            self.root.update_idletasks()
+            width, height = size or (window.winfo_width(), window.winfo_height())
+            x = self.root.winfo_rootx() + self.root.winfo_width() + self.px(16)
+            if x + width > self.root.winfo_screenwidth():
+                x = max(0, self.root.winfo_rootx() - width - self.px(16))
+            y = min(self.root.winfo_rooty(), self.root.winfo_screenheight() - height - self.px(70))
+            window.geometry(f"+{x}+{max(self.px(32), y)}")
+        window.deiconify()
+        window.lift()
+        window.focus_set()
+
+    def hide_panels(self):
+        for window in self.root.winfo_children():
+            if isinstance(window, tk.Toplevel):
+                window.withdraw()
 
     def _style(self):
         style = ttk.Style(self.root)
         style.theme_use("clam")
-        style.configure(".", font=("Microsoft YaHei UI", 10), background="#eef2f7", foreground="#203149")
-        style.configure("TButton", padding=(10, 6), background="#ffffff")
-        style.configure("Accent.TButton", background="#2563eb", foreground="white", padding=(14, 8))
-        style.map("Accent.TButton", background=[("active", "#1d4ed8"), ("disabled", "#9eafc8")])
-        style.configure("Danger.TButton", background="#c53030", foreground="white")
-        style.configure("Treeview", background="white", fieldbackground="white", rowheight=30)
-        style.configure("Treeview.Heading", padding=7, font=("Microsoft YaHei UI", 10, "bold"))
-        style.configure("Title.TLabel", font=("Microsoft YaHei UI", 18, "bold"))
-        style.configure("Sub.TLabel", foreground="#526581")
-        style.configure("TLabelframe", padding=12)
-        style.configure("TLabelframe.Label", font=("Microsoft YaHei UI", 11, "bold"))
+        style.configure(".", font=(FONT, 10), background=BACKGROUND, foreground=INK,
+                        bordercolor=BORDER, focuscolor=BLUE)
+        style.configure("TButton", padding=(self.px(10), self.px(6)), background="white",
+                        lightcolor="white", darkcolor="white", bordercolor=BORDER, width=0)
+        style.map("TButton", background=[("pressed", "#dae8fb"), ("active", "#edf4ff")],
+                  foreground=[("disabled", "#8d9bae")], bordercolor=[("active", "#8daee5")])
+        for name, color, hover in (("Accent", BLUE, "#194faa"), ("Danger", "#bd3844", "#a42435")):
+            key = name + ".TButton"
+            style.configure(key, background=color, foreground="white", bordercolor=color,
+                            lightcolor=color, darkcolor=color, font=(FONT, 10, "bold"))
+            colors = [("disabled", "#e6ebf3"), ("active", hover)]
+            style.map(key, background=colors, lightcolor=colors, darkcolor=colors, bordercolor=colors,
+                      foreground=[("disabled", "#8392a7")])
+        style.configure("Tool.TButton", background=BACKGROUND, foreground=BLUE, padding=(self.px(6), 4),
+                        borderwidth=0, font=(FONT, 10))
+        style.configure("TMenubutton", background="white", padding=(self.px(10), self.px(6)),
+                        lightcolor="white", darkcolor="white")
+        style.configure("TCombobox", padding=self.px(5), arrowsize=self.px(14), arrowcolor=MUTED)
+        style.map("TCombobox", fieldbackground=[("readonly", "white")],
+                  foreground=[("readonly", INK)], selectbackground=[("readonly", "white")],
+                  selectforeground=[("readonly", INK)])
+        style.configure("TSpinbox", padding=4, arrowsize=self.px(14))
+        style.configure("TEntry", padding=5)
+        style.configure("Treeview", background="white", fieldbackground="white", rowheight=self.px(30),
+                        bordercolor=BORDER, lightcolor="white", darkcolor="white")
+        style.configure("Tasks.Treeview", rowheight=self.px(28))
+        style.layout("Tasks.Treeview.Item", [("Treeitem.image", {"sticky": ""})])
+        style.map("Treeview", background=[("selected", "#e3efff")], foreground=[("selected", "#134692")])
+        style.configure("Treeview.Heading", padding=5, font=(FONT, 10, "bold"))
+        style.configure("Title.TLabel", font=(FONT, 13, "bold"))
+        style.configure("Sub.TLabel", foreground=MUTED, font=(FONT, 9))
+        style.configure("Count.TLabel", foreground=BLUE, font=(FONT, 10, "bold"))
+        style.configure("TNotebook.Tab", padding=(12, 6))
+        style.map("TNotebook.Tab", background=[("selected", "white"), ("!selected", "#e9eef6")],
+                  foreground=[("selected", BLUE), ("!selected", MUTED)])
+        style.layout("Log.TCheckbutton", [("Checkbutton.focus", {"children": [
+            ("Checkbutton.label", {"sticky": "nswe"})]})])
+
+    def check_icon(self, checked):
+        # Keep the check mark legible at each Tk scale, independent of symbol fonts.
+        image = tk.PhotoImage(master=self.root, width=self.px(36), height=self.px(16))
+
+        def fill(color, x, y, w, h):
+            image.put(color, to=(self.px(10 + x), self.px(y), self.px(10 + x + w), self.px(y + h)))
+
+        edge = BLUE if checked else "#8fa4bd"
+        fill(edge, 1, 0, 14, 16)
+        fill(edge, 0, 1, 16, 14)
+        if checked:
+            for i, y in enumerate((7, 8, 9, 10, 9, 8, 7, 6, 5, 4)):
+                fill("white", 3 + i, y, 2, 2)
+        else:
+            fill("white", 1, 1, 14, 14)
+        return image
 
     def button(self, parent, text, command, **kw):
-        b = ttk.Button(parent, text=text, command=lambda: self.safe(command), **kw)
-        return b
+        return ttk.Button(parent, text=text, command=lambda: self.safe(command), cursor="hand2", **kw)
 
     def safe(self, command):
         try:
             return command()
         except (ValueError, RuntimeError, OSError, tk.TclError) as error:
             self.log("操作未执行：" + str(error))
-            messagebox.showerror("请检查", str(error), parent=self.root)
+            owner = self.root.focus_get() or self.root
+            messagebox.showerror("请检查", str(error), parent=owner.winfo_toplevel())
 
     def _build(self):
-        head = ttk.Frame(self.root, padding=(20, 14))
-        head.pack(fill="x")
-        ttk.Label(head, text="本次秘境计划", style="Title.TLabel").pack(side="left")
-        ttk.Label(head, text="每日奖励 · 资源分项核销 · 验证范围独立展示", style="Sub.TLabel").pack(side="right")
-        toolbar = ttk.Frame(self.root, padding=(20, 0, 20, 10))
+        margin = self.px(16)
+        main = ttk.Frame(self.root, padding=margin)
+        main.pack(fill="both", expand=True)
+        toolbar = ttk.Frame(main)
         toolbar.pack(fill="x")
-        ttk.Label(toolbar, text="客户端").pack(side="left")
+        ttk.Label(toolbar, text="客户端").pack(side="left", padx=(0, 10))
+        more = ttk.Menubutton(toolbar, text="更多", cursor="hand2", width=5)
+        more.pack(side="right", padx=(10, 0))
+        menu = tk.Menu(more, tearoff=False, font=(FONT, 10))
+        menu.add_command(label="连接设置…", command=lambda: self.show_panel(self.connection_window))
+        menu.add_command(label="计划与预设…", command=self.open_plan)
+        menu.add_separator()
+        menu.add_command(label="刷新任务状态（离线）", command=lambda: self.safe(self.refresh_capabilities))
+        more.configure(menu=menu)
         self.client_box = ttk.Combobox(toolbar, textvariable=self.client, values=list(CLIENT_LABELS.values()),
-                                       state="readonly", width=22)
-        self.client_box.pack(side="left", padx=7)
+                                       state="readonly", width=18, font=(FONT, 10))
+        self.client_box.pack(side="left", fill="x", expand=True)
         self.client_box.bind("<<ComboboxSelected>>", self.change_client)
-        target_slot = ttk.Frame(toolbar)
-        target_slot.pack(side="left")
-        self.devices = ttk.Combobox(target_slot, textvariable=self.device, width=20)
-        self.window_target = ttk.Label(target_slot, text="梦幻模拟战 · Langrisser")
-        self.refresh_button = self.button(toolbar, "刷新设备", self.refresh_devices)
-        self.refresh_button.pack(side="left", padx=3)
-        self.adb_button = self.button(toolbar, "选择 adb.exe", self.choose_adb)
-        self.adb_button.pack(side="left", padx=3)
-        self.connect_button = self.button(toolbar, "连接检查（无输入）", self.connection_check)
-        self.connect_button.pack(side="left", padx=3)
-        self.target_hint = ttk.Label(toolbar, style="Sub.TLabel")
-        self.target_hint.pack(side="right")
 
-        panes = ttk.Panedwindow(self.root, orient="horizontal")
-        panes.pack(fill="both", expand=True, padx=18)
-        left = ttk.Labelframe(panes, text="1  选择任务 · 顺序可调整")
-        middle = ttk.Labelframe(panes, text="2  当前任务与逐关次数")
-        right = ttk.Labelframe(panes, text="3  本次计划与资源上限")
-        panes.add(left, weight=3)
-        panes.add(middle, weight=5)
-        panes.add(right, weight=4)
-        left=self.scroll_column(left)
-        middle=self.scroll_column(middle)
-        right=self.scroll_column(right)
-        self.tasks = ttk.Treeview(left, columns=("check", "name", "state"), show="headings", selectmode="browse", height=9)
-        for col, label, width in (("check", "选", 33), ("name", "任务", 140), ("state", "可用动作", 115)):
-            self.tasks.heading(col, text=label)
-            self.tasks.column(col, width=width, minwidth=30, stretch=col != "check")
-        self.tree_scroller(self.tasks,left)
-        self.tasks.tag_configure("limited", foreground="#916118")
+        tools = ttk.Frame(main)
+        tools.pack(fill="x", pady=(self.px(12), self.px(6)))
+        ttk.Label(tools, text="任务列表", style="Title.TLabel").pack(side="left")
+        self.selected_count = ttk.Label(tools, style="Count.TLabel")
+        self.selected_count.pack(side="left", padx=8)
+        self.down_button = self.button(tools, "↓ 下移", lambda: self.move_task(1), style="Tool.TButton")
+        self.down_button.pack(side="right")
+        self.up_button = self.button(tools, "↑ 上移", lambda: self.move_task(-1), style="Tool.TButton")
+        self.up_button.pack(side="right")
+        ttk.Separator(tools, orient="vertical").pack(side="right", fill="y", padx=5, pady=6)
+        self.button(tools, "清空", self.clear_selection, style="Tool.TButton").pack(side="right")
+        self.button(tools, "全选", self.select_ready, style="Tool.TButton").pack(side="right")
+
+        # Reserve the controls first, even with a long error message or a small desktop.
+        actions = ttk.Frame(main)
+        actions.pack(side="bottom", fill="x")
+        self.log_button = self.button(actions, "日志", self.toggle_log, width=6)
+        self.log_button.pack(side="left", ipady=self.px(3))
+        self.stop_button = self.button(actions, "停止", self.stop, style="Danger.TButton", state="disabled", width=7)
+        self.stop_button.pack(side="right", ipady=self.px(3))
+        self.start_button = self.button(actions, "开始执行", lambda: self.start("execute"), style="Accent.TButton")
+        self.start_button.pack(side="left", fill="x", expand=True, padx=10, ipady=self.px(3))
+        status = ttk.Label(main, textvariable=self.state, style="Sub.TLabel", wraplength=self.px(380), justify="left")
+        status.pack(side="bottom", fill="x", pady=self.px(10))
+        status.bind("<Configure>", lambda e: status.configure(wraplength=max(100, e.width - 4)))
+
+        table = ttk.Frame(main)
+        table.pack(fill="both", expand=True)
+        self.check_icons = (self.check_icon(False), self.check_icon(True))
+        self.tasks = ttk.Treeview(table, columns=("name", "summary", "arrow"), style="Tasks.Treeview",
+                                  show="tree", selectmode="browse", height=len(self.order))
+        for col, width, anchor in (("#0", 36, "center"), ("name", 170, "w"),
+                                   ("summary", 98, "e"), ("arrow", 28, "center")):
+            self.tasks.column(col, width=self.px(width), minwidth=self.px(width), stretch=col == "name", anchor=anchor)
+        self.tree_scroller(self.tasks, table, horizontal=False)
+        self.tasks.tag_configure("limited", foreground="#936114")
+        self.tasks.tag_configure("unchecked", foreground=MUTED)
+        self.tasks.tag_configure("stripe", background="#f8fafd")
         self.tasks.bind("<Button-1>", self.task_click)
+        self.tasks.bind("<Double-1>", self.task_double_click)
+        self.tasks.bind("<B1-Motion>", self.task_drag)
+        self.tasks.bind("<ButtonRelease-1>", self.task_release)
         self.tasks.bind("<<TreeviewSelect>>", self.task_select)
         self.tasks.bind("<space>", lambda e: self.toggle_task(self.current))
-        task_buttons = ttk.Frame(left)
-        task_buttons.pack(fill="x", pady=(8, 0))
-        self.button(task_buttons, "全选可执行", self.select_ready).pack(side="left")
-        self.button(task_buttons, "清空", self.clear_selection).pack(side="left", padx=3)
-        self.button(task_buttons, "↑", lambda: self.move_task(-1), width=3).pack(side="left")
-        self.button(task_buttons, "↓", lambda: self.move_task(1), width=3).pack(side="left")
-        ttk.Label(left, text="点击第一列勾选。仅可预览项也能保存草稿；\n开始前会一次列出所有阻断原因。", style="Sub.TLabel").pack(anchor="w", pady=(10, 0))
-        self.button(left,'刷新能力（离线）',self.refresh_capabilities).pack(anchor='w',pady=5)
-        self.button(left,'历史资源与未知记录',self.show_history).pack(anchor='w')
+        self.tasks.bind("<Return>", lambda e: self.open_task())
+        self._build_connection()
+        self._build_task_editor()
+        self._build_plan()
+        self._build_logs()
+        for field in (self.client_box, self.devices, self.count_box, self.stage_box):
+            field.bind("<MouseWheel>", lambda e: "break")
 
-        self.task_title = ttk.Label(middle, font=("Microsoft YaHei UI", 13, "bold"))
-        self.task_title.pack(anchor="w")
-        self.limit_label = ttk.Label(middle, wraplength=440, justify="left", foreground="#80531c")
-        self.limit_label.pack(fill="x", pady=(5, 8))
+    def _build_connection(self):
+        self.connection_window = self.panel("连接设置", 444, 264, 398, 242)
+        pane = ttk.Frame(self.connection_window, padding=self.px(16))
+        pane.pack(fill="both", expand=True)
+        ttk.Label(pane, textvariable=self.client, style="Title.TLabel").pack(anchor="w")
+        self.target_hint = ttk.Label(pane, style="Sub.TLabel")
+        self.target_hint.pack(anchor="w", pady=(4, 12))
+        target_slot = ttk.Frame(pane)
+        target_slot.pack(fill="x")
+        self.devices = ttk.Combobox(target_slot, textvariable=self.device, width=20)
+        self.window_target = ttk.Label(target_slot, text="梦幻模拟战 · Langrisser.exe")
+        self.refresh_button = self.button(target_slot, "刷新设备", self.refresh_devices)
+        self.refresh_button.pack(side="right", padx=(8, 0))
+        buttons = ttk.Frame(pane)
+        buttons.pack(fill="x", pady=10)
+        self.adb_button = self.button(buttons, "选择 adb.exe", self.choose_adb)
+        self.adb_button.pack(side="left")
+        self.connect_button = self.button(buttons, "连接检查（无输入）", self.connection_check, style="Accent.TButton")
+        self.connect_button.pack(side="right")
+        self.connection_state = tk.StringVar()
+        ttk.Label(pane, textvariable=self.connection_state, wraplength=self.px(360), style="Sub.TLabel").pack(fill="x")
+
+    def _build_task_editor(self):
+        self.task_window = self.panel("任务配置", 570, 510, 416, 290)
+        footer = ttk.Frame(self.task_window, padding=self.px(14))
+        footer.pack(side="bottom", fill="x")
+        self.button(footer, "查看验证记录", self.show_evidence).pack(side="left")
+        self.button(footer, "完成", self.task_window.withdraw, style="Accent.TButton", width=7).pack(side="right")
+        ttk.Label(footer, text="修改自动保存", style="Sub.TLabel").pack(side="right", padx=12)
+        middle = self.scroll_column(self.task_window)
+        self.task_canvas = middle.master
+        self.task_title = ttk.Label(middle, style="Title.TLabel")
+        self.task_title.pack(anchor="w", pady=(0, 10))
         self.editor = ttk.Frame(middle)
-        self.editor.pack(fill="both", expand=True)
-        self.operation_label = ttk.Label(self.editor, wraplength=420)
+        self.editor.pack(fill="x")
+        self.operation_label = ttk.Label(self.editor, justify="left")
         self.stage_tools = ttk.Frame(self.editor)
-        self.stage_box = ttk.Combobox(self.stage_tools, textvariable=self.stage_choice, state="readonly", width=28,height=13)
+        self.stage_box = ttk.Combobox(self.stage_tools, textvariable=self.stage_choice, state="readonly",
+                                      width=22, height=13)
         self.stage_box.pack(side="left", fill="x", expand=True)
-        self.button(self.stage_tools, "+ 添加关卡", self.add_stage).pack(side="left", padx=5)
-        self.stages = ttk.Treeview(self.editor, columns=("name", "count", "level", "cost", "scope"), show="headings", height=4, selectmode="browse")
-        for col, label, width in (("name", "目标（按行执行）", 160), ("count", "上限", 50), ("level", "等级", 55), ("cost", "体力", 50), ('scope','动作 / 验证',190)):
+        self.button(self.stage_tools, "添加关卡", self.add_stage).pack(side="left", padx=(8, 0))
+        self.stage_box.bind("<<ComboboxSelected>>", self.choice_changed)
+        self.stage_table = ttk.Frame(self.editor, height=self.px(170))
+        self.stage_table.pack_propagate(False)
+        self.stages = ttk.Treeview(self.stage_table, columns=("name", "count", "level", "cost", "scope"),
+                                   show="headings", height=4, selectmode="browse")
+        for col, label, width in (("name", "按顺序执行", 150), ("count", "上限", 52),
+                                  ("level", "等级", 58), ("cost", "体力", 52), ("scope", "可用动作", 100)):
             self.stages.heading(col, text=label)
-            self.stages.column(col, width=width, minwidth=45)
+            self.stages.column(col, width=self.px(width), minwidth=self.px(width),
+                               stretch=col == "name", anchor="w" if col == "name" else "center")
         self.stages.bind("<<TreeviewSelect>>", self.stage_select)
-        self.stage_box.bind('<<ComboboxSelected>>',self.choice_changed)
-        self.stage_scroll=ttk.Scrollbar(self.editor,orient='horizontal',command=self.stages.xview)
-        self.stages.configure(xscrollcommand=self.stage_scroll.set)
+        self.tree_scroller(self.stages, self.stage_table)
         self.row_tools = ttk.Frame(self.editor)
-        ttk.Label(self.row_tools, text="本次最多").pack(side="left")
-        self.count_box = ttk.Spinbox(self.row_tools, textvariable=self.count, from_=1, to=999, width=6)
-        self.count_box.pack(side="left", padx=5)
-        self.button(self.row_tools, "↑", lambda: self.move_stage(-1), width=3).pack(side="left")
-        self.button(self.row_tools, "↓", lambda: self.move_stage(1), width=3).pack(side="left")
-        self.button(self.row_tools, "删除", self.remove_stage).pack(side="left", padx=3)
+        ttk.Label(self.row_tools, text="本次上限").pack(side="left")
+        self.count_box = ttk.Spinbox(self.row_tools, textvariable=self.count, from_=1, to=999, width=5)
+        self.count_box.pack(side="left", padx=6)
+        ttk.Label(self.row_tools, text="次").pack(side="left")
+        self.stage_actions = ttk.Frame(self.row_tools)
+        self.button(self.stage_actions, "上移", lambda: self.move_stage(-1)).pack(side="left")
+        self.button(self.stage_actions, "下移", lambda: self.move_stage(1)).pack(side="left", padx=4)
+        self.button(self.stage_actions, "删除", self.remove_stage).pack(side="left")
         self.count.trace_add("write", self.count_changed)
-        self.stage_note = ttk.Label(self.editor, wraplength=430, style="Sub.TLabel")
-        self.evidence_button=self.button(middle,'展开验证记录 / 限制',self.show_evidence)
-        self.evidence_button.pack(fill='x',pady=(4,0))
-        refill_controls=ttk.Frame(middle)
-        refill_controls.pack(fill='x',pady=(10,0))
-        self.refill=ttk.Label(refill_controls,text='体力不足自动使用汉堡 · 全局每天最多20个')
-        self.refill.pack(anchor='w')
-        quantity_controls=ttk.Frame(refill_controls)
-        quantity_controls.pack(fill='x')
-        self.refill_quantity=ttk.Label(quantity_controls,text='按需逐个使用；跨任务、关卡、队列与重启累计。')
-        self.refill_quantity.pack(side='left')
-        self.hamburgers_per_refill.trace_add('write',lambda *a:self.render_plan())
-        ticket_controls=ttk.Frame(middle)
-        ticket_controls.pack(fill='x',pady=(4,0))
-        self.ticket_count=ttk.Label(ticket_controls,text='扫荡券不限量 · 所有关卡适用 · 不统计消耗')
-        self.ticket_count.pack(side='left',padx=5)
-        self.scope_box=ttk.Label(middle,text='旧券0、模块范围及补充关闭设置不再阻挡执行。',style='Sub.TLabel')
-        self.scope_box.pack(fill='x',pady=3)
-        self.ticket_scope.trace_add('write',lambda *a:self.render_plan())
-        self.law_sweep_ticket_limit.trace_add('write',lambda *a:self.render_plan())
+        self.stage_note = ttk.Label(self.editor, style="Sub.TLabel", justify="left")
+        ttk.Separator(middle).pack(fill="x", pady=10)
+        self.limit_label = ttk.Label(middle, style="Sub.TLabel", justify="left")
+        self.limit_label.pack(fill="x")
+        middle.bind("<Configure>", lambda e: self.rewrap(e.width, self.operation_label,
+                                                         self.limit_label, self.stage_note), add="+")
 
+    def _build_plan(self):
+        self.plan_window = self.panel("计划与预设", 570, 594, 434, 350)
+        footer = ttk.Frame(self.plan_window, padding=self.px(14))
+        footer.pack(side="bottom", fill="x")
+        self.button(footer, "检查计划（离线）", self.check).pack(side="left")
+        self.preview_button = self.button(footer, "设备预览（不消费）", lambda: self.start("preview"))
+        self.preview_button.pack(side="right")
+        right = self.scroll_column(self.plan_window)
         preset = ttk.Frame(right)
         preset.pack(fill="x")
         ttk.Label(preset, text="预设名称").pack(side="left")
-        ttk.Entry(preset, textvariable=self.name, width=18).pack(side="left", fill="x", expand=True, padx=5)
-        self.plan_tree = ttk.Treeview(right, columns=("detail",), show="tree headings", height=4)
+        ttk.Entry(preset, textvariable=self.name, width=12).pack(side="left", fill="x", expand=True, padx=6)
+        self.button(preset, "载入", self.load).pack(side="left")
+        self.button(preset, "保存", self.save).pack(side="left", padx=4)
+        self.button(preset, "另存为", lambda: self.save(True)).pack(side="left")
+        self.plan_tree = ttk.Treeview(right, columns=("detail",), show="tree headings", height=6)
         self.plan_tree.heading("#0", text="任务 / 关卡")
         self.plan_tree.heading("detail", text="上限")
-        self.plan_tree.column("#0", width=245)
-        self.plan_tree.column("detail", width=70, stretch=False)
-        self.tree_scroller(self.plan_tree,right)
-        self.plan_notice=ttk.Label(right,text='仅执行每日奖励；次数是本次上限；奖励0正常跳过；宝藏无钥匙跳过；不补奖励次数、不购买资源。',wraplength=345,justify='left',foreground='#80531c')
-        self.plan_notice.pack(fill='x',pady=5)
-        self.resources = ttk.Label(right, wraplength=345, justify="left", foreground="#1e4d95")
+        self.plan_tree.column("#0", width=self.px(340))
+        self.plan_tree.column("detail", width=self.px(102), stretch=False, anchor="center")
+        self.tree_scroller(self.plan_tree, right)
+        self.validation = ttk.Label(right, foreground=BLUE, justify="left")
+        self.validation.pack(fill="x", pady=6)
+        self.plan_notice = ttk.Label(right, justify="left")
+        self.plan_notice.pack(fill="x", pady=5)
+        self.resources = ttk.Label(right, style="Sub.TLabel", justify="left")
         self.resources.pack(fill="x")
-        preset_buttons = ttk.Frame(right)
-        preset_buttons.pack(fill="x", pady=8)
-        self.button(preset_buttons, "保存", self.save).pack(side="left")
-        self.button(preset_buttons, "另存为", lambda: self.save(True)).pack(side="left", padx=3)
-        self.button(preset_buttons, "载入", self.load).pack(side="left")
-        self.button(right, "检查计划（离线）", self.check).pack(fill='x',pady=(0,4))
-        self.validation = ttk.Label(right, text="尚未检查。修改配置不会操作设备。", wraplength=350, style="Sub.TLabel")
-        self.validation.pack(fill="x")
+        right.bind("<Configure>", lambda e: self.rewrap(e.width, self.resources, self.validation,
+                                                        self.plan_notice), add="+")
 
-        actionbar = ttk.Frame(self.root, padding=(20, 12))
-        actionbar.pack(fill="x")
-        self.preview_button = self.button(actionbar, "设备预览（不消费）", lambda: self.start("preview"))
-        self.preview_button.pack(side="left")
-        self.start_button = self.button(actionbar, "开始执行（按右侧上限）", lambda: self.start("execute"), style="Accent.TButton")
-        self.start_button.pack(side="left", padx=8)
-        self.stop_button = self.button(actionbar, "停止", self.stop, style="Danger.TButton", state="disabled")
-        self.stop_button.pack(side="left")
-        self.button(actionbar, "打开记录", self.open_records).pack(side="right")
-        ttk.Label(actionbar, textvariable=self.state, wraplength=650).pack(side="left", padx=12)
-        notebook = ttk.Notebook(self.root)
-        notebook.pack(fill="both", padx=18, pady=(0, 14), expand=False)
-        result_frame, log_frame = ttk.Frame(notebook), ttk.Frame(notebook)
-        notebook.add(result_frame, text="逐关结果")
+    def open_plan(self):
+        self.render_plan(show=True)
+        self.show_panel(self.plan_window)
+
+    def _build_logs(self):
+        self.log_window = self.panel("运行日志与结果", 790, 462, 464, 300)
+        actions = ttk.Frame(self.log_window, padding=self.px(12))
+        actions.pack(fill="x")
+        ttk.Checkbutton(actions, text="记录界面日志", variable=self.log_enabled, style="Log.TCheckbutton",
+                        image=(self.check_icons[0], "selected", self.check_icons[1]),
+                        compound="left", cursor="hand2").pack(side="left")
+        self.button(actions, "打开记录目录", self.open_records).pack(side="right")
+        self.button(actions, "历史资源与未知记录", self.show_history).pack(side="right", padx=6)
+        notebook = ttk.Notebook(self.log_window)
+        notebook.pack(fill="both", expand=True, padx=12, pady=(0, 12))
+        log_frame, result_frame = ttk.Frame(notebook), ttk.Frame(notebook)
         notebook.add(log_frame, text="运行日志")
-        columns = ("task", "stage", "status", "requested", "verified", "remaining", "attempts", "reason", "resources", "observed")
-        self.results = ttk.Treeview(result_frame, columns=columns, show="headings", height=4)
-        for col, label, width in zip(columns, ("任务", "实际 / 请求关卡", "结果", "请求", "已核销", "未执行", "输入尝试", "原因 / 证据", '资源（独立于扫荡）','最终页面 / 上次观察'), (130, 190, 150, 55, 65, 65, 75, 250, 350,280)):
-            self.results.heading(col, text=label)
-            self.results.column(col, width=width, minwidth=45)
-        self.tree_scroller(self.results,result_frame)
-        self.results.bind("<Double-1>", self.show_result)
-        self.result_rows={}
-        self.result_paths = {}
-        self.logs = tk.Text(log_frame, height=7, wrap="word", font=("Consolas", 10), bg="white", fg="#263955", state="disabled")
+        notebook.add(result_frame, text="逐关结果")
+        ttk.Label(log_frame, text="关闭记录后停止追加界面日志，执行结果和资源账本仍会保存。",
+                  style="Sub.TLabel").pack(fill="x", padx=8, pady=6)
+        self.logs = tk.Text(log_frame, height=7, wrap="word", font=("Consolas", 10), fg=INK, bg="white",
+                            state="disabled", relief="flat", padx=10, pady=8, spacing3=4)
         scroll = ttk.Scrollbar(log_frame, command=self.logs.yview)
         scroll.pack(side="right", fill="y")
         self.logs.configure(yscrollcommand=scroll.set)
         self.logs.pack(fill="both", expand=True)
-        # Allocate the stop/results area before the scrollable configuration.
-        # A tall form must never push Stop outside a small desktop window.
-        panes.pack_forget();actionbar.pack_forget();notebook.pack_forget()
-        notebook.pack(side='bottom',fill='x',padx=18,pady=(0,14))
-        actionbar.pack(side='bottom',fill='x')
-        panes.pack(fill='both',expand=True,padx=18)
-        # Keep paragraphs readable at both supported window sizes.
-        middle.bind('<Configure>',lambda e:self.rewrap(e.width,self.limit_label,self.stage_note))
-        right.bind('<Configure>',lambda e:self.rewrap(e.width,self.resources,self.validation))
+        ttk.Label(result_frame, text="双击结果查看执行详情和原始记录。", style="Sub.TLabel").pack(anchor="w", padx=8, pady=6)
+        columns = ("task", "stage", "status", "requested", "verified", "remaining", "attempts", "reason", "resources", "observed")
+        self.results = ttk.Treeview(result_frame, columns=columns, show="headings", height=5)
+        labels = ("任务", "实际 / 请求关卡", "结果", "请求", "已核销", "未执行", "输入尝试", "原因 / 证据", "资源", "最终页面 / 上次观察")
+        for col, label, width in zip(columns, labels, (140, 188, 136, 62, 65, 65, 86, 250, 350, 280)):
+            self.results.heading(col, text=label)
+            self.results.column(col, width=self.px(width), minwidth=45)
+        self.tree_scroller(self.results, result_frame)
+        self.results.bind("<Double-1>", self.show_result)
+        self.result_rows = {}
+        self.result_paths = {}
 
-    def rewrap(self,width,*widgets):
+    def toggle_log(self):
+        if self.log_window.state() in ("normal", "zoomed"):
+            self.log_window.withdraw()
+        else:
+            self.show_panel(self.log_window)
+
+    def rewrap(self, width, *widgets):
         for widget in widgets:
-            widget.configure(wraplength=max(200,width-30))
+            widget.configure(wraplength=max(200, width - self.px(32)))
 
-    def tree_scroller(self,tree,parent):
-        frame=ttk.Frame(parent)
-        frame.pack(fill='both',expand=True,pady=4)
-        frame.rowconfigure(0,weight=1);frame.columnconfigure(0,weight=1)
-        tree.grid(in_=frame,row=0,column=0,sticky='nsew')
-        vertical=ttk.Scrollbar(frame,orient='vertical',command=tree.yview)
-        vertical.grid(row=0,column=1,sticky='ns')
-        horizontal=ttk.Scrollbar(frame,orient='horizontal',command=tree.xview)
-        horizontal.grid(row=1,column=0,sticky='ew')
-        tree.configure(yscrollcommand=vertical.set,xscrollcommand=horizontal.set)
-        tree.tk.call('raise',tree._w)
+    def tree_scroller(self, tree, parent, *, horizontal=True):
+        frame = ttk.Frame(parent)
+        frame.pack(fill="both", expand=True)
+        frame.rowconfigure(0, weight=1)
+        frame.columnconfigure(0, weight=1)
+        tree.grid(in_=frame, row=0, column=0, sticky="nsew")
+        tree.tk.call("raise", tree._w)
 
-    def scroll_column(self,parent):
-        canvas=tk.Canvas(parent,highlightthickness=0,bg='#eef2f7',width=390,height=360)
-        scroll=ttk.Scrollbar(parent,orient='vertical',command=canvas.yview)
-        scroll.pack(side='right',fill='y');canvas.pack(fill='both',expand=True)
-        canvas.configure(yscrollcommand=scroll.set)
-        inside=ttk.Frame(canvas)
-        item=canvas.create_window((0,0),window=inside,anchor='nw')
-        inside.bind('<Configure>',lambda e:canvas.configure(scrollregion=canvas.bbox('all')))
-        canvas.bind('<Configure>',lambda e:canvas.itemconfigure(item,width=e.width))
-        inside.scroll_canvas=canvas
+        def scrollbar(orient, command, **grid):
+            bar = ttk.Scrollbar(frame, orient=orient, command=command)
+
+            def update(first, last):
+                bar.set(first, last)
+                if float(first) <= 0 and float(last) >= 1:
+                    bar.grid_remove()
+                elif not bar.winfo_manager():
+                    bar.grid(**grid)
+
+            return update
+
+        tree.configure(yscrollcommand=scrollbar("vertical", tree.yview, row=0, column=1, sticky="ns"))
+        if horizontal:
+            tree.configure(xscrollcommand=scrollbar("horizontal", tree.xview, row=1, column=0, sticky="ew"))
+
+    def scroll_column(self, parent):
+        canvas = tk.Canvas(parent, highlightthickness=0, bg=BACKGROUND)
+        scroll = ttk.Scrollbar(parent, orient="vertical", command=canvas.yview)
+        canvas.pack(fill="both", expand=True)
+
+        def update_scroll(first, last):
+            scroll.set(first, last)
+            if float(first) <= 0 and float(last) >= 1:
+                scroll.pack_forget()
+            else:
+                scroll.pack(side="right", fill="y", before=canvas)
+
+        canvas.configure(yscrollcommand=update_scroll)
+        inside = ttk.Frame(canvas, padding=(self.px(16), self.px(16), self.px(16), 0))
+        item = canvas.create_window((0, 0), window=inside, anchor="nw")
+        inside.bind("<Configure>", lambda e: canvas.configure(scrollregion=canvas.bbox("all")))
+        canvas.bind("<Configure>", lambda e: canvas.itemconfigure(item, width=e.width))
+
         def wheel(event):
-            if isinstance(event.widget,(ttk.Treeview,tk.Text,ttk.Combobox)):return
-            widget=event.widget
-            while widget is not None:
-                if getattr(widget,'scroll_canvas',None) is canvas:
-                    canvas.yview_scroll(-int(event.delta/120),'units');return
-                widget=getattr(widget,'master',None)
-        self.root.bind_all('<MouseWheel>',wheel,add='+')
+            if scroll.winfo_ismapped() and not isinstance(event.widget, (ttk.Treeview, ttk.Combobox, ttk.Spinbox)):
+                canvas.yview_scroll(-int(event.delta / 120), "units")
+
+        parent.bind("<MouseWheel>", wheel)
         return inside
 
+    def task_summary(self, key):
+        cap, draft = self.catalog[key], self.drafts[key]
+        if not cap.can_execute:
+            return "仅预览" if cap.can_preview else "未就绪"
+        if cap.operation != "sweep":
+            return TASK_ACTIONS.get(cap.operation, cap.action)
+        if draft["stages"]:
+            return f"{len(draft['stages'])} 个关卡"
+        count = draft.get("max_sweeps", DEFAULT_SWEEP_REQUEST)
+        return f"最多 {count} 次" if isinstance(count, int) else "待配置"
+
     def refresh_tasks(self):
-        for item in self.tasks.get_children():
-            self.tasks.delete(item)
         for i, key in enumerate(self.order, 1):
-            cap = self.catalog[key]
-            state = cap.display_state or ("可执行·待UI实测" if cap.can_execute else "仅可预览" if cap.can_preview else "未就绪")
-            self.tasks.insert("", "end", iid=key, values=("☑" if key in self.selected else "☐", f"{i:02d} {cap.name}", state), tags=() if cap.can_execute else ("limited",))
+            checked = key in self.selected
+            tags = ["stripe"] if i % 2 == 0 else []
+            if not self.catalog[key].can_execute:
+                tags.append("limited")
+            elif not checked:
+                tags.append("unchecked")
+            values = (f"{i:02d}    {self.catalog[key].name}", self.task_summary(key), "›")
+            icon = self.check_icons[checked]
+            if self.tasks.exists(key):
+                self.tasks.item(key, values=values, image=icon, tags=tags)
+                self.tasks.move(key, "", i - 1)
+            else:
+                self.tasks.insert("", "end", iid=key, values=values, image=icon, tags=tags)
+        self.selected_count.configure(text=f"已选 {len(self.selected)}/{len(self.order)}")
         self.tasks.selection_set(self.current)
+        self.tasks.focus(self.current)
+        self.update_arrows()
+
+    def update_arrows(self):
+        self.up_button.configure(state="disabled" if self.current == self.order[0] else "normal")
+        self.down_button.configure(state="disabled" if self.current == self.order[-1] else "normal")
 
     def task_click(self, event):
+        self.drag_key = None
         item = self.tasks.identify_row(event.y)
-        if item and self.tasks.identify_column(event.x) == "#1":
+        if not item:
+            return "break"
+        column = self.tasks.identify_column(event.x)
+        if column == "#0":
+            self.tasks.focus_set()
             self.current = item
             self.toggle_task(item)
-            self.show_task()
             return "break"
+        if column == "#3":
+            return self.task_double_click(event)
+        self.drag_key = item
+
+    def task_double_click(self, event):
+        self.drag_key = None
+        item = self.tasks.identify_row(event.y)
+        if item and self.tasks.identify_column(event.x) != "#0":
+            self.tasks.selection_set(item)
+            self.tasks.focus(item)
+            self.task_select()
+            self.open_task()
+        return "break"
+
+    def task_drag(self, event):
+        if self.drag_key:
+            if event.y < 0 or event.y > self.tasks.winfo_height():
+                self.tasks.yview_scroll(-1 if event.y < 0 else 1, "units")
+            target = self.tasks.identify_row(event.y)
+            if target and target != self.drag_key:
+                self.tasks.move(self.drag_key, "", self.tasks.index(target))
+                self.tasks.configure(cursor="fleur")
+        return "break"
+
+    def task_release(self, event):
+        if self.drag_key:
+            self.drag_key = None
+            self.tasks.configure(cursor="")
+            order = list(self.tasks.get_children())
+            if order != self.order:
+                self.order = order
+                self.refresh_tasks()
+                self.render_plan()
 
     def task_select(self, event=None):
         selected = self.tasks.selection()
         if selected and self.current != selected[0]:
             self.current = selected[0]
-            self.show_task()
+            self.update_arrows()
             self.schedule_save()
 
     def toggle_task(self, key):
@@ -404,18 +654,20 @@ class App:
             self.selected.remove(key)
         else:
             self.selected.add(key)
-            cap = self.catalog[key]
-            if cap.operation == "sweep":
+            if self.catalog[key].operation == "sweep":
                 self.drafts[key].setdefault("max_sweeps", DEFAULT_SWEEP_REQUEST)
         self.refresh_tasks()
-        self.show_task()
+        if self.task_window.state() == "withdrawn":
+            self.show_task()
         self.render_plan()
 
     def select_ready(self):
         self.catalog = capabilities()
         for key, cap in self.catalog.items():
-            if cap.can_execute and key not in self.selected:
-                self.toggle_task(key)
+            if cap.can_execute:
+                self.selected.add(key)
+                if cap.operation == "sweep":
+                    self.drafts[key].setdefault("max_sweeps", DEFAULT_SWEEP_REQUEST)
         self.refresh_tasks()
         self.render_plan()
 
@@ -430,100 +682,100 @@ class App:
         if 0 <= j < len(self.order):
             self.order[i], self.order[j] = self.order[j], self.order[i]
             self.refresh_tasks()
+            self.tasks.see(self.current)
             self.render_plan()
 
-    def show_task(self):
-        cap = self.catalog[self.current]
-        sweep=cap.operation=='sweep'
-        self.refill.configure(text='体力不足自动使用汉堡 · 全局每天最多20个' if sweep else
-                              '体力不足仅取消并返回秘境' if cap.operation=='delegate' else '领取不适用补体力')
-        self.refill_quantity.configure(text='按需逐个使用；跨任务、关卡、队列与重启累计。' if sweep else '本任务不使用汉堡、不购买资源。')
-        self.ticket_count.configure(text='扫荡券不限量 · 所有关卡适用 · 不统计消耗' if sweep else '本任务不使用扫荡券。')
-        self.scope_box.configure(text='旧券0、模块范围及补充关闭设置不再阻挡执行。' if sweep else
-                                 '当日确认和本周期灰态记录跨重启保留；未决不重发。' if cap.operation=='delegate' else '灰态上限跳过；蓝态领取仍未开放。')
-        if cap.operation == 'fate_sweep':
-            self.refill.configure(text='命运之扉：耗尽每日免费挑战次数')
-            self.refill_quantity.configure(text='体力弹框出现时按需逐个使用汉堡，共用每日20个上限；不购买、不增加次数。')
-            self.ticket_count.configure(text='只读取加号前的免费次数；不统计扫荡券消耗。')
-            self.scope_box.configure(text='非预期页面先返回世界地图/浮空城，再重新进入继续。')
-        if cap.operation == 'arena_quick':
-            self.refill.configure(text='竞技场：+3列快速战斗，直到门票不足')
-            self.refill_quantity.configure(text='不购买门票、不补次数或资源。')
-            self.ticket_count.configure(text='使用竞技场门票；不使用秘境扫荡券策略。')
-            self.scope_box.configure(text='宝箱点击关闭后继续；门票不足返回世界地图/浮空城。')
-        if cap.operation == 'world_event':
-            self.refill.configure(text='世界地图事件：当前一屏扫荡一次')
-            self.refill_quantity.configure(text='无可用按钮或资源不足时返回浮空城并记录未完成；不补充、不购买。')
-            self.ticket_count.configure(text='不读取扫荡券库存，不统计券消耗。')
-            self.scope_box.configure(text='优先森林巧遇；一屏找不到就任选可用扫荡，不上下滑动。')
-        if cap.operation in DAILY_OPERATIONS:
-            self.refill.configure(text=cap.action)
-            self.refill_quantity.configure(text='固定步骤完成后返回世界地图或浮空城。')
-            self.ticket_count.configure(text='友情券库存和消耗不读取、不核验。' if cap.operation == 'friendship_summon'
-                                        else '按按钮流程领取；不清点逐项奖励。')
-            self.scope_box.configure(text='三项独立启用；默认好友在召唤之前，可调整顺序。历史记录不阻挡新执行。')
+    def open_task(self):
+        self.show_task()
+        size = self.size_task_window()
+        self.task_canvas.yview_moveto(0)
+        self.show_panel(self.task_window, size)
+
+    def size_task_window(self):
+        cap = self.catalog[self.task_key]
+        if cap.default_mode == "current":
+            height = 496 if self.drafts[self.task_key]["stages"] else 332
+            size = self.size_window(self.task_window, 548, height, 414, 252)
+            # Adding the first stage expands the dialog. Keep the footer on screen.
+            bottom = self.root.winfo_screenheight() - size[1] - self.px(64)
+            if self.task_window.winfo_viewable() and self.task_window.winfo_y() > bottom:
+                self.task_window.geometry(f"+{self.task_window.winfo_x()}+{bottom}")
+            return size
+        return self.size_window(self.task_window, 454, 282 if cap.operation == "sweep" else 260, 414, 232)
+
+    def show_task(self, key=None, select=None):
+        # A click in the main list must not redirect an open editor to a different draft.
+        self.task_key = key or self.current
+        cap = self.catalog[self.task_key]
+        draft = self.drafts[self.task_key]
+        self.task_window.title(f"{cap.name} · 任务配置")
         self.task_title.configure(text=cap.name)
-        limits = [f'{cap.action} ｜ {cap.verification}',cap.refill_scope]
-        if cap.operation == 'sweep':
-            limits.append(self.count_limit_text(cap))
-        if cap.blockers:
-            limits.append('阻断：'+cap.blockers[0]+ ('（更多见验证记录）' if len(cap.blockers)>1 else ''))
-        self.limit_label.configure(text="\n".join(limits))
-        for widget in (self.operation_label, self.stage_tools, self.stages, self.stage_scroll, self.row_tools, self.stage_note):
+        for widget in self.editor.winfo_children():
             widget.pack_forget()
-        self.editing_stage = True
+        self.stage_actions.pack_forget()
+        self.stages.grid_remove()
+        self.stages.delete(*self.stages.get_children())
+        self.show_limits(cap)
+        if cap.operation != "sweep":
+            descriptions = {
+                **DAILY_HELP,
+                "world_event": "只检查地图事件的当前一屏，优先选择森林巧遇，否则选择其他可扫荡事件。\n扫荡一次后返回浮空城。没有可用事件或资源不足时记为未完成。",
+                "arena_quick": "在普通竞技场选择 +3 列快速战斗。关闭结算和宝箱后继续，门票不足时退出并返回主页面。",
+                "fate_sweep": "按从左到右、从上到下的顺序扫荡当前一屏，直到每日免费挑战次数用完。无需配置角色或次数。",
+                "delegate": ("每天委托一次，按钮变灰后本周期停止，下周一恢复。体力不足时取消并返回秘境。"
+                             if cap.action == "每日委托/灰态跳过" else "仅检查委托状态，当前未启用每日委托。"),
+                "claim": "检查领取状态。灰色上限正常跳过，遇到尚未开放的蓝色领取状态时停止并说明。",
+            }
+            self.operation_label.configure(text=descriptions.get(cap.operation, cap.action))
+            self.operation_label.pack(fill="x", pady=6)
+            return
+
         self.count_box.configure(to=cap.request_max_count)
-        if cap.operation in DAILY_OPERATIONS:
-            self.operation_label.configure(text=DAILY_HELP[cap.operation])
-            self.operation_label.pack(anchor='w', pady=15)
-        elif cap.operation == 'world_event':
-            self.operation_label.configure(text='世界地图 → 事件列表，只检查当前一屏。\n优先森林巧遇，找不到则任选可用扫荡按钮。\n只扫荡一次；关闭奖励后返回浮空城。\n无可用按钮或资源不足也返回浮空城，记为未完成。')
-            self.operation_label.pack(anchor='w', pady=15)
-        elif cap.operation == 'arena_quick':
-            self.operation_label.configure(text='普通竞技场 → 挑战+3列 → 快速战斗。\n关闭结算及宝箱后继续，门票不足即退出。\n无需配置对手、关卡或次数。')
-            self.operation_label.pack(anchor='w', pady=15)
-        elif cap.operation == 'fate_sweep':
-            self.operation_label.configure(text='当前屏幕从左到右、从上到下；不滚动。\n勾选后扫荡，剩余1或2次照常执行，0次结束。\n不需要配置角色、关卡或次数；结束返回世界地图/浮空城。')
-            self.operation_label.pack(anchor='w',pady=15)
-        elif cap.operation != "sweep":
-            self.operation_label.configure(text=("按钮未灰每日委托；变灰后本周期停止。\n下周一新周期恢复；体力不足仅取消返回。" if cap.action == '每日委托/灰态跳过' else
-                                                 "检查委托状态；每日委托规则未启用。") if cap.operation == "delegate" else "检查领取状态；灰色上限则跳过。\n蓝色领取未开放，出现蓝态停止并说明。")
-            self.operation_label.pack(anchor="w", pady=15)
-        elif not cap.stages or cap.default_mode == 'fixed':
-            text = (cap.default_stage.name + ' · 固定目标，无需添加关卡。' if cap.default_stage else
-                    '不指定关卡，以本项实际钥匙挑战次数为依据。')
-            self.operation_label.configure(text=text)
-            self.operation_label.pack(anchor="w", pady=8)
-            self.row_tools.pack(fill="x", pady=8)
-            self.count.set(str(self.drafts[self.current].get("max_sweeps", DEFAULT_SWEEP_REQUEST)))
-            for child in self.row_tools.winfo_children()[2:]:
-                child.pack_forget()
+        multiple = cap.default_mode == "current"
+        if multiple:
+            options = [self.stage_label(s) for s in cap.stages]
+            self.stage_box.configure(values=options)
+            if self.stage_choice.get() not in options or not draft["stages"]:
+                self.stage_choice.set(options[0] if options else "")
+            self.stage_tools.pack(fill="x", pady=(0, 6))
+        if multiple and draft["stages"]:
+            self.stage_table.pack(fill="x")
+            self.stages.grid()
+            self.stage_actions.pack(side="right")
+            self.render_stages(select)
+            self.stage_note.pack(side="bottom", fill="x")
         else:
-            for child in self.row_tools.winfo_children():
-                child.pack(side="left", padx=3)
-            self.stage_box.configure(values=[self.stage_label(s) for s in cap.stages])
-            self.stage_choice.set(self.stage_label(cap.stages[0]))
-            self.stage_tools.pack(fill="x", pady=(0, 8))
-            self.stages.pack(fill="both", expand=True)
-            self.stage_scroll.pack(fill='x')
-            self.row_tools.pack(fill="x", pady=8)
-            self.stage_note.pack(fill="x")
-            self.render_stages()
-            if not self.drafts[self.current]['stages']:
-                self.operation_label.configure(text='进入后当前关卡 · Lv75（进入后确定）\n不点击换关；添加关卡后只执行显式行。')
-                self.operation_label.pack(anchor='w', before=self.stage_tools, pady=8)
-                self.count.set(str(self.drafts[self.current].get('max_sweeps', DEFAULT_SWEEP_REQUEST)))
-                for child in self.row_tools.winfo_children()[2:]:
-                    child.pack_forget()
-        self.editing_stage = False
+            if multiple:
+                description = "当前关卡 · Lv75（进入后确定）。添加关卡后只按列表执行。"
+            elif cap.default_stage:
+                description = "固定目标 · " + cap.default_stage.name
+            else:
+                description = "根据剩余挑战钥匙扫荡，无需指定关卡。"
+            self.operation_label.configure(text=description)
+            self.operation_label.pack(fill="x", pady=8)
+            self.editing_stage = True
+            self.count.set(str(draft.get("max_sweeps", DEFAULT_SWEEP_REQUEST)))
+            self.editing_stage = False
+        self.row_tools.pack(fill="x", pady=8)
+
+    def show_limits(self, cap, stage=None):
+        limits = []
+        if cap.blockers:
+            limits.append("暂不可执行：" + cap.blockers[0])
+        if cap.operation == "sweep":
+            limits.append(self.count_limit_text(cap, stage))
+        limits.append(cap.refill_scope)
+        self.limit_label.configure(text="\n".join(filter(None, limits)))
 
     def count_limit_text(self, cap, stage=None):
         safe = min(cap.max_count, stage.max_count) if stage else cap.max_count
-        if cap.task_id == 'MOD-01-07':
-            return '新建请求默认3次；本项每日奖励仅1次，验证1→0即结束，其余为请求上限余量。'
+        if cap.task_id == "MOD-01-04":
+            return f"默认上限 3次，当前最多扫荡 {safe} 次。没有挑战钥匙时跳过。"
+        if cap.task_id == "MOD-01-07":
+            return "默认上限 3次，每日奖励仅 1 次。确认奖励归零后结束。"
         if safe < DEFAULT_SWEEP_REQUEST:
-            return f'新建请求默认3次；当前路径最多{safe}次。奖励仍有时显示限制与余量，不自动追加。'
-        return '新建请求默认3次；按开始奖励确定本批次数，整批结束再检测；奖励0跳过。'
+            return f"默认上限 3次，当前最多扫荡 {safe} 次。剩余每日奖励会在结果中列出。"
+        return "默认上限 3次。按实际每日奖励扫荡，批末核对余量，奖励为零时跳过。"
 
     def stage_label(self, stage):
         scope='日常UI待验｜' if '日常非零UI待验' in stage.verification else ''
@@ -532,61 +784,74 @@ class App:
     def render_stages(self, select=None):
         for item in self.stages.get_children():
             self.stages.delete(item)
-        cap = self.catalog[self.current]
+        cap = self.catalog[self.task_key]
         by_key = {s.key: s for s in cap.stages}
-        for i, row in enumerate(self.drafts[self.current]["stages"]):
+        for i, row in enumerate(self.drafts[self.task_key]["stages"]):
             stage = by_key.get(row["stage_key"])
             self.stages.insert("", "end", iid=str(i), values=(stage.name if stage else row["stage_key"], row["max_sweeps"],
                                f"Lv{stage.level}" if stage and stage.level else "待验证", stage.cost if stage and stage.cost is not None else "未知",
-                               (stage.action+' / '+stage.verification) if stage else '目录已移除'))
+                               stage.action if stage else '目录已移除'))
         children = self.stages.get_children()
         if children:
-            self.stages.selection_set(str(min(select if select is not None else 0, len(children) - 1)))
+            item = children[min(select or 0, len(children) - 1)]
+            self.stages.selection_set(item)
+            self.stages.focus(item)
+            self.stages.see(item)
             self.stage_select()
-        else:
-            self.stage_note.configure(text="使用上方目录添加目标。次数是上限，奖励用完后保留未执行余量。")
 
     def add_stage(self):
-        cap = self.catalog[self.current]
+        cap = self.catalog[self.task_key]
         if cap.default_mode == "fixed":
             raise ValueError("固定等级目标无需添加关卡")
         stage = next((s for s in cap.stages if self.stage_label(s) == self.stage_choice.get()), None)
         if stage is None:
             raise ValueError("请选择目录中的关卡")
-        rows = self.drafts[self.current]["stages"]
+        rows = self.drafts[self.task_key]["stages"]
         if any(r["stage_key"] == stage.key for r in rows):
             raise ValueError("该关卡已添加，请直接修改次数")
         rows.append(dict(stage_key=stage.key, max_sweeps=DEFAULT_SWEEP_REQUEST))
-        self.show_task()
-        self.render_stages(len(rows) - 1)
+        self.show_task(self.task_key, len(rows) - 1)
+        if len(rows) == 1:
+            self.size_task_window()
         self.render_plan()
 
     def stage_select(self, event=None):
         selected = self.stages.selection()
-        rows = self.drafts[self.current]["stages"]
+        rows = self.drafts[self.task_key]["stages"]
         if not selected or int(selected[0]) >= len(rows):
             return
         row = rows[int(selected[0])]
         self.editing_stage = True
         self.count.set(str(row["max_sweeps"]))
         self.editing_stage = False
-        stage = next((s for s in self.catalog[self.current].stages if s.key == row["stage_key"]), None)
-        self.stage_note.configure(text=(f'{stage.action} / {stage.verification}；'+self.count_limit_text(self.catalog[self.current],stage) if stage else "目录项已移除") + "\n奖励0跳过；补体力遵循下方开关与模块支持。")
+        stage = next((s for s in self.catalog[self.task_key].stages if s.key == row["stage_key"]), None)
+        self.count_box.configure(to=min(self.catalog[self.task_key].request_max_count, stage.request_max_count)
+                                 if stage else self.catalog[self.task_key].request_max_count)
+        self.stage_note.configure(text=f"{stage.name} · {stage.verification}。{stage.note}" if stage else "目录项已移除")
+        self.show_limits(self.catalog[self.task_key], stage)
 
-    def choice_changed(self,event=None):
-        cap=self.catalog[self.current]
-        stage=next((s for s in cap.stages if self.stage_label(s)==self.stage_choice.get()),None)
+    def choice_changed(self, event=None):
+        cap = self.catalog[self.task_key]
+        stage = next((s for s in cap.stages if self.stage_label(s) == self.stage_choice.get()), None)
         if stage:
-            self.stage_note.configure(text=f'{stage.verification}；单次体力{stage.cost if stage.cost is not None else "未知"}。\n{self.count_limit_text(cap,stage)}\n{stage.note}')
+            cost = stage.cost if stage.cost is not None else "未知"
+            self.stage_note.configure(text=f"待添加 · {stage.name} · 单次体力 {cost} · {stage.verification}")
+            self.stage_note.pack(side="bottom", fill="x")
 
     def refresh_capabilities(self):
         self.catalog=capabilities()
-        self.refresh_tasks();self.show_task();self.render_plan()
+        self.refresh_tasks()
+        self.show_task(self.task_key)
+        self.render_plan()
+        if not self.worker.running:
+            self.state.set("已离线刷新任务状态。")
         self.log('能力已离线刷新；没有连接设备。')
 
     def detail_window(self,title,text,paths=()):
         window=tk.Toplevel(self.root)
-        window.title(title);window.geometry('940x640');window.minsize(650,440)
+        window.title(title)
+        self.size_window(window, 840, 560, 440, 300)
+        window.bind("<Escape>", lambda e: window.destroy())
         frame=ttk.Frame(window,padding=12);frame.pack(fill='both',expand=True)
         body=tk.Text(frame,wrap='word',font=('Microsoft YaHei UI',10),height=15)
         scroll=ttk.Scrollbar(frame,command=body.yview);scroll.pack(side='right',fill='y')
@@ -594,18 +859,20 @@ class App:
         body.insert('end',text);body.configure(state='disabled')
         choices=list(dict.fromkeys(str(p) for p in paths))
         path_choice=tk.StringVar(value=choices[0] if choices else '')
-        ttk.Combobox(window,textvariable=path_choice,values=choices,state='readonly').pack(fill='x',padx=12,pady=5)
+        if choices:
+            ttk.Combobox(window,textvariable=path_choice,values=choices,state='readonly').pack(fill='x',padx=12,pady=5)
         def open_source():
             path=Path(path_choice.get())
             if not path.is_file() and not path.is_dir():raise ValueError('原记录已不存在：'+str(path))
             os.startfile(str(path))
         controls=ttk.Frame(window,padding=10);controls.pack(fill='x')
-        self.button(controls,'打开所选原始记录',open_source).pack(side='left')
+        if choices:
+            self.button(controls,'打开所选原始记录',open_source).pack(side='left')
         self.button(controls,'收起',window.destroy).pack(side='right')
         return window
 
     def show_evidence(self):
-        cap=self.catalog[self.current]
+        cap=self.catalog[self.task_key]
         lines=[f'{cap.name}：{cap.action}', '验证范围：'+cap.verification,cap.refill_scope,
                '运行前会重读能力、素材和原账本；上次观察不代表实时开放。']
         lines += list(cap.blockers)+list(cap.warnings)
@@ -625,28 +892,28 @@ class App:
     def count_changed(self, *args):
         if self.editing_stage:
             return
-        cap = self.catalog[self.current]
+        cap = self.catalog[self.task_key]
         if cap.operation != "sweep":
             return
-        if cap.stages and cap.default_mode != "fixed" and self.drafts[self.current]["stages"]:
+        if cap.stages and cap.default_mode != "fixed" and self.drafts[self.task_key]["stages"]:
             selected = self.stages.selection()
             if not selected:
                 return
             i = int(selected[0])
-            rows = self.drafts[self.current]["stages"]
+            rows = self.drafts[self.task_key]["stages"]
             if i >= len(rows):
                 return
             rows[i]["max_sweeps"] = number(self.count.get())
             self.stages.set(selected[0], "count", self.count.get())
         else:
-            self.drafts[self.current]["max_sweeps"] = number(self.count.get())
+            self.drafts[self.task_key]["max_sweeps"] = number(self.count.get())
         self.render_plan()
 
     def move_stage(self, delta):
         selected = self.stages.selection()
         if not selected:
             return
-        i, rows = int(selected[0]), self.drafts[self.current]["stages"]
+        i, rows = int(selected[0]), self.drafts[self.task_key]["stages"]
         j = i + delta
         if 0 <= j < len(rows):
             rows[i], rows[j] = rows[j], rows[i]
@@ -656,8 +923,10 @@ class App:
     def remove_stage(self):
         selected = self.stages.selection()
         if selected:
-            del self.drafts[self.current]["stages"][int(selected[0])]
-            self.show_task()
+            del self.drafts[self.task_key]["stages"][int(selected[0])]
+            self.show_task(self.task_key)
+            if not self.drafts[self.task_key]["stages"]:
+                self.size_task_window()
             self.render_plan()
 
     def is_windows(self):
@@ -675,10 +944,12 @@ class App:
         windows = self.is_windows()
         self.devices.pack_forget()
         self.window_target.pack_forget()
-        (self.window_target if windows else self.devices).pack(side="left", padx=3)
-        self.adb_button.configure(state="disabled" if windows else "normal")
+        (self.window_target if windows else self.devices).pack(side="left", fill="x", expand=True)
+        self.adb_button.configure(state="disabled" if windows or self.worker.running or self.discovering else "normal")
         self.refresh_button.configure(text="查找游戏窗口" if windows else "刷新设备")
-        self.target_hint.configure(text="启动时重新查找游戏客户区" if windows else "基础720×1280 / DPI320；游戏1280×720")
+        self.target_hint.configure(text="请保持游戏窗口可见，启动时会重新查找。" if windows else
+                                   "基础分辨率 720 × 1280，DPI 320，游戏横屏 1280 × 720。")
+        self.connection_state.set("连接检查只查询环境和截图，不会进行游戏操作。")
 
     def change_client(self, event=None):
         self.sync_client()
@@ -692,8 +963,12 @@ class App:
             if "max_sweeps" in draft:
                 item["max_sweeps"] = draft["max_sweeps"]
             tasks.append(item)
-        return dict(version=1, client="windows" if self.is_windows() else "android",
-                    android_address=self.device.get(), name=self.name.get(), current=self.current, tasks=tasks)
+        value = dict(version=1, client="windows" if self.is_windows() else "android",
+                     android_address=self.device.get(), name=self.name.get(), current=self.current, tasks=tasks)
+        # Preserve the exact v1 representation for existing permission handoffs.
+        if not self.log_enabled.get():
+            value["log_enabled"] = False
+        return value
 
     def restore_last_configuration(self):
         if self.state_path is None or not self.state_path.is_file():
@@ -711,7 +986,8 @@ class App:
         self.client.set(CLIENT_LABELS[value["client"]])
         self.name.set(value["name"])
         self.device.set(value["android_address"])
-        self.state.set("已恢复上次配置")
+        self.log_enabled.set(value.get("log_enabled") is not False)
+        self.state.set("已恢复上次配置 · 双击任务配置，拖动排序。")
 
     def schedule_save(self, *args):
         if not self.autosave_ready or self.state_path is None:
@@ -765,7 +1041,16 @@ class App:
                     device_id=WINDOWS_DEVICE_ID if self.is_windows() else self.device.get(),
                     resource_policy=dict(mode=RESOURCE_MODE,hamburger_daily_limit=20,hamburgers_per_refill=1),tasks=tasks)
 
-    def render_plan(self):
+    def plan_field_changed(self, *args):
+        self.schedule_save()
+        self.validation.configure(text=self.migration_note + "修改后可重新检查计划。运行中编辑仅影响下次。")
+
+    def render_plan(self, *, show=False):
+        if not show:
+            self.plan_field_changed()
+        self.tasks.set(self.task_key, "summary", self.task_summary(self.task_key))
+        if not show and self.plan_window.state() == "withdrawn":
+            return
         for item in self.plan_tree.get_children():
             self.plan_tree.delete(item)
         value = self.value()
@@ -831,19 +1116,17 @@ class App:
                     self.resources.configure(text=self.resources.cget('text')+'\n'+detail)
         except PlanError:
             self.resources.configure(text="参数尚未完整或存在非法次数，请检查计划。")
-        self.validation.configure(text=self.migration_note+"配置已更新，需重新检查。运行中编辑仅影响下次。")
-        self.schedule_save()
 
     def check(self, mode="execute"):
         self.selected_device()
         self.catalog = capabilities()
         self.refresh_tasks()
-        self.show_task()
+        self.show_task(self.task_key)
         plan = parse_plan(self.value(), self.catalog)
         try:
             validate_mode(plan, self.catalog, mode)
         except PlanError as error:
-            self.validation.configure(text=f"结构有效；{len(error.issues)}项执行限制。详细原因见日志。")
+            self.validation.configure(text=f"有 {len(error.issues)} 项执行限制。{error.issues[0]}")
             self.log("离线检查：\n" + str(error))
             raise
         self.validation.configure(text="离线检查通过。设备、出口和真实奖励将于开始时核验。")
@@ -859,7 +1142,7 @@ class App:
         path = None if save_as else self.preset_path
         if path is None:
             (ROOT / "configs/ui").mkdir(parents=True, exist_ok=True)
-            chosen = filedialog.asksaveasfilename(parent=self.root, initialdir=ROOT / "configs/ui", initialfile="本次秘境.json",
+            chosen = filedialog.asksaveasfilename(parent=self.plan_window, initialdir=ROOT / "configs/ui", initialfile="本次秘境.json",
                                                 defaultextension=".json", filetypes=[("任务预设", "*.json")])
             if not chosen:
                 return
@@ -872,11 +1155,12 @@ class App:
                 raise ValueError('只能覆盖v3任务预设；旧预设、冻结快照及历史证据请保留，另存新文件')
         atomic_json(path, plan.to_dict())
         self.preset_path = path
+        self.validation.configure(text=f"已保存预设 · {Path(path).name}")
         self.log(f"预设已保存：{path}；未连接设备。")
 
     def load(self, chosen=None):
         if chosen is None:
-            chosen = filedialog.askopenfilename(parent=self.root, initialdir=ROOT / "configs/ui", filetypes=[("任务预设", "*.json")])
+            chosen = filedialog.askopenfilename(parent=self.plan_window, initialdir=ROOT / "configs/ui", filetypes=[("任务预设", "*.json")])
         if not chosen:
             return
         catalog = capabilities()
@@ -899,8 +1183,7 @@ class App:
         if not windows:
             self.device.set(plan.device_id)
         self.sync_client()
-        self.auto_refill.set(True)
-        self.hamburgers_per_refill.set('1')
+        self.task_window.withdraw()
         self.selected = {t.task_id for t in plan.tasks}
         self.order = [t.task_id for t in plan.tasks] + [key for key in catalog if key not in self.selected]
         self.drafts = {key: dict(task_id=key, operation=cap.operation, stages=[]) for key, cap in catalog.items()}
@@ -909,12 +1192,13 @@ class App:
         self.current = self.order[0]
         self.readonly_preset = Path(chosen).resolve() if notes else None
         self.preset_path = None if notes else Path(chosen)
-        self.migration_note = ''.join(notes) + limit_note + '当前资源规则：券不限且所有扫荡关卡适用；汉堡自动、全局每日20。旧资源限制不再执行。'
+        self.migration_note = ''.join(notes) + limit_note
         if self.migration_note:
             self.log(self.migration_note)
         self.refresh_tasks()
         self.show_task()
         self.render_plan()
+        self.validation.configure(text="预设已载入，未自动运行。" + self.migration_note)
         self.log("预设已载入，未自动运行。")
 
     def handoff_windows_permission(self, mode):
@@ -935,10 +1219,15 @@ class App:
         if launch_elevated_ui(ROOT, self.root.winfo_id(), configuration_digest(current)):
             self.state.set(f"已请求打开管理员助手，请在新窗口重新点击“{action}”。")
             self.log(self.state.get())
+            self.hide_panels()
             self.root.iconify()
         else:
             self.state.set("已取消管理员权限请求，配置已保存，队列尚未开始。")
             self.log(self.state.get())
+        if mode == "connect":
+            self.connection_state.set(self.state.get())
+        elif mode == "preview":
+            self.validation.configure(text=self.state.get())
         return True
 
     def start(self, mode):
@@ -948,7 +1237,10 @@ class App:
         if self.handoff_windows_permission(mode):
             return
         output = self.worker.start(self.value(), mode)
-        self.state.set(("执行中" if mode == "execute" else "设备预览中（不消费）") + " · 本次计划已冻结")
+        self.state.set(("执行中" if mode == "execute" else "设备预览中（不消费）") + " · 修改仅影响下次运行")
+        if mode == "preview":
+            self.plan_window.withdraw()
+            self.root.lift()
         self.busy(True)
         self.results.delete(*self.results.get_children())
         self.result_paths.clear()
@@ -962,7 +1254,8 @@ class App:
             self.stop_button.configure(state="disabled")
 
     def busy(self, running):
-        for widget in (self.start_button, self.preview_button, self.refresh_button, self.adb_button, self.connect_button):
+        for widget in (self.start_button, self.preview_button, self.refresh_button, self.adb_button,
+                       self.connect_button, self.devices):
             widget.configure(state="disabled" if running else "normal")
         self.stop_button.configure(state="normal" if running else "disabled")
         self.client_box.configure(state="disabled" if running else "readonly")
@@ -970,7 +1263,7 @@ class App:
             self.adb_button.configure(state="disabled")
 
     def choose_adb(self):
-        path = filedialog.askopenfilename(parent=self.root, title="选择雷电模拟器目录中的 adb.exe",
+        path = filedialog.askopenfilename(parent=self.connection_window, title="选择雷电模拟器目录中的 adb.exe",
                                           filetypes=[("Android Debug Bridge", "adb.exe")])
         if path:
             config_path = ROOT / "config.json"
@@ -987,12 +1280,14 @@ class App:
             return
         self.worker.start_check(device)
         self.state.set("连接检查中 · 查询环境与截图，不导航")
+        self.connection_state.set(self.state.get())
         self.busy(True)
 
     def refresh_devices(self):
         if self.worker.running or self.discovering:
             raise RuntimeError("已有设备操作进行中")
         self.discovering = True
+        self.connection_state.set("正在查找游戏窗口…" if self.is_windows() else "正在刷新设备…")
         self.busy(True)
         self.stop_button.configure(state="disabled")
         client_type = "windows" if self.is_windows() else "android"
@@ -1033,9 +1328,13 @@ class App:
                 elif kind == "finished":
                     result = event["result"]
                     self.results.delete(*self.results.get_children())
+                    self.result_paths.clear()
+                    self.result_rows.clear()
                     for row in result.get("rows", []):
                         self.add_result(row)
-                    self.state.set(queue_result_text(result))
+                    self.state.set(queue_result_text(result, self.catalog))
+                    if result.get("mode") == "connection_check":
+                        self.connection_state.set(self.state.get())
                     self.log(self.state.get() + f"\n记录：{result['evidence']}\n最后观察：{result['final_state']}（{result['ended_at']}，非实时状态）")
                 elif kind in ("devices", "devices_error"):
                     self.discovering = False
@@ -1048,11 +1347,13 @@ class App:
                             self.devices.configure(values=addresses)
                             if len(addresses) == 1 and self.device.get() not in addresses:
                                 self.device.set(addresses[0])
-                            if not addresses:
-                                self.state.set("未发现设备。请启动雷电，或选择模拟器目录中的 adb.exe。")
+                            self.state.set(f"发现 {len(addresses)} 个设备，请核对连接地址。" if addresses else
+                                           "未发现设备。请启动雷电，或选择模拟器目录中的 adb.exe。")
                         self.log("MaaFramework发现设备：" + json.dumps(event["devices"], ensure_ascii=False))
                     else:
-                        self.log("设备刷新失败：" + event["reason"])
+                        self.state.set("设备刷新失败：" + event["reason"])
+                        self.log(self.state.get())
+                    self.connection_state.set(self.state.get())
                 elif kind == "stop_wait":
                     self.state.set("正在停止 · " + event["reason"])
                 else:
@@ -1065,7 +1366,7 @@ class App:
                 self.save_last_configuration()
                 self.root.destroy()
                 return
-        self.root.after(100, self.poll)
+        self.poll_timer = self.root.after(100, self.poll)
 
     def result_reason(self, row):
         reason = row.get('reason')
@@ -1167,6 +1468,8 @@ class App:
             self.detail_window('逐关结果与资源明细',summary+'\n\n'+json.dumps(row,ensure_ascii=False,indent=2),paths)
 
     def log(self, text):
+        if not self.log_enabled.get():
+            return
         self.logs.configure(state="normal")
         self.logs.insert("end", text + "\n")
         self.logs.see("end")

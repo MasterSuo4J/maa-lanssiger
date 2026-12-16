@@ -8,7 +8,7 @@ from .profiles import stage_profile, fixed_profile
 from .targets import stage_options, FIXED
 from .refill import attach_refill
 from .plan import execution_count
-from .catalog import DAILY_ACTIONS
+from .catalog import DAILY_ACTIONS, secret_capability
 
 
 class ModuleAdapter:
@@ -81,10 +81,9 @@ class ModuleAdapter:
         elif number in (6, 7, 9):
             module.validate_profile(profile, mode)
         elif number == 8:
-            from .catalog import capabilities
             from modules.mod_01_08.maa_port import MaaPathPort
             from modules.mod_01_08.engine import Policy
-            cap = capabilities(self.root)[task.task_id]
+            cap = secret_capability(self.root, task.task_id)
             for row in task.stages:
                 MaaPathPort(None,profile,'preflight').preflight(Policy(stage=None if task.target_mode=='current' else row.stage_key,
                     max_sweeps=execution_count(task,row,cap),mode=mode,target_mode=task.target_mode or 'explicit'))
@@ -155,8 +154,7 @@ class ModuleAdapter:
             return result
         n = int(task.task_id[-2:])
         execute = context["mode"] == "execute"
-        from .catalog import capabilities
-        capability=capabilities(self.root)[task.task_id]
+        capability=secret_capability(self.root, task.task_id)
         safe_count = execution_count(task,row,capability)
         # The new law reentry path belongs to the reward-boundary UI batch
         # adapter. The historical per-sweep engine still has no direct repeat.
@@ -204,7 +202,7 @@ class ModuleAdapter:
             from .batch import execute_module_batch
             # NAV-02 just verified this daily list. A subsequent batch restart
             # must establish its own list and reward from current game frames.
-            batch_context = dict(context, daily_list_verified=True) if n in (1, 2, 3) else context
+            batch_context = dict(context, daily_list_verified=True)
             result=execute_module_batch(self.root,n,nav,profile,stopped,task,row,safe_count,batch_context,bind_target)
         elif n == 1:
             from modules.mod_01_01.engine import Policy, SweepEngine, parse_reward

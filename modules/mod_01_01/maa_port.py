@@ -1,5 +1,5 @@
 """MaaFW adapter. Unverified UI profiles fail closed before any game input."""
-from shared.evidence import capture, reference, evidence_boundary
+from shared.evidence import capture, reference, evidence_boundary, checkpoint
 import json
 from navigation import ROOT
 from runner.clients import is_windows_client
@@ -107,20 +107,75 @@ class MaaGymPort:
         self.nav.record("module_action_started", task=PREFIX, node=click)
         self.guard()
         self.nav.wait(self.nav.tasker.post_task(entry, pipeline), click)
-        self.frame(key + "-after")
+        return self.frame(key + "-after")
 
-    def wait_for(self, key):
-        end = time.monotonic() + self.nav.config["state_timeout_seconds"]
+    def wait_for(self, key, *, blessing=None):
+        start = time.monotonic()
+        end = start + self.nav.config["state_timeout_seconds"]
+        first = None
+        if blessing is not None:
+            if key == "debug_confirmation" and is_windows_client(self.nav) and not self.nav.offline:
+                stage, title, button, first = blessing
+            else:
+                blessing = None
+        unchanged = 0
         while time.monotonic() < end:
             self.guard()
-            image = self.frame("wait-" + key)
+            image = self.frame("wait-" + key) if first is None else first
+            first = None
             reco = self.recognition(key, image)
             if reco and reco.hit:
                 return
             if key in ("debug_confirmation", "result"):
                 interrupt_batch_wait_on_refill(self, 1, image)
+            if blessing is not None:
+                # A transient, unknown or changed screen permanently disarms
+                # the optional menu press for this wait, even if it reappears.
+                if reco is None or not self._same_blessing(image, stage, title, button):
+                    blessing = None
+                else:
+                    unchanged += 1
+                    if unchanged >= 2 and time.monotonic() - start >= .8:
+                        blessing = None
+                        self._retry_menu_press(stage, title, button, end)
             time.sleep(self.nav.config["poll_seconds"])
         raise SweepFailure("page_timeout: " + key)
+
+    def _same_blessing(self, image, stage, title, button):
+        from shared.refill import CommonStaminaUI
+        from shared.refill_context import classify_landing
+        ui = CommonStaminaUI(self.nav, 1, inventory_only=True, module_profile=self.profile)
+        try:
+            return (classify_landing(ui, self.profile, image) == "menu"
+                    and tuple(self.require("sweep_menu", image).box) == title
+                    and tuple(self.require("sweep_available", image).box) == button
+                    and self._selected_in_frame(image) == stage)
+        except SweepFailure:
+            return False
+        except RuntimeError as error:
+            if str(error).startswith("refill_landing_"):
+                return False
+            raise
+
+    def _retry_menu_press(self, stage, title, button, end):
+        """Retry the opening gesture only. The separate confirm action is never retried."""
+        self.guard()
+        self.nav.verify_environment()
+        image = self.frame("recheck-blessing")
+        confirmation = self.recognition("debug_confirmation", image)
+        if confirmation is None or confirmation.hit:
+            return
+        interrupt_batch_wait_on_refill(self, 1, image)
+        if not self._same_blessing(image, stage, title, button):
+            return
+        x, y, w, h = button
+        point = (x + w // 2, y + h // 2)
+        checkpoint(self.nav, "gym_blessing_retry", count=1)
+        self.nav.record("gym_blessing_retry_ready", stage=stage, point=point, hold_ms=150, evidence=self.proof)
+        self.guard()
+        if time.monotonic() < end:
+            self.nav.wait(self.nav.controller.post_swipe(*point, *point, 150), PREFIX + "OpenConfirmation")
+            self.nav.record("gym_blessing_retry_sent", stage=stage, point=point)
 
     def ensure_list(self):
         self.validate_profile(list_only=True)
@@ -149,7 +204,11 @@ class MaaGymPort:
         self.require("result")
 
     def selected(self):
-        image = self.frame("current-stage")
+        return self._selected_in_frame(self.frame("current-stage"))
+
+    def _selected_in_frame(self, image):
+        # A retry must inspect the same menu frame, without the planned
+        # port's normal re-sampling while the stage list settles.
         found = [(stage, key, rec) for stage, key in self.profile["current_stage_selectors"].items()
                  if (rec := self.recognition(key, image)) and rec.hit]
         if len(found) != 1 or found[0][0] not in STAGES:

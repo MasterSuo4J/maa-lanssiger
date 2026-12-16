@@ -1,4 +1,4 @@
-// Per-user Windows launcher. The payload includes its own Python, Tk and Maa runtime.
+// The installed and portable builds share the same isolated Python launch and UAC handoff.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -23,6 +23,10 @@ internal static class Program
         interactive = args.Length == 0;
         try
         {
+#if PORTABLE
+            string data = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+            bool smoke = false;
+#else
             if (args.Length == 2 && args[0] == "--extract-only")
             {
                 string output = Path.GetFullPath(args[1]);
@@ -34,12 +38,23 @@ internal static class Program
             string data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                                        "LangrisserAssistant");
             bool smoke = false, installOnly = false;
+#endif
             string permissionRestart = null;
             for (int i = 0; i < args.Length; i++)
             {
                 if (args[i] == "--smoke-test") smoke = true;
+#if PORTABLE
+                else if (args[i] == "--data-dir" && i + 1 < args.Length)
+                {
+                    // The elevated process must always use the very same extracted folder.
+                    string requested = Path.GetFullPath(args[++i]);
+                    if (!String.Equals(requested, data, StringComparison.OrdinalIgnoreCase))
+                        throw new ArgumentException("绿色版只能使用启动程序所在目录。");
+                }
+#else
                 else if (args[i] == "--install-only") installOnly = true;
                 else if (args[i] == "--data-dir" && i + 1 < args.Length) data = Path.GetFullPath(args[++i]);
+#endif
                 else if (args[i] == "--permission-restart" && i + 1 < args.Length)
                 {
                     permissionRestart = args[++i];
@@ -50,6 +65,14 @@ internal static class Program
                 else throw new ArgumentException("无法识别启动参数。");
             }
             string root = Path.Combine(Path.GetFullPath(data), "app");
+#if PORTABLE
+            if (!File.Exists(Path.Combine(root, @"runtime\python.exe")) ||
+                !File.Exists(Path.Combine(root, @"ui\__main__.py")))
+                throw new FileNotFoundException("请先完整解压 ZIP，保留主程序旁的 app 文件夹，再双击启动。");
+            using (File.Open(Path.Combine(data, "active-version.lock"), FileMode.OpenOrCreate,
+                             FileAccess.Read, FileShare.Read))
+                return Launch(root, smoke, permissionRestart);
+#else
             string mutexName;
             using (SHA256 sha = SHA256.Create())
                 mutexName = @"Local\MaaLangrisserFriend-" + Hex(sha.ComputeHash(Utf8.GetBytes(root.ToUpperInvariant())));
@@ -81,6 +104,7 @@ internal static class Program
                 finally { mutex.ReleaseMutex(); }
             }
             using (session) { return installOnly ? 0 : Launch(root, smoke, permissionRestart); }
+#endif
         }
         catch (Exception error)
         {
@@ -90,6 +114,7 @@ internal static class Program
         }
     }
 
+#if !PORTABLE
     private static string Hex(byte[] value)
     {
         return BitConverter.ToString(value).Replace("-", "").ToLowerInvariant();
@@ -235,7 +260,10 @@ internal static class Program
                 catch (IOException error)
                 {
                     int code = error.HResult & 65535;
-                    if ((code != 32 && code != 33 && code != 5) || attempt >= 5) throw;
+                    // ERROR_UNABLE_TO_REMOVE_REPLACED can be transient. Only retry
+                    // that ReplaceFile failure while both original paths still exist.
+                    bool intact = code == 1175 && File.Exists(incoming) && File.Exists(target);
+                    if ((code != 32 && code != 33 && code != 5 && !intact) || attempt >= 5) throw;
                     Thread.Sleep(60 << attempt);
                 }
             }
@@ -275,16 +303,23 @@ internal static class Program
         }
     }
 
+#endif
     private static int Launch(string root, bool smoke, string permissionRestart)
     {
         string directory = Path.Combine(root, @"runs\launcher");
         string log = Path.Combine(directory, DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff") + "-"
                                   + Process.GetCurrentProcess().Id + ".log");
-        string arguments = smoke ? "-B -s -m ui --smoke-test" : "-B -s -m ui";
+        string arguments = "-B -s -X utf8 -m ui";
+        if (smoke) arguments += " --smoke-test";
         if (permissionRestart != null) arguments += " --permission-restart " + permissionRestart;
         ProcessStartInfo start = new ProcessStartInfo(Path.Combine(root, @"runtime\python.exe"), arguments);
         start.WorkingDirectory = root; start.UseShellExecute = false; start.CreateNoWindow = true;
         start.EnvironmentVariables.Remove("PYTHONPATH"); start.EnvironmentVariables.Remove("PYTHONHOME");
+#if PORTABLE
+        start.EnvironmentVariables.Remove("MAAFW_BINARY_PATH");
+        start.EnvironmentVariables.Remove("TCL_LIBRARY");
+        start.EnvironmentVariables.Remove("TK_LIBRARY");
+#endif
         start.EnvironmentVariables["PYTHONUTF8"] = "1"; start.EnvironmentVariables["PYTHONIOENCODING"] = "utf-8";
         start.EnvironmentVariables["LANGRISSER_RELEASE_LAUNCHER"] = Assembly.GetExecutingAssembly().Location;
         start.RedirectStandardOutput = true; start.RedirectStandardError = true;

@@ -108,6 +108,7 @@ class MaaTreasurePort:
 
     def one(self, key, image, roi=None, *, selector=None):
         self.guard()
+        original = image
         spec = dict(self.profile["selectors"][key] if selector is None else selector)
         kind = spec.pop("recognition")
         scale = spec.pop("scale", 1)
@@ -126,6 +127,13 @@ class MaaTreasurePort:
         reco = detail.nodes[0].recognition if detail and detail.nodes else None
         self.nav.record("treasure_recognition", selector=key, detail=reco.raw_detail if reco else None)
         hits = list(reco.filtered_results) if reco and reco.hit else []
+        if (key == 'treasure_reward' and selector is None and not hits and reco
+                and is_windows_client(self.nav) and scale == 3
+                and not any(r.get('text', '').strip() for r in reco.raw_detail.get('all', []))):
+            # The narrow key count can disappear at 3x on PC. Re-read the
+            # same pixels at the settlement scale. Never override a digit,
+            # resolve conflicting hits, or substitute the list's old count.
+            return self.one(key, original, roi, selector=dict(self.profile['selectors'][key], scale=4))
         if key in ('key_icon', 'list_zero') and len(hits) > 1:
             # Different crops of the same icon or digit may share a center.
             # Keep distinct candidates ambiguous.

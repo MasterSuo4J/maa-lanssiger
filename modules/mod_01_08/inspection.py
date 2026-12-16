@@ -6,7 +6,8 @@ import cv2
 from maa.pipeline import JOCR, JTemplateMatch
 from .engine import PathFailure
 from .recognition import STAGE_SWIPE, STAGE_RESET, raw_ocr
-from .zero_path import _card, _reward, run_zero_path
+from .zero_path import _card, _reward, run_zero_path, visible_card
+from runner.clients import is_windows_client
 
 
 def canonical(text):
@@ -49,8 +50,11 @@ class LawInspector:
     def enter(self, verified_reward=None):
         if verified_reward is None:
             verified_reward = run_zero_path(self.nav)
-        image=self.frame('before-enter')
-        card=_card(self.nav,image)
+        if is_windows_client(self.nav):
+            image,card=visible_card(self.nav,self.frame,'before-enter')
+        else:
+            image=self.frame('before-enter')
+            card=_card(self.nav,image)
         if card is None:
             raise PathFailure('law_card_changed_no_input')
         if _reward(self.nav, image, card) != verified_reward:

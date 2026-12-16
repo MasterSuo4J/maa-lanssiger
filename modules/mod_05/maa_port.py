@@ -80,12 +80,15 @@ class MaaArenaPort:
 
     def wait_for(self, label, probe):
         end = time.monotonic()+self.p['wait_seconds']
+        poll = self.p['poll_seconds']
+        if is_windows_client(self.nav):
+            poll = min(poll, .12)
         while time.monotonic() < end:
             self.check_stop()
             result = probe(self.capture(label))
             if result:
                 return result
-            self.pause(self.p['poll_seconds'])
+            self.pause(poll)
         raise ArenaError(label+'_timeout')
 
     def menu(self, image):
@@ -202,21 +205,26 @@ class MaaArenaPort:
         windows = is_windows_client(self.nav)
         last_panel = None
         repeat_after = 0
+        def confirmed_list():
+            # The list can show briefly between the settlement, the closed
+            # chest and its contents. Keep the entire observation window.
+            self.pause(max(.4, repeat_after + .4 - time.monotonic()))
+            return self.list_page(self.capture('list-confirm'))
+
+        def panel_or_list(image):
+            current = self.outcome(image, check_notice=False, allow_list=True)
+            if current and current[0] == last_panel and time.monotonic() < repeat_after:
+                return None
+            if current and current[0] == 'list' and not confirmed_list():
+                return None
+            return current
+
+        # The limit counts actual dismissals only. Transient list frames
+        # remain within the same bounded wait, never consuming an input slot.
         for _ in range(self.p['max_result_panels']):
-            # A panel must be identified on the current frame before input.
-            def panel_or_list(image):
-                current = self.outcome(image, check_notice=False, allow_list=True)
-                if current and current[0] == last_panel and time.monotonic() < repeat_after:
-                    return None
-                return current
             state, box = self.wait_for('result-or-list', panel_or_list)
             if state == 'list':
-                # A chest can appear just after the list first becomes visible.
-                # Keep the original observation window even for an early hit.
-                self.pause(max(.4, repeat_after + .4 - time.monotonic()))
-                if self.list_page(self.capture('list-confirm')):
-                    return chests
-                continue
+                return chests
             self.click(box, 'dismiss-'+state)
             chests = max(chests, int(state == 'chest'))
             if windows:
@@ -225,5 +233,5 @@ class MaaArenaPort:
             else:
                 self.pause(.7)
         # Final dismissal may have used the last allowed panel.
-        self.wait_for('list-after-results', self.list_page)
+        self.wait_for('list-after-results', lambda image: self.list_page(image) and confirmed_list())
         return chests

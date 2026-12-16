@@ -1,10 +1,11 @@
 """One read-only capability catalog for the UI, validator and real worker."""
 from dataclasses import dataclass, asdict, replace
+from functools import cache
 import hashlib
 import json
 import re
 from pathlib import Path
-from shared.provenance import asset_matches
+from shared.provenance import ProvenanceScan, asset_matches
 
 from .audit import ledger_blocks, ledger_observations
 from .targets import FIXED, CURRENT, CURRENT_TASKS, DEFAULT_SWEEP_REQUEST
@@ -84,15 +85,18 @@ class Capability:
         return result
 
 
-def evidence_sources(root, data, kind):
+def evidence_sources(root, data, kind, *, scan=None):
     """Read the owning object's evidence; never inherit another object's receipt."""
+    if scan is None:
+        scan = ProvenanceScan()
     sources = []
     def add(path, label, observed=None):
         if not path:
             return
         absolute = root / path
         date = None
-        if absolute.is_file() and absolute.suffix == '.json':
+        available = absolute.is_file()
+        if available and absolute.suffix == '.json':
             try:
                 raw = read_json(absolute)
                 date = next((raw[k] for k in ('observed_at', 'ended_at', 'created_at') if raw.get(k)), None)
@@ -102,8 +106,8 @@ def evidence_sources(root, data, kind):
         if not date and match:
             d = match[0]
             date = f'{d[:4]}-{d[4:6]}-{d[6:]}'
-        sources.append(dict(kind=label, date=date or observed or '日期见原记录', path=str(absolute.resolve()),
-                            condition='上次观察；不代表实时开放', available=absolute.is_file()))
+        sources.append(dict(kind=label, date=date or observed or '日期见原记录', path=str(scan.resolve(absolute)),
+                            condition='上次观察；不代表实时开放', available=available))
     receipt = data.get('ui_verified_scope', {})
     add(receipt.get('result_path'), kind + '；' + receipt.get('scope', ''), data.get('observed_at'))
     for capture in data.get('material_evidence', data.get('captures', [])):
@@ -124,12 +128,18 @@ def catalog_fingerprint(catalog, tasks):
     return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False).encode('utf8')).hexdigest()
 
 
-def asset_errors(root, profile):
+def asset_errors(root, profile, *, scan=None):
+    if scan is None:
+        scan = ProvenanceScan()
     errors = []
 
+    # Selectors and actions can reference the same template. Deduplicate
+    # only within this profile read, and only for identical expected digests.
+    @cache
     def require(path, digest=None):
         path = Path(path)
-        valid = asset_matches(root, path, digest) if digest else asset_matches(root, path)
+        valid = (asset_matches(root, path, digest, scan=scan) if digest
+                 else asset_matches(root, path, scan=scan))
         if not valid:
             errors.append(f"素材哈希变化：{path.name}" if path.is_file() else f"素材缺失：{path.name}")
 
@@ -200,11 +210,25 @@ def asset_errors(root, profile):
     return tuple(dict.fromkeys(errors))
 
 
-def capabilities(root=ROOT):
+def _secret_capabilities(root, only=None, *, scan):
     root = Path(root)
     catalog = {}
+    # This diagnostic is shared by six rows in the same snapshot. A new
+    # snapshot always reads the journal again. Refill inputs check it live.
+    @cache
+    def refill_warning():
+        try:
+            from shared.refill_journal import RefillJournal
+            history = RefillJournal(root/'runs/shared_stamina/consumption.jsonl').unknown_history
+            if history:
+                return f'历史汉堡结果未知{len(history)}笔，按本次用户授权继续；历史不计核销'
+        except Exception:
+            return '公共汉堡账本无法核验；补充服务会停止'
+
     for n, name in enumerate(NAMES, 1):
         task_id = f"MOD-01-{n:02d}"
+        if only is not None and task_id != only:
+            continue
         blocks, warnings, assets = [], [], ()
         try:
             p = read_json(root / f"modules/mod_01_{n:02d}/profile.json")
@@ -215,9 +239,9 @@ def capabilities(root=ROOT):
                 # but do not gate a generic target on a per-object unlock.
                 evidence_profile.pop('stage_variants', None)
                 evidence_profile.pop('ui_verified_scope', None)
-                assets = asset_errors(root, evidence_profile)
+                assets = asset_errors(root, evidence_profile, scan=scan)
             else:
-                assets = asset_errors(root, p)
+                assets = asset_errors(root, p, scan=scan)
         except (OSError, ValueError, KeyError, TypeError) as error:
             p = {}
             blocks.append(f"能力资料读取失败：{error}")
@@ -317,13 +341,8 @@ def capabilities(root=ROOT):
                 else:blocks.append('蓝色领取素材及蓝转灰验证缺失')
         if p.get("verified_environment", {"width": 720, "height": 1280, "dpi": 320}) != {"width": 720, "height": 1280, "dpi": 320}:
             blocks.append("模块已验证环境不匹配")
-        if n in (1,2,3,5,7,8):
-            try:
-                from shared.refill_journal import RefillJournal
-                history=RefillJournal(root/'runs/shared_stamina/consumption.jsonl').unknown_history
-                if history:warnings.append(f'历史汉堡结果未知{len(history)}笔，按本次用户授权继续；历史不计核销')
-            except Exception:
-                warnings.append('公共汉堡账本无法核验；补充服务会停止')
+        if n in (1,2,3,5,7,8) and (warning := refill_warning()):
+            warnings.append(warning)
         operation = "delegate" if n == 6 else "claim" if n == 9 else "sweep"
         action = ('仅状态检查/跳过' if n in (6,9) else '正式扫荡') if not blocks else ('仅预览' if preview and not assets else '未就绪')
         if n == 6 and daily_delegate and not blocks:
@@ -361,7 +380,7 @@ def capabilities(root=ROOT):
             enriched.append(replace(stage, can_execute=stage.can_execute and not blocks,
                                     can_preview=stage.can_preview and not assets and bool(p),
                                     max_count=max_count, verification=scope,
-                                    sources=evidence_sources(root, data, scope)))
+                                    sources=evidence_sources(root, data, scope, scan=scan)))
         stages = tuple(enriched)
         default_stage = None
         default_target_mode = 'fixed' if task_id in FIXED else 'current' if task_id in CURRENT_TASKS else None
@@ -371,7 +390,7 @@ def capabilities(root=ROOT):
             default_stage = Stage(CURRENT, '进入后当前关卡 · Lv75', 75, 20, not blocks,
                                   bool(preview and not assets and p),
                                   '进入后只读绑定当前目标，不点击换关；消费前漂移即停止', max_count,
-                                  '当前模式通用路径日常实机待验', evidence_sources(root,p,'历史素材回归'))
+                                  '当前模式通用路径日常实机待验', evidence_sources(root,p,'历史素材回归', scan=scan))
         display = action
         profile_path = root / f'modules/mod_01_{n:02d}/profile.json'
         digest = hashlib.sha256(profile_path.read_bytes()).hexdigest() if profile_path.is_file() else 'missing'
@@ -380,15 +399,27 @@ def capabilities(root=ROOT):
         catalog[task_id] = Capability(task_id, name, operation, stages, not blocks,
                                     bool(preview and not assets and p), tuple(blocks), pending,
                                     tuple(warnings), bool(p.get('return_ready', n != 6)), max_count,display,
-                                    action, verification, evidence_sources(root,p,verification), digest,
+                                    action, verification, evidence_sources(root,p,verification, scan=scan), digest,
                                     refill_scope, operation=='sweep', 20 if n == 4 else None, default_stage, default_target_mode)
+    return catalog
+
+
+def secret_capability(root, task_id):
+    """Fresh per-row adapter check, after the worker's full-plan validation."""
+    return _secret_capabilities(root, only=task_id, scan=ProvenanceScan())[task_id]
+
+
+def capabilities(root=ROOT):
+    root = Path(root)
+    scan = ProvenanceScan()
+    catalog = _secret_capabilities(root, scan=scan)
     # Top-level MOD-07 is not the numeric suffix 07 of a secret-dungeon task.
     fate_path = root/'modules/mod_07/profile.json'
     fate_blocks = []
     try:
         fate = read_json(fate_path)
         index = read_json(root/'modules/mod_07/assets.json')
-        fate_blocks.extend(asset_errors(root,fate))
+        fate_blocks.extend(asset_errors(root, fate, scan=scan))
         for item in index['assets']:
             path = root/item['path']
             if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest()!=item['sha256']:
@@ -410,7 +441,7 @@ def capabilities(root=ROOT):
     arena_blocks = []
     try:
         arena = read_json(arena_path)
-        arena_blocks.extend(asset_errors(root, arena))
+        arena_blocks.extend(asset_errors(root, arena, scan=scan))
         index = read_json(root/'modules/mod_05/assets.json')
         for item in index['assets']:
             path = root/item['path']
@@ -435,7 +466,7 @@ def capabilities(root=ROOT):
         from modules.mod_02.maa_port import validate_profile
         world_event = read_json(event_path)
         validate_profile(world_event, root)
-        event_blocks.extend(asset_errors(root, world_event))
+        event_blocks.extend(asset_errors(root, world_event, scan=scan))
         digest = hashlib.sha256(event_path.read_bytes()).hexdigest()
     except (OSError, ValueError, KeyError, TypeError, RuntimeError, ImportError) as error:
         world_event, digest = {}, 'missing'
@@ -463,21 +494,21 @@ def capabilities(root=ROOT):
             # The shared daily index records runtime assets as path/sha256;
             # older dungeon indices use source/template pairs.
             blocks.extend(asset_errors(root, {key:value for key,value in profile.items()
-                                               if key != 'source_index'}))
+                                               if key != 'source_index'}, scan=scan))
             index = read_json(index_path)
             hashes = checked_template_hashes(profile, root, index)
             digest = hashlib.sha256(profile_path.read_bytes()+json.dumps(hashes, sort_keys=True).encode()).hexdigest()
         except (OSError, ValueError, KeyError, TypeError, RuntimeError, ImportError) as error:
             profile, digest = {}, 'missing'
             blocks.append('日常操作配置读取失败：'+str(error))
-        sources = [dict(kind='用户参考素材索引', path=str(index_path.resolve()), date='2026-11-06',
+        sources = [dict(kind='用户参考素材索引', path=str(scan.resolve(index_path)), date='2026-11-06',
                         condition='用户裁剪图；不代表完整设备流程已通过', available=index_path.is_file())]
         # Receipts describe verification, not execution eligibility. A missing
         # historical report remains visible without disabling current actions.
         for source in profile.get('verification_sources', []):
             if not isinstance(source, dict) or not isinstance(source.get('path'), str):
                 continue
-            path = (root/source['path']).resolve()
+            path = scan.resolve(root/source['path'])
             sources.append(dict(source, path=str(path), available=path.is_file()))
         catalog[task_id] = Capability(
             task_id=task_id, name=name, operation=operation, stages=(),

@@ -37,20 +37,24 @@ class BatchPort:
 
     def start(self):
         p,n=self.p,self.n
-        list_ready = n in (1, 2, 3) and self.daily_list_verified
+        list_ready = self.daily_list_verified and (
+            n in (1, 2, 3) or (n in (4, 5, 7, 8) and self.context.get('windows_client')))
         self.daily_list_verified = False
-        if n==7:
+        if not list_ready:
             p.ensure_list()
+        elif n == 1:
+            # The standalone gym ensure_list also validates the sampled profile.
+            p.validate_profile(list_only=True)
+        elif n in (4, 5, 7, 8):
+            # NAV-02 already established the daily tab. Each lower card locator
+            # still verifies the current secret page and takes fresh frames.
+            p.phase = 'secret'
+        if n==7:
             p.open_card()
             p.phase='temple';self.actual='Lv70扫荡';self.entered=True
             before=self.temple_reward()
             checkpoint(p.nav, 'initial_reward')
         else:
-            if not list_ready:
-                p.ensure_list()
-            elif n == 1:
-                # The standalone gym ensure_list also validates the sampled profile.
-                p.validate_profile(list_only=True)
             if n==1:before=fraction(p.read_list_reward())
             elif n in (2,3):
                 reward=p.list_reward();before=dict(remaining=reward.remaining,total=reward.total)
@@ -91,7 +95,12 @@ class BatchPort:
         if n==1:
             if p.selected()!=self.actual:raise RuntimeError('refill_bound_gym_changed_no_input')
             p.verify_target_row();p.action('blessing_ball');p.wait_for('sweep_menu')
-            self.blessing_entry();p.wait_for('debug_confirmation');p.verify_stage_confirmation(self.actual)
+            opening = self.blessing_entry()
+            if opening is None:
+                p.wait_for('debug_confirmation')
+            else:
+                p.wait_for('debug_confirmation', blessing=opening)
+            p.verify_stage_confirmation(self.actual)
         elif n==2:
             p.target(p.frame('batch-before-ball'));p.action('target_ball');p.wait_for('sweep_menu')
             self.blessing_entry();image=p.wait_for('confirmation')
@@ -201,13 +210,18 @@ class BatchPort:
         p=self.p;key='sweep_menu' if self.n in (1,2) else 'menu'
         def menu(image):
             return p.require(key,image) if self.n==1 else p.one(key,image)
-        image=p.frame('batch-blessing-entrance');menu(image)
+        image=p.frame('batch-blessing-entrance')
+        title=menu(image)
         spec=p.profile['actions']['sweep']
         params=JTemplateMatch(**{k:v for k,v in spec.items() if k in ('template','roi','threshold')})
         d=p.nav.wait(p.nav.tasker.post_recognition('TemplateMatch',params,image),'BatchFreeSweepEntrance').get()
         rec=d.nodes[0].recognition if d and d.nodes else None
         if rec and rec.hit and len(rec.filtered_results)==1:
-            p.action('sweep')
+            after = p.action('sweep')
+            # Only the initial blue gym entrance opens a non-consuming dialog
+            # here. Never carry this observation into refill or repeat paths.
+            if self.n == 1 and self.context.get('windows_client') and self.refill_recovery is None:
+                return self.actual, tuple(title.box), tuple(rec.filtered_results[0].box), after
         else:
             TicketMenu(p.nav,None,menu_validator=menu).click();self.ticket_entrance=True
 
