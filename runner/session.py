@@ -31,11 +31,18 @@ class MaaSession:
         self.nav = None
         self.lock = threading.RLock()
         self.android_report = None
+        self.windows_report = None
+        self.cold_check = False
         self.queue_drained = False
 
     def enable_android_startup(self):
         self.android_report = dict(actions=[], closed=False)
         return self.android_report
+
+    def enable_windows_startup(self, *, cold_check=False):
+        self.windows_report = dict(actions=[], launched=False, closed=False)
+        self.cold_check = cold_check
+        return self.windows_report
 
     def __enter__(self):
         from navigation import Navigator
@@ -46,6 +53,9 @@ class MaaSession:
                 if owner.android_report is not None:
                     from .android_startup import AndroidStartup
                     self.android_startup = AndroidStartup(self, owner.emit, owner.android_report)
+                if owner.windows_report is not None:
+                    from .windows_startup import WindowsStartup
+                    self.windows_startup = WindowsStartup(self, owner.emit, owner.windows_report, owner.cold_check)
                 try:
                     super().__init__(*args, **kwargs)
                     self.controller = DispatchGate(self.controller, owner.stopped, owner.lock)
@@ -111,6 +121,24 @@ class MaaSession:
             outcome = window.activate_for_queue(self.nav.check_stop)
             self.nav.record('windows_queue_foreground', outcome=outcome,
                             elapsed_ms=round((time.monotonic()-start)*1000, 2))
+            if self.windows_report is not None:
+                try:
+                    self.nav.windows_startup.enter()
+                except Exception as error:
+                    self.nav.save_failure(str(error))
+                    raise
+
+    def finish_windows_queue(self):
+        nav = self.nav
+        nav.module_deadline = float('inf')
+        nav.module_stopped = self.stopped
+        nav.output = self.output
+        try:
+            nav.windows_startup.finish_queue()
+        except Exception as error:
+            self.windows_report['close_error'] = str(error)
+            nav.save_failure(str(error))
+            self.emit('windows_status', message=f'未能关闭 Windows 游戏 · {error}')
 
     def request_stop(self):
         with self.lock:

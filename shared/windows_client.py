@@ -5,7 +5,7 @@ FramePool captures the client and Maa maps its 1280×720 actions to native pixel
 """
 import ctypes
 from ctypes import wintypes
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 import json
@@ -17,13 +17,18 @@ from maa.controller import CustomController, Win32Controller
 from maa.define import MaaWin32InputMethodEnum, MaaWin32ScreencapMethodEnum
 from maa.toolkit import Toolkit
 
-from framework_runtime import EnvironmentMismatch
+from framework_runtime import DeviceLease, EnvironmentMismatch
 from runner.clients import WINDOWS_DEVICE_ID
 
 
 TITLE = '梦幻模拟战'
 WINDOW_CLASS = 'UnityWndClass'
 EXECUTABLE = 'langrisser.exe'
+
+
+def windows_lease():
+    # Source and installed copies share one lock for the same physical client.
+    return DeviceLease(Path(os.environ['LOCALAPPDATA']) / 'LangrisserAssistant' / 'locks', WINDOWS_DEVICE_ID)
 
 
 def cpu_inference_requested(maa_version):
@@ -172,14 +177,20 @@ def game_windows(desktop):
         if (w.window_name, w.class_name) != (TITLE, WINDOW_CLASS):
             continue
         pid = desktop.pid(w.hwnd)
-        image, elevated = desktop.process(pid)
+        try:
+            image, elevated = desktop.process(pid)
+        except PermissionError as error:
+            raise EnvironmentMismatch(
+                'Windows 拒绝读取游戏进程权限。请用普通权限打开 Client\\Langrisser.exe，或以管理员身份运行助手。'
+            ) from error
         if image.name.casefold() == EXECUTABLE:
             matches.append(Identity(w.hwnd, pid, image, elevated))
     return matches
 
 
 def discover_windows():
-    matches = game_windows(Desktop())
+    with closing(windows_lease()):
+        matches = game_windows(Desktop())
     if len(matches) > 1:
         raise EnvironmentMismatch('发现多个梦幻模拟战游戏窗口，请只保留本次要运行的客户端。')
     return [dict(name=TITLE, device_id=WINDOWS_DEVICE_ID) for _ in matches]
@@ -197,6 +208,8 @@ class GameWindow:
     def __init__(self, desktop=None):
         self.desktop = desktop or Desktop()
         matches = game_windows(self.desktop)
+        if not matches:
+            raise EnvironmentMismatch('未发现「梦幻模拟战」游戏窗口。请用普通权限打开 Client\\Langrisser.exe 并保持窗口可见。')
         if len(matches) != 1:
             raise EnvironmentMismatch(f'需要唯一的「梦幻模拟战」Langrisser.exe 窗口，当前发现 {len(matches)} 个。')
         self.identity = matches[0]

@@ -1,5 +1,6 @@
 """Start a new interactive assistant with Windows consent. No queue is transferred."""
 import ctypes
+from contextlib import closing
 from ctypes import wintypes
 import hashlib
 import json
@@ -15,11 +16,12 @@ def configuration_digest(value):
 
 
 def needs_elevation():
-    from shared.windows_client import Desktop, game_windows
+    from shared.windows_client import Desktop, game_windows, windows_lease
     desktop = Desktop()
     if desktop.process(os.getpid())[1]:
         return False
-    matches = game_windows(desktop)
+    with closing(windows_lease()):
+        matches = game_windows(desktop)
     return len(matches) == 1 and matches[0].elevated
 
 

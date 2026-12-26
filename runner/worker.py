@@ -1,5 +1,7 @@
 """Serial worker, immutable snapshots, durable events and cooperative stop."""
 import threading
+import time
+from dataclasses import replace
 from uuid import uuid4
 
 from .catalog import capabilities, catalog_fingerprint, DAILY_ACTIONS
@@ -29,13 +31,20 @@ class QueueWorker:
         row = append_event(self.output / "events.jsonl", event, **data)
         self.on_event(row)
 
-    def start(self, value, mode):
+    def start(self, value, mode, *, preview_only=(), close_windows=False):
         with self.start_lock:
             if self.running:
                 raise RuntimeError("已有任务运行中；请等待停止和记录保存完成")
             catalog = self.catalog_provider()
             plan = parse_plan(value, catalog)
             validate_mode(plan, catalog, mode)
+            # These overrides belong to this run only. Never edit the user's preset.
+            preview_only = frozenset(preview_only)
+            if preview_only:
+                if not preview_only.issubset(t.task_id for t in plan.tasks):
+                    raise PlanError(['本次核验项目与所选任务不一致'])
+                validate_mode(replace(plan, tasks=tuple(t for t in plan.tasks if t.task_id in preview_only)),
+                              catalog, 'preview')
             self.stop_event.clear()
             self.result = None
             self.output = self.root / "runs/ui" / (now()[:19].replace(":", "").replace("-", "").replace("T", "-") + "-" + uuid4().hex[:12])
@@ -48,10 +57,15 @@ class QueueWorker:
                             capabilities={k: catalog[k].to_dict() for k in (t.task_id for t in plan.tasks)})
             self.capability_hash = catalog_fingerprint(catalog, plan.tasks)
             snapshot['capability_hash'] = self.capability_hash
+            if preview_only:
+                snapshot['preview_only'] = [t.task_id for t in plan.tasks if t.task_id in preview_only]
+            if close_windows:
+                snapshot['close_windows_if_launched'] = True
             if any(t.task_id=='MOD-07' for t in plan.tasks):
                 snapshot['module_policies'] = {'MOD-07': dict(goal='free_challenges_zero',
                     reward_reads='each_menu',order='row_major_single_screen',scroll=False,
-                    refill=RULES.auto_refill,refill_trigger='observed_hamburger_menu_after_sweep',
+                    refill=mode == 'execute' and 'MOD-07' not in preview_only and RULES.auto_refill,
+                    refill_trigger='observed_hamburger_menu_after_sweep',
                     hamburgers_per_refill=RULES.hamburgers_per_refill,
                     hamburger_daily_limit=RULES.hamburger_daily_limit,timezone=RULES.timezone,
                     purchases=False,refill_resume='reread_current_menu',
@@ -78,7 +92,8 @@ class QueueWorker:
                         unknown_result='fail_row_then_recover_navigation_without_repeating_input')
             atomic_json(self.output / "plan.json", snapshot)
             self.running = True
-            self.thread = threading.Thread(target=self._run, args=(plan, mode), daemon=False, name="UI-01-worker")
+            self.thread = threading.Thread(target=self._run, args=(plan, mode, preview_only, close_windows),
+                                           daemon=False, name="UI-01-worker")
             self.thread.start()
             return self.output
 
@@ -90,12 +105,13 @@ class QueueWorker:
             else:
                 self.stop_event.set()
 
-    def _run(self, plan, mode):
+    def _run(self, plan, mode, preview_only=frozenset(), close_windows=False):
         entries = [(task, row) for task in plan.tasks for row in (task.stages or (None,))]
         results, started = [], now()
         status, reason = "completed", "plan_finished"
         active = None
         android_report = None
+        windows_report = None
         ticket_budget = None
         refill_start, ticket_start = 0, 0
         try:
@@ -109,14 +125,18 @@ class QueueWorker:
                 from .adapters import ModuleAdapter
                 self.adapter = ModuleAdapter(self.root)
             for task in plan.tasks:
-                self.adapter.preflight(task, mode)
+                self.adapter.preflight(task, 'preview' if task.task_id in preview_only else mode)
             if self.stop_event.is_set():
                 raise KeyboardInterrupt("user_stopped_before_connection")
             if self.session_factory is None:
                 from .session import MaaSession
                 self.session_factory = MaaSession
             session = self.session_factory(plan.device_id, self.output / "connection", self.stop_event, self.emit)
-            if mode == 'execute' and plan.device_id != 'windows:Langrisser':
+            if mode == 'execute' and plan.device_id == 'windows:Langrisser':
+                enable = getattr(session, 'enable_windows_startup', None)
+                if enable is not None:
+                    windows_report = enable()
+            elif mode == 'execute':
                 enable = getattr(session, 'enable_android_startup', None)
                 if enable is not None:
                     android_report = enable()
@@ -143,6 +163,8 @@ class QueueWorker:
                         raise RuntimeError('能力或证据已变化，停止后续输入，请重新检查')
                     refill_start, ticket_start = len(refill_rows(self.root)), len(ticket_budget.entries)
                     active = (task, row)
+                    row_start = time.monotonic()
+                    row_mode = 'preview' if task.task_id in preview_only else mode
                     output = self.output / f"{index + 1:02d}-{task.task_id}"
                     self.emit("row_started", task_id=task.task_id, stage_key=row.stage_key if row else None,
                               requested=row.max_sweeps if row else task.max_sweeps, row=index + 1, rows=len(entries))
@@ -153,9 +175,10 @@ class QueueWorker:
                     def bound_target(binding):
                         atomic_json(self.output / 'active-target.json', binding)
                         self.emit('target_bound', binding=binding)
-                    context = dict(on_target_bound=bound_target, mode=mode, run_id=self.output.name, plan_hash=fingerprint(plan),
+                    context = dict(on_target_bound=bound_target, mode=row_mode, run_id=self.output.name, plan_hash=fingerprint(plan),
                                    windows_client=plan.device_id=='windows:Langrisser',
-                                   previous_reward=previous_reward if previous_task == task.task_id else None,refill=refill,
+                                   previous_reward=previous_reward if previous_task == task.task_id else None,
+                                   refill=refill if row_mode == 'execute' else None,
                                    reward_check_mode='batch' if task.operation=='sweep' else None,
                                    ticket_budget=ticket_budget)
                     try:
@@ -172,7 +195,8 @@ class QueueWorker:
                         atomic_json(failure_path,raw)
                     raw['resources'] = row_resources(self.root, refill_start, ticket_budget, ticket_start,
                                                      raw, run_id=self.output.name)
-                    normalized = normalize(raw, task, row, mode)
+                    normalized = normalize(raw, task, row, row_mode)
+                    normalized['mode'] = row_mode
                     results.append(normalized)
                     active = None
                     atomic_json(self.output / 'progress.json',results)
@@ -193,6 +217,7 @@ class QueueWorker:
                             normalized.update(can_continue=True, final_state='secret', observed_at=recovery['observed_at'])
                         normalized['evidence_links'].append(str(recovery_output))
                         self.emit('row_recovery_finished',task_id=task.task_id,recovery=recovery)
+                    normalized['elapsed_seconds'] = round(time.monotonic() - row_start, 3)
                     atomic_json(self.output / "progress.json", results)
                     self.emit("row_finished", result=normalized)
                     previous_task, previous_reward = task.task_id, raw.get("reward_after")
@@ -205,12 +230,14 @@ class QueueWorker:
                     if not normalized["can_continue"]:
                         status, reason = normalized["status"], normalized["reason"] or "exit_or_result_not_verified"
                         break
-                if android_report is not None:
+                if android_report is not None or (windows_report is not None and close_windows):
                     session.queue_drained = (status == 'completed' and len(results) == len(entries)
                                              and not any(r.get('outcome_uncertain') for r in results))
+                if close_windows and windows_report is not None and session.queue_drained and windows_report['launched']:
+                    session.finish_windows_queue()
                 if status == 'completed' and any('recovery' in r for r in results):
                     status,reason='completed_with_errors','row_failures'
-                if status == "completed" and any(r["not_executed"] for r in results):
+                if status == "completed" and any(r["not_executed"] for r in results if r["task_id"] not in preview_only):
                     status, reason = "completed_with_remainder", "unexecuted_remainder"
                 if mode == "preview" and status in ("completed", "completed_with_remainder"):
                     status, reason = "previewed", "no_consumption"
@@ -241,6 +268,8 @@ class QueueWorker:
                                evidence=str(self.output))
             if android_report is not None:
                 self.result['android'] = android_report
+            if windows_report is not None:
+                self.result['windows'] = windows_report
             self.result['ticket_budget'] = ticket_budget.snapshot() if ticket_budget else None
             from .resources import refill_daily_status
             self.result['hamburger_daily_status']=refill_daily_status(self.root)

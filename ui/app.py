@@ -102,6 +102,9 @@ def number(text):
 
 def queue_result_text(result, catalog=None):
     status, reason = result['status'], result['reason']
+    if result.get('mode') == 'connection_check' and status == 'inspected':
+        page = {'home': '浮空城', 'world': '世界地图', 'secret': '秘境日常'}.get(result.get('final_state'))
+        return '连接和截图正常 · ' + (page or '未识别当前页面，请检查登录或弹窗') + ' · 未操作游戏'
     if catalog and status in ('completed_with_errors', 'completed_with_remainder'):
         # Keep the worker's verdict. A recovered navigation failure and an
         # incomplete task can both occur in the same run.
@@ -204,7 +207,7 @@ class App:
         self.migration_note=''
         self._style()
         self._build()
-        self.restore_last_configuration()
+        self.saved_on_disk = self.restore_last_configuration()
         self.sync_client()
         self.refresh_tasks()
         self.show_task()
@@ -418,8 +421,8 @@ class App:
         self.refresh_button.pack(side="right", padx=(8, 0))
         buttons = ttk.Frame(pane)
         buttons.pack(fill="x", pady=10)
-        self.adb_button = self.button(buttons, "选择 adb.exe", self.choose_adb)
-        self.adb_button.pack(side="left")
+        self.path_button = self.button(buttons, "选择 adb.exe", self.choose_client_path)
+        self.path_button.pack(side="left")
         self.connect_button = self.button(buttons, "连接检查（无输入）", self.connection_check, style="Accent.TButton")
         self.connect_button.pack(side="right")
         self.connection_state = tk.StringVar()
@@ -983,9 +986,9 @@ class App:
         self.devices.pack_forget()
         self.window_target.pack_forget()
         (self.window_target if windows else self.devices).pack(side="left", fill="x", expand=True)
-        self.adb_button.configure(state="disabled" if windows or self.worker.running or self.discovering else "normal")
+        self.path_button.configure(text="选择游戏程序" if windows else "选择 adb.exe")
         self.refresh_button.configure(text="查找游戏窗口" if windows else "刷新设备")
-        self.target_hint.configure(text="请保持游戏窗口可见，启动时会重新查找。" if windows else
+        self.target_hint.configure(text="执行时自动以普通权限启动游戏，连接检查不会启动游戏。" if windows else
                                    "雷电 14 · 720 × 1280，DPI 320。执行时可自动启动，保留已开的实例。")
         self.connection_state.set("连接检查只查询环境和截图，不会进行游戏操作。")
 
@@ -1026,6 +1029,7 @@ class App:
         self.device.set(value["android_address"])
         self.log_enabled.set(value.get("log_enabled") is not False)
         self.state.set("已恢复上次配置 · 双击任务配置，拖动排序。")
+        return value
 
     def schedule_save(self, *args):
         if not self.autosave_ready or self.state_path is None:
@@ -1044,17 +1048,22 @@ class App:
         if value == self.last_saved:
             return
         try:
-            if self.preserve_unreadable_state and self.state_path.exists():
-                backup = self.state_path.with_name(f"{self.state_path.stem}-unreadable-{uuid4().hex}.json")
-                shutil.copyfile(self.state_path, backup)
-                self.preserve_unreadable_state = False
-                self.log(f"已保留读取失败的上次配置：{backup}")
-            atomic_json(self.state_path, value)
-        except OSError as error:
+            self.write_configuration(value)
+        except (OSError, ValueError, RuntimeError) as error:
             self.state.set(f"自动保存失败：{error}")
             self.log(self.state.get())
-            return
-        self.last_saved = value
+
+    def write_configuration(self, value):
+        # A second (elevated) window may have saved while our timer was pending.
+        if self.preserve_unreadable_state and self.state_path.exists():
+            backup = self.state_path.with_name(f"{self.state_path.stem}-unreadable-{uuid4().hex}.json")
+            shutil.copyfile(self.state_path, backup)
+            self.log(f"已保留读取失败的上次配置：{backup}")
+        elif self.state_path.is_file() and read_json(self.state_path) not in (self.saved_on_disk, value):
+            raise RuntimeError("配置文件已变更，请重新打开助手核对配置后再试。")
+        atomic_json(self.state_path, value)
+        self.preserve_unreadable_state = False
+        self.saved_on_disk = self.last_saved = value
 
     def value(self):
         tasks = []
@@ -1251,6 +1260,9 @@ class App:
             raise RuntimeError("已有任务运行中，请先等待当前任务结束。")
         self.save_last_configuration()
         current = self.editor_value()
+        # A valid older file can normalize on restore without a user edit.
+        if current == self.last_saved and self.saved_on_disk is not None and current != self.saved_on_disk:
+            self.write_configuration(current)
         if self.state_path is None or not self.state_path.is_file() or read_json(self.state_path) != current:
             raise RuntimeError("当前配置尚未保存，无法交给管理员窗口。请检查上次配置文件。")
         action = {"execute": "执行", "preview": "设备预览", "connect": "连接检查"}[mode]
@@ -1294,22 +1306,30 @@ class App:
             self.stop_button.configure(state="disabled")
 
     def busy(self, running):
-        for widget in (self.start_button, self.preview_button, self.refresh_button, self.adb_button,
+        for widget in (self.start_button, self.preview_button, self.refresh_button, self.path_button,
                        self.connect_button, self.devices):
             widget.configure(state="disabled" if running else "normal")
         self.stop_button.configure(state="normal" if running else "disabled")
         self.client_box.configure(state="disabled" if running else "readonly")
-        if self.is_windows():
-            self.adb_button.configure(state="disabled")
 
-    def choose_adb(self):
-        path = filedialog.askopenfilename(parent=self.connection_window, title="选择雷电模拟器目录中的 adb.exe",
-                                          filetypes=[("Android Debug Bridge", "adb.exe")])
-        if path:
-            config_path = ROOT / "config.json"
-            config = read_config()
+    def choose_client_path(self):
+        windows = self.is_windows()
+        path = filedialog.askopenfilename(
+            parent=self.connection_window,
+            title="选择游戏目录内的 Client\\Langrisser.exe" if windows else "选择雷电模拟器目录中的 adb.exe",
+            filetypes=[("梦幻模拟战", "Langrisser.exe") if windows else ("Android Debug Bridge", "adb.exe")])
+        if not path:
+            return
+        config = read_config()
+        if windows:
+            from shared.windows_path import resolve_client
+            config["windows_client_path"] = str(resolve_client({"windows_client_path": path}))
+        else:
             config["adb_path"] = path
-            atomic_json(config_path, config)
+        atomic_json(ROOT / "config.json", config)
+        if windows:
+            self.connection_state.set("已保存游戏程序路径，执行时生效。")
+        else:
             self.refresh_devices()
 
     def connection_check(self):
@@ -1349,7 +1369,7 @@ class App:
                     cap = self.catalog[event["task_id"]]
                     self.state.set(f"{event['row']}/{event['rows']} · {cap.name} · {event.get('stage_key') or '本次操作'}")
                     self.log(self.state.get())
-                elif kind == "android_status":
+                elif kind in ("android_status", "windows_status"):
                     self.state.set(event["message"])
                     self.log(self.state.get())
                 elif kind == "progress":

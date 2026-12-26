@@ -3,7 +3,6 @@ import argparse
 from datetime import datetime
 import json
 from pathlib import Path
-import os
 import time
 import tempfile
 from zoneinfo import ZoneInfo
@@ -15,7 +14,7 @@ from maa.pipeline import JTemplateMatch, JOCR
 from maa.resource import Resource
 from maa.tasker import Tasker
 from maa.toolkit import Toolkit
-from framework_runtime import AndroidDeviceLease, DeviceLease, enable_framework_shell, parse_display, require_target_display
+from framework_runtime import AndroidDeviceLease, enable_framework_shell, parse_display, require_target_display
 from runner.storage import read_config
 from runner.clients import WINDOWS_DEVICE_ID, is_windows_client
 from shared.evidence import EvidenceStore, EvidenceTasker, RecognitionJob, atomic_bytes, checkpoint, read_color_image
@@ -81,8 +80,9 @@ class ImageController(CustomController):
 
 
 class Navigator:
-    # Only an Android execution session supplies a startup coordinator.
+    # Passive connection checks never supply a startup coordinator.
     android_startup = None
+    windows_startup = None
 
     def __init__(self, config, output, offline=False):
         self.config, self.output = config, Path(output)
@@ -117,11 +117,13 @@ class Navigator:
         if offline:
             self.controller = ImageController(offline)
         elif config["address"] == WINDOWS_DEVICE_ID:
-            from shared.windows_client import GameController, GameWindow, cpu_inference_requested
-            # The checkout and independently installed EXEs control one physical window.
-            lease_dir = Path(os.environ["LOCALAPPDATA"]) / "LangrisserAssistant" / "locks"
-            self.lease = DeviceLease(lease_dir, WINDOWS_DEVICE_ID)
+            from shared.windows_client import GameController, GameWindow, cpu_inference_requested, windows_lease
+            self.lease = windows_lease()
+            if self.windows_startup:
+                self.windows_startup.prepare_host()
             self.game_window = GameWindow()
+            if self.windows_startup:
+                self.windows_startup.verify_window(self.game_window)
             before = self.game_window.prepare()
             self.record("windows_client", title="梦幻模拟战", executable=self.game_window.identity.image.name,
                         original_client=before, client=self.game_window.target, logical=[1280, 720],

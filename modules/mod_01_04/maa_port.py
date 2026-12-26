@@ -234,7 +234,7 @@ class MaaTreasurePort:
             key = self.one("key_icon", image, self.card_roi("key_icon", card))
             if key.box[0] <= card.box[0] or key.box[1] <= card.box[1]:
                 raise TreasureFailure("key_not_on_target_card")
-            self.read_list_reward(image, card)
+            self.read_list_reward(image, card, key)
             self.phase = "secret"
             return True
 
@@ -267,13 +267,13 @@ class MaaTreasurePort:
         for _ in range(2):
             image = self.frame("list-reward")
             card = self.one("card", image)
-            self.one("key_icon", image, self.card_roi("key_icon", card))
-            values.append(self.read_list_reward(image, card))
+            key = self.one("key_icon", image, self.card_roi("key_icon", card))
+            values.append(self.read_list_reward(image, card, key))
         if values[0] != values[1]:
             raise TreasureFailure("list_reward_unstable")
         return values[0]
 
-    def read_list_reward(self, image, card):
+    def read_list_reward(self, image, card, key=None):
         # The sampled label and low-confidence single digit are separate OCR
         # results. Require both in the same ROI, with the number to the right.
         spec = self.profile["selectors"]["list_reward"]
@@ -296,6 +296,20 @@ class MaaTreasurePort:
         digits = [part for part in found
                   if re.fullmatch(r"\d+", getattr(part, "text", "").strip())
                   or getattr(part, "text", "").strip() in aliases]
+        if digits and is_windows_client(self.nav):
+            # PC OCR can read the key's teeth as a second number. Only exclude
+            # boxes wholly inside this frame's key and left of the count field.
+            if key is None:
+                key = self.one("key_icon", image, self.card_roi("key_icon", card))
+            kx, ky, kw, kh = key.box
+            right = min(kx + kw, self.card_roi("list_reward_digit", card)[0])
+
+            def on_key(part):
+                dx, dy, dw, dh = part.box
+                return (kx <= x + dx / scale and x + (dx + dw) / scale <= right
+                        and ky <= y + dy / scale and y + (dy + dh) / scale <= ky + kh)
+
+            digits = [part for part in digits if not on_key(part)]
         if len(labels) != 1 or len(digits) > 1:
             raise TreasureFailure("list_reward_unreadable_or_ambiguous")
         try:
