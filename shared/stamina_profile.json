@@ -80,9 +80,9 @@
     "hamburger_button_quantity": {
       "recognition": "OCR",
       "roi": [
-        943,
+        938,
         225,
-        36,
+        40,
         44
       ],
       "only_rec": true,

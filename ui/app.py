@@ -60,6 +60,7 @@ REASONS.update(unexecuted_remainder='逐行查看未完成原因：请求上限�
                selected_stage_limit_reached='已按本次联调计划确认关卡结算并返回',
                treasure_sweep_disabled_zero_keys='宝藏关卡扫荡按钮为灰色，挑战钥匙为零',
                unchanged_free_count_after_unknown_input='扫荡结果未明且免费次数未变化，已停止本项',
+               active_sweep_button_missing='未确认可用扫荡按钮，已停止继续扫荡',
                no_sweep_button='未完成：当前一屏没有可用扫荡按钮',
                empty_event_notice='游戏提示「没有发现任何事件」，本次未扫荡',
                resource_insufficient='未完成：资源不足',
@@ -114,14 +115,23 @@ def queue_result_text(result, catalog=None):
             remaining = row.get('daily_rewards_remaining')
             if row.get('outcome_uncertain'):
                 label += '（结果未决）'
+            elif row.get('failure_phase') == 'daily_list_entry':
+                label += '（未确认日常列表，未扫荡）'
             elif row.get('reason') == 'resource_insufficient':
                 label += '（资源不足）'
+            elif row.get('verification_basis') == 'world_event_resource_notice':
+                label += '（资源不足，返回异常）'
+            elif row.get('operation') == 'fate_sweep' and row.get('free_challenges_remaining') is not None:
+                label += f"（免费挑战余{row['free_challenges_remaining']}次）"
+            elif 'android' in result and row.get('reason') == 'empty_event_notice':
+                label += '（游戏未发现事件，本次未扫荡）'
             elif row.get('operation') == 'sweep' and remaining is not None and remaining > 0:
                 label += f'（余{remaining}次）'
             problems.append(name + label)
         if problems:
             more = f'，另有{len(problems)-2}项，详见执行结果' if len(problems) > 2 else ''
-            return STATUS[status] + ' · ' + '、'.join(problems[:2]) + more
+            heading = '队列结束' if 'android' in result and status == 'completed_with_remainder' else STATUS[status]
+            return heading + ' · ' + '、'.join(problems[:2]) + more
     if status == 'completed_with_remainder' and reason == 'unexecuted_remainder':
         unused = [row for row in result.get('rows', ()) if row.get('not_executed')]
         if unused and all(row.get('operation') == 'sweep' and row.get('status') in ('skipped','rewards_exhausted')
@@ -130,6 +140,34 @@ def queue_result_text(result, catalog=None):
             count = sum(row['not_executed'] for row in unused)
             return f'队列结束 · {len(unused)} 行扫荡已核实归零，合计比设置上限少执行 {count} 次'
     return STATUS.get(status, status) + " · " + REASONS.get(reason, reason or "")
+
+
+def android_run_log(result):
+    """Keep startup recovery and this run's receipts out of the compact status line."""
+    android = result.get('android')
+    if not android:
+        return ''
+    details = []
+    actions = android.get('actions', ())
+    if 'restart_stalled_game' in actions or 'restart_after_anr' in actions:
+        issue = '加载停滞' if 'restart_stalled_game' in actions else '游戏无响应'
+        details.append(issue + ('后已自动重启游戏' if actions.count('launch_game') > 1 else '，已尝试重启游戏'))
+    if 'restart_stalled_host' in actions:
+        details.append('已重启雷电并重新连接' if android.get('host_restarted') else '已尝试重启雷电')
+    if (not android.get('closed') and not android.get('close_error')
+            and any(row.get('outcome_uncertain') for row in result.get('rows', ()))):
+        details.append('有操作结果未决，未发送雷电关闭命令')
+    # A reservation with unknown outcome counts against the daily cap, never as verified here.
+    resources = [row.get('resources') or {} for row in result.get('rows', ())
+                 if row.get('operation') in ('sweep', 'fate_sweep') and row.get('status') != 'not_executed']
+    if any(r.get('hamburgers_verified') is None or r.get('hamburgers_unknown') is None for r in resources):
+        details.append('本次汉堡记录不完整，请查看逐项结果')
+    else:
+        verified = sum(r['hamburgers_verified'] for r in resources)
+        unknown = sum(r['hamburgers_unknown'] for r in resources)
+        if verified or unknown:
+            details.append(f'本次汉堡已核销{verified}个，未决{unknown}个')
+    return ' · '.join(details)
 
 
 class App:
@@ -948,7 +986,7 @@ class App:
         self.adb_button.configure(state="disabled" if windows or self.worker.running or self.discovering else "normal")
         self.refresh_button.configure(text="查找游戏窗口" if windows else "刷新设备")
         self.target_hint.configure(text="请保持游戏窗口可见，启动时会重新查找。" if windows else
-                                   "基础分辨率 720 × 1280，DPI 320，游戏横屏 1280 × 720。")
+                                   "雷电 14 · 720 × 1280，DPI 320。执行时可自动启动，保留已开的实例。")
         self.connection_state.set("连接检查只查询环境和截图，不会进行游戏操作。")
 
     def change_client(self, event=None):
@@ -1130,10 +1168,12 @@ class App:
             self.log("离线检查：\n" + str(error))
             raise
         self.validation.configure(text="离线检查通过。设备、出口和真实奖励将于开始时核验。")
-        self.log("离线检查通过；没有连接设备或提交游戏输入。")
+        self.log("计划检查通过，检查阶段未连接设备或操作游戏。")
         for limit in estimate(plan,self.catalog)['execution_limits']:
             if limit['path_limited']:
-                self.log(f"{self.catalog[limit['task_id']].name}：请求{limit['requested']}次，当前安全路径最多{limit['safe_sweep_limit']}次；剩余每日奖励将如实保留，不追加未知消费。")
+                counter = '挑战钥匙' if limit['task_id'] == 'MOD-01-04' else '每日奖励'
+                self.log(f"{self.catalog[limit['task_id']].name}设置上限{limit['requested']}次，"
+                         f"当前路径最多{limit['safe_sweep_limit']}次，执行时核对剩余{counter}。")
         return plan
 
     def save(self, save_as=False):
@@ -1309,6 +1349,9 @@ class App:
                     cap = self.catalog[event["task_id"]]
                     self.state.set(f"{event['row']}/{event['rows']} · {cap.name} · {event.get('stage_key') or '本次操作'}")
                     self.log(self.state.get())
+                elif kind == "android_status":
+                    self.state.set(event["message"])
+                    self.log(self.state.get())
                 elif kind == "progress":
                     data = event["data"]
                     if 'batch_done' in data:
@@ -1332,9 +1375,18 @@ class App:
                     self.result_rows.clear()
                     for row in result.get("rows", []):
                         self.add_result(row)
-                    self.state.set(queue_result_text(result, self.catalog))
+                    summary = queue_result_text(result, self.catalog)
+                    android = result.get("android", {})
+                    if android.get("close_error"):
+                        summary += " · 雷电关闭未确认"
+                    elif android.get("closed"):
+                        summary += " · 雷电已关闭"
+                    self.state.set(summary)
                     if result.get("mode") == "connection_check":
                         self.connection_state.set(self.state.get())
+                    details = android_run_log(result)
+                    if details:
+                        self.log(details)
                     self.log(self.state.get() + f"\n记录：{result['evidence']}\n最后观察：{result['final_state']}（{result['ended_at']}，非实时状态）")
                 elif kind in ("devices", "devices_error"):
                     self.discovering = False
@@ -1371,6 +1423,8 @@ class App:
     def result_reason(self, row):
         reason = row.get('reason')
         text = REASONS.get(reason, reason or '')
+        if row.get('failure_phase') == 'daily_list_entry':
+            text = '进入秘境列表失败，未发出扫荡操作 · ' + text
         is_treasure = row.get('task_id') == 'MOD-01-04'
         if is_treasure:
             text = TREASURE_REASONS.get(reason, text)
@@ -1387,6 +1441,9 @@ class App:
                 text = '已确认一次扫荡奖励并返回浮空城'
             elif row.get('status') == 'previewed':
                 text = '已检查当前一屏并返回浮空城，未扫荡'
+            elif (row.get('verification_basis') == 'world_event_resource_notice'
+                  and row.get('status') in ('failed', 'stopped')):
+                text = '已确认资源不足，未结算，返回异常 · ' + text
             if row.get('used_fallback'):
                 text += '；当前一屏未找到森林巧遇，使用其他可用事件'
         if row.get('operation') == 'arena_quick':

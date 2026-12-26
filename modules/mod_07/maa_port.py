@@ -60,15 +60,20 @@ class MaaFatePort:
     def hits(self, image, name, roi=None):
         spec = self.p["templates"][name]
         region = tuple(roi or spec["roi"])
+        threshold = spec["threshold"]
+        if "android_threshold" in spec and not is_windows_client(self.nav):
+            # On LD14 a spent sword after re-entry scored up to 0.901356.
+            # Use the same threshold for the list and the final target check.
+            threshold = spec["android_threshold"]
         if "method" in spec:
             detail = self.nav.wait(self.nav.tasker.post_recognition(
                 "TemplateMatch", JTemplateMatch(template=[spec["template"]],
-                    roi=region, threshold=[spec["threshold"]],
+                    roi=region, threshold=[threshold],
                     method=spec["method"]), image), "MOD07-"+name).get()
             reco = detail.nodes[0].recognition if detail and detail.nodes else None
             return [tuple(h.box) for h in reco.filtered_results] if reco and reco.hit else []
         return [tuple(h.box) for h in self.nav.template_hits(
-            image, spec["template"], region, spec["threshold"])]
+            image, spec["template"], region, threshold)]
 
     def ocr(self, image, roi):
         detail = self.nav.wait(self.nav.tasker.post_recognition(

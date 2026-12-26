@@ -65,19 +65,21 @@ class MaaStaminaPort:
         self.ui.action("use_one_hamburger")
         self.restore_menu_after_gain()
 
-    def wait_for_gain(self):
-        # On Windows the item can appear while its title is still scaling.
-        # Only observe new frames here. Never issue another use or dismissal.
+    def wait_for_gain(self, *, after_use=False):
+        # On Android, poll only after a completed use action. Keep standalone
+        # probes single-frame. Windows already waited for its item node.
         windows = getattr(self.ui.nav, 'config', {}).get('address') == WINDOWS_DEVICE_ID
-        deadline = time.monotonic() + 1.5
+        timeout = 1.5 if windows else (3.0 if after_use else 0)
+        deadline = time.monotonic() + timeout
         while True:
             image = self.ui.frame('hamburger-gain')
             try:
+                # Never combine partial hits from different animation frames.
                 for key in ('hamburger_gain_title','hamburger_gain_item','hamburger_gain_amount'):
                     self.ui.require(key,image)
                 return
             except RefillError as error:
-                if (not windows or str(error) != 'shared_refill_recognition_missing: '+key
+                if (str(error) != 'shared_refill_recognition_missing: '+key
                         or time.monotonic() >= deadline):
                     raise
             self.guard()
@@ -85,7 +87,7 @@ class MaaStaminaPort:
 
     def restore_menu_after_gain(self):
         """The real item-use result closes the menu; reopening is non-consuming."""
-        self.wait_for_gain()
+        self.wait_for_gain(after_use=True)
         checkpoint(self.ui.nav, 'hamburger_gain')
         if 'dismiss_hamburger_gain' not in self.ui.profile['actions']:
             raise RefillError('hamburger_gain_dismissal_requires_user_instruction_no_retry')

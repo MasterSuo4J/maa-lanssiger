@@ -27,6 +27,7 @@ class WorldEventResult:
     input_attempts: int
     target: str | None
     used_fallback: bool
+    resource_insufficient: bool = False
 
 
 def _text(value):
@@ -106,12 +107,14 @@ class WorldEventRunner:
         self.completed = self.input_attempts = 0
         self.target = None
         self.used_fallback = False
+        self.resource_insufficient = False
         self.final_state = "unknown"
         self._ran = False
 
     def finish(self, status, reason):
         result = WorldEventResult(status, reason, self.final_state, self.completed,
-                                  self.input_attempts, self.target, self.used_fallback)
+                                  self.input_attempts, self.target, self.used_fallback,
+                                  self.resource_insufficient)
         self.port.record("finished", task_id="MOD-02", **asdict(result))
         return result
 
@@ -160,6 +163,8 @@ class WorldEventRunner:
             if self.input_attempts != 1:
                 raise WorldEventError("sweep_input_unrecorded")
             if outcome == "insufficient":
+                # Keep the observed rejection even if navigating home fails.
+                self.resource_insufficient = True
                 self.port.record("resource_insufficient")
                 self.home()
                 return self.finish("completed_with_remainder", "resource_insufficient")

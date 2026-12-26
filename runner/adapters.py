@@ -111,13 +111,14 @@ class ModuleAdapter:
             result = asdict(WorldEventRunner(MaaWorldEventPort(session.nav, self.profile(task.task_id)),
                                             mode=context['mode']).run())
             attempts, completed = result['input_attempts'], result['completed']
+            rejected = result['resource_insufficient'] and attempts == 1 and completed == 0
             basis = ('world_event_reward_page' if completed == 1 else
-                     'world_event_resource_notice' if result['reason'] == 'resource_insufficient' else
+                     'world_event_resource_notice' if rejected else
                      'world_event_empty_notice' if result['reason'] == 'empty_event_notice' else
                      'world_event_no_sweep_button' if result['reason'] == 'no_sweep_button' else None)
             result.update(task_id=task.task_id, sweeps=completed, consumption_input_attempts=attempts,
                           actual_stage=result['target'], verification_basis=basis,
-                          outcome_uncertain=attempts > completed and result['reason'] != 'resource_insufficient',
+                          outcome_uncertain=attempts > completed and not rejected,
                           observed_at=now(), ui_mode=context['mode'], evidence=str(output),
                           original_result=str(output/'result.json'))
             if result['status'] in ('failed', 'stopped'):
@@ -143,9 +144,10 @@ class ModuleAdapter:
             self.preflight(task,context['mode'])
             session.set_output(output)
             profile = self.profile(task.task_id)
-            options={'unresolved_stops':True} if context.get('windows_client') else {}
+            # Only an observed stamina rejection can explain an unchanged
+            # counter safely. Never repeat a sweep with an unknown outcome.
             result = FateEngine(MaaFatePort(session.nav,profile,refill=context.get('refill')),
-                                context['mode'],profile['max_recoveries'],**options).run()
+                                context['mode'],profile['max_recoveries'],unresolved_stops=True).run()
             result.update(observed_at=now(),ui_mode=context['mode'],evidence=str(output),original_result=str(output/'result.json'))
             if result['status'] in ('failed','stopped'):
                 session.nav.save_failure(result['reason'])
@@ -183,7 +185,22 @@ class ModuleAdapter:
             from .gym import ensure_windows_gym_list
             ensure_windows_gym_list(nav, stopped)
         else:
-            nav.ensure_daily_list(reset_top=n in (1, 2, 3))
+            from navigation import NavigationError
+            try:
+                nav.ensure_daily_list(reset_top=n in (1, 2, 3))
+            except NavigationError as error:
+                # Only navigation has run here. Do not infer zero attempts
+                # from the text of an exception raised later by a module.
+                if context.get('windows_client') or task.operation != 'sweep':
+                    raise
+                nav.save_failure(str(error))
+                path = output / 'adapter-failure.json'
+                failure = dict(task_id=task.task_id, status='failed', reason=f'NavigationError: {error}',
+                               failure_phase='daily_list_entry', final_state='unknown', sweeps=0,
+                               consumption_input_attempts=0, observed_at=now(), ui_mode=context['mode'],
+                               original_result=str(path), evidence=str(output))
+                atomic_json(path, failure)
+                return failure
         mode = "execute" if execute else "preview"
         port = None
         stage_key = None if task.target_mode == 'current' else row.stage_key if row else None

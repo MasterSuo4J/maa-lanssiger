@@ -6,7 +6,7 @@ def refill_rows(root):
     return rows(root / 'runs/shared_stamina/consumption.jsonl')
 
 
-def row_resources(root, refill_start, ticket_budget, ticket_start, raw=None):
+def row_resources(root, refill_start, ticket_budget, ticket_start, raw=None, *, run_id=None):
     try:
         records = refill_rows(root)
     except (ValueError,OSError,KeyError,TypeError) as error:
@@ -14,7 +14,9 @@ def row_resources(root, refill_start, ticket_budget, ticket_start, raw=None):
                     sweep_stamina_verified=(raw or {}).get('verified_stamina_spent'),natural_recovery=None,
                     tickets_verified=None,tickets_unknown=None,error='资源记录无法读取：'+str(error),
                     sources=[str(root/'runs/shared_stamina/consumption.jsonl')])
-    recent = records[refill_start:]
+    # The ledger counts every device for today's quota. A row belongs only
+    # to this run, even if another queue appended entries in the meantime.
+    recent = [r for r in records[refill_start:] if run_id is None or r.get('run_id') == run_id]
     reserved = {r['id']: r for r in recent if r.get('event') == 'reserve'}
     verified = [r for r in recent if r.get('event') == 'verified' and r.get('reservation') in reserved]
     settled = {r['reservation'] for r in verified}

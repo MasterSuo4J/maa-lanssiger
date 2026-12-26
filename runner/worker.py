@@ -95,6 +95,7 @@ class QueueWorker:
         results, started = [], now()
         status, reason = "completed", "plan_finished"
         active = None
+        android_report = None
         ticket_budget = None
         refill_start, ticket_start = 0, 0
         try:
@@ -115,6 +116,10 @@ class QueueWorker:
                 from .session import MaaSession
                 self.session_factory = MaaSession
             session = self.session_factory(plan.device_id, self.output / "connection", self.stop_event, self.emit)
+            if mode == 'execute' and plan.device_id != 'windows:Langrisser':
+                enable = getattr(session, 'enable_android_startup', None)
+                if enable is not None:
+                    android_report = enable()
             with self.session_lock:
                 self.session = session
             with session:
@@ -165,7 +170,8 @@ class QueueWorker:
                                    final_state='unknown', sweeps=None, consumption_input_attempts=None,
                                    observed_at=now(), original_result=str(failure_path), evidence=str(output))
                         atomic_json(failure_path,raw)
-                    raw['resources'] = row_resources(self.root,refill_start,ticket_budget,ticket_start,raw)
+                    raw['resources'] = row_resources(self.root, refill_start, ticket_budget, ticket_start,
+                                                     raw, run_id=self.output.name)
                     normalized = normalize(raw, task, row, mode)
                     results.append(normalized)
                     active = None
@@ -199,6 +205,9 @@ class QueueWorker:
                     if not normalized["can_continue"]:
                         status, reason = normalized["status"], normalized["reason"] or "exit_or_result_not_verified"
                         break
+                if android_report is not None:
+                    session.queue_drained = (status == 'completed' and len(results) == len(entries)
+                                             and not any(r.get('outcome_uncertain') for r in results))
                 if status == 'completed' and any('recovery' in r for r in results):
                     status,reason='completed_with_errors','row_failures'
                 if status == "completed" and any(r["not_executed"] for r in results):
@@ -221,7 +230,8 @@ class QueueWorker:
                 results.append(dict(not_run(task, row, reason), status=status, verified=None,
                                     not_executed=None, input_attempts=None, outcome_uncertain=True,
                                     final_state="unknown", raw_result=str(failure_path),
-                                    resources=row_resources(self.root,refill_start,ticket_budget,ticket_start)))
+                                    resources=row_resources(self.root, refill_start, ticket_budget, ticket_start,
+                                                            run_id=self.output.name)))
             for task, row in entries[len(results):]:
                 results.append(not_run(task, row, "queue_stopped: " + reason))
             self.result = dict(run_id=self.output.name, mode=mode, status=status, reason=reason,
@@ -229,6 +239,8 @@ class QueueWorker:
                                final_state=next((r["final_state"] for r in reversed(results)
                                                  if r["status"] != "not_executed"), "not_observed"),
                                evidence=str(self.output))
+            if android_report is not None:
+                self.result['android'] = android_report
             self.result['ticket_budget'] = ticket_budget.snapshot() if ticket_budget else None
             from .resources import refill_daily_status
             self.result['hamburger_daily_status']=refill_daily_status(self.root)

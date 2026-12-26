@@ -129,6 +129,7 @@ def normalize(raw, task, row, mode):
                                        or raw.get('resources',{}).get('tickets_unknown') or raw.get('resources',{}).get('error')
                                        or (not reward_confirmed and not proceed and sweep and verified is not None and effective_attempts > verified)),
                 pending_reasons=pending,
+                failure_phase=raw.get('failure_phase'),
                 historical_notes=raw.get('historical_notes',[]),
                 status=status, reason=reason, can_continue=proceed, final_state=raw.get("final_state", "unknown"),
                 observed_at=raw.get("observed_at"), raw_result=raw.get("original_result"),
@@ -230,6 +231,11 @@ def normalize_arena(raw, task, mode):
 
 
 def normalize_fate(raw, task, mode):
+    # A fresh free-count read can settle the sweep but cannot settle a
+    # pending hamburger. Preserve both outcomes for the queue's exit check.
+    resources = raw.get('resources', {})
+    uncertain = bool(raw.get('outcome_uncertain', True) or resources.get('hamburgers_unknown')
+                     or resources.get('error'))
     remaining = raw.get('reward_after')
     remaining = remaining if type(remaining) is int and remaining >= 0 else None
     attempts = raw.get('consumption_input_attempts')
@@ -247,10 +253,10 @@ def normalize_fate(raw, task, mode):
                 recovery_attempts=raw.get('recovery_attempts'),anomalies=raw.get('anomalies',[]),
                 status=(original if proceed or original in ('failed','stopped') else 'failed'),
                 original_status=original,original_reason=raw.get('reason'),reason=raw.get('reason'),
-                outcome_uncertain=raw.get('outcome_uncertain',True),pending_reasons=[],
+                outcome_uncertain=uncertain,pending_reasons=[],
                 can_continue=proceed,final_state=raw.get('final_state','unknown'),
                 observed_at=raw.get('observed_at'),raw_result=raw.get('original_result'),
-                resources=raw.get('resources',{}),evidence_links=[raw['evidence']] if raw.get('evidence') else [])
+                resources=resources,evidence_links=[raw['evidence']] if raw.get('evidence') else [])
 
 
 def not_run(task, row, reason):

@@ -100,14 +100,25 @@ class MaaWorldEventPort:
         # Reuse only recognition of the common modal, never its refill action.
         if self.one(image, 'stamina_title'):
             return 'stamina_menu'
+        return self.resource_notice(image)
+
+    def resource_notice(self, image):
         if any(re.fullmatch(pattern, text) for text, _ in self.ocr(image, self.p['notice_roi'])
                for pattern in self.p['insufficient_patterns']):
             return 'resource_notice'
         return None
 
+    def stamina_obscures_drawer(self, image):
+        return bool(self.hits(image, 'stamina_close') or self.hits(image, 'stamina_title'))
+
     def list_page(self, image):
-        # The drawer can remain visible behind a reward/resource overlay.
-        return bool(self.one(image, 'list_title')) and not self.reward(image) and not self.insufficient(image)
+        # A scrolling server notice can hide the stamina title while the
+        # drawer behind the modal still scores almost perfectly.
+        if not self.one(image, 'list_title'):
+            return False
+        if is_windows_client(self.nav):
+            return not self.reward(image) and not self.insufficient(image)
+        return not self.stamina_obscures_drawer(image) and not self.reward(image) and not self.resource_notice(image)
 
     def empty_notice(self, image):
         return any(text.rstrip('。.!！') == self.p['empty_event_text']
@@ -216,37 +227,86 @@ class MaaWorldEventPort:
             return drawer or self.nav.recognize(image) in ('world', 'home')
         self.wait_for('reward-closed', closed)
 
+    def _android_return_frame(self):
+        """Wait out a partially obscured modal. An X alone never authorizes input."""
+        previous = None
+
+        def observe(image):
+            nonlocal previous
+            titles = self.hits(image, 'stamina_title')
+            closes = self.hits(image, 'stamina_close')
+            if not titles and not closes:
+                return image, None
+            if len(titles) != 1 or len(closes) != 1:
+                previous = None
+                return None
+            current = titles[0], closes[0]
+            if previous == current:
+                return image, closes[0]
+            previous = current
+            return None
+
+        return self.wait_for('return-home', observe)
+
     def return_home(self):
+        android = not is_windows_client(self.nav)
+
+        def stamina_closed(image):
+            if android:
+                return not self.stamina_obscures_drawer(image)
+            return not self.one(image, 'stamina_title')
+
+        def notice_changed(image):
+            # A toast can turn into a modal. Reclassify before touching
+            # anything underneath, including the dimmed event drawer.
+            if android and self.stamina_obscures_drawer(image):
+                return True
+            return not self.insufficient(image)
+
+        def drawer_changed(image):
+            return (android and self.stamina_obscures_drawer(image)) or not self.one(image, 'list_title')
+
         for step in range(self.p['max_return_steps']+1):
-            image = self.capture('return-home')
-            if self.reward(image):
+            image, close_box = self._android_return_frame() if android else (self.capture('return-home'), None)
+            if not close_box and self.reward(image):
                 if step == self.p['max_return_steps']:
                     break
                 self.close_reward()
                 continue
-            problem = self.insufficient(image)
+            if android:
+                problem = 'stamina_menu' if close_box else self.resource_notice(image)
+            else:
+                problem = self.insufficient(image)
             if problem == 'stamina_menu':
                 if step == self.p['max_return_steps']:
                     break
-                box = self.one(image, 'stamina_close')
+                box = close_box if android else self.one(image, 'stamina_close')
                 if box is None:
                     raise WorldEventError('stamina_close_missing')
                 self.click(box, 'close-stamina-only')
-                self.wait_for('stamina-closed', lambda im: not self.one(im, 'stamina_title'))
+                self.wait_for('stamina-closed', stamina_closed)
                 continue
             if problem:
                 # A toast may vanish by itself. A dialog needs a recognized
                 # Cancel/Close button; never click a resource confirmation.
                 close = [b for t, b in self.ocr(image, self.p['notice_roi']) if t in ('取消', '关闭')]
                 if len(close) == 1 and step < self.p['max_return_steps']:
+                    if android:
+                        fresh = self.capture('before-cancel-notice')
+                        if self.stamina_obscures_drawer(fresh) or not self.resource_notice(fresh):
+                            continue
+                        if close != [b for t, b in self.ocr(fresh, self.p['notice_roi']) if t in ('取消', '关闭')]:
+                            continue
                     self.click(close[0], 'cancel-resource-notice')
-                self.wait_for('resource-notice-closed', lambda im: not self.insufficient(im))
+                self.wait_for('resource-notice-closed', notice_changed)
                 continue
             if self.one(image, 'list_title'):
                 if step == self.p['max_return_steps']:
                     break
+                if android and not self.list_page(self.capture('before-dismiss-list')):
+                    continue
                 self.click(self.p['list_dismiss_box'], 'dismiss-list')
-                self.wait_for('list-closed', lambda im: not self.one(im, 'list_title'))
+                self.wait_for('list-closed', drawer_changed)
                 continue
             state = self.nav.recognize(image)
             if state in ('home', 'world', 'secret'):

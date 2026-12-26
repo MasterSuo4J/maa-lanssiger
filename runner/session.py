@@ -30,6 +30,12 @@ class MaaSession:
         self.stopped, self.emit = stopped, emit
         self.nav = None
         self.lock = threading.RLock()
+        self.android_report = None
+        self.queue_drained = False
+
+    def enable_android_startup(self):
+        self.android_report = dict(actions=[], closed=False)
+        return self.android_report
 
     def __enter__(self):
         from navigation import Navigator
@@ -37,6 +43,9 @@ class MaaSession:
 
         class QueueNavigator(Navigator):
             def __init__(self, *args, **kwargs):
+                if owner.android_report is not None:
+                    from .android_startup import AndroidStartup
+                    self.android_startup = AndroidStartup(self, owner.emit, owner.android_report)
                 try:
                     super().__init__(*args, **kwargs)
                     self.controller = DispatchGate(self.controller, owner.stopped, owner.lock)
@@ -47,6 +56,11 @@ class MaaSession:
                             self.tasker.post_stop()
                         self.close()
                     raise
+
+            def startup_dispatch(self, post, *args, **kwargs):
+                with owner.lock:
+                    self.check_stop()
+                    return post(*args, **kwargs)
 
             def check_stop(self):
                 super().check_stop()
@@ -84,6 +98,13 @@ class MaaSession:
         self.nav.module_stopped = self.stopped
 
     def prepare_queue_input(self):
+        if self.android_report is not None:
+            try:
+                self.nav.android_startup.enter()
+            except Exception as error:
+                self.nav.save_failure(str(error))
+                raise
+            return
         window = self.nav.game_window
         if window is not None:
             start = time.monotonic()
@@ -232,7 +253,25 @@ class MaaSession:
                 self.emit("stop_wait", reason="MaaFramework尚未确认停止，继续保留设备锁")
                 while not idle():
                     time.sleep(.1)
-            self.nav.close()
+            try:
+                if (self.android_report is not None and self.queue_drained
+                        and not self.stopped.is_set() and exc[0] is None):
+                    self.nav.module_deadline = float("inf")
+                    self.nav.module_stopped = self.stopped
+                    if self.nav.ld_capture is not None:
+                        self.nav.ld_capture.close()
+                        self.nav.ld_capture = None
+                    try:
+                        # LD launch and shutdown belong to the same session,
+                        # independent of which task last owned the navigator.
+                        self.nav.output = self.output
+                        self.nav.android_startup.finish()
+                    except Exception as error:
+                        # A host exit failure cannot invalidate game receipts.
+                        self.android_report['close_error'] = str(error)
+                        self.emit('android_status', message=f'未确认雷电关闭 · {error}')
+            finally:
+                self.nav.close()
 
 
 def discover_devices(client_type='android'):

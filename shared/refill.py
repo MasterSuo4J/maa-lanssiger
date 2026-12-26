@@ -86,6 +86,10 @@ class CommonStaminaUI:
             pipeline[node].update(next=[expected], post_delay=0, timeout=3000, rate_limit=60)
             pipeline[expected] = dict(self.profile['selectors']['hamburger_gain_item'], next=[],
                                       action='DoNothing', pre_delay=0, post_delay=0)
+        elif key == 'use_one_hamburger':
+            # The Android port now observes the actual gain animation. End
+            # the click node here so no observation can dispatch it again.
+            pipeline[node]['post_delay'] = 0
         self.nav.record('shared_refill_action',action=key)
         detail=self.nav.wait(self.nav.tasker.post_task(entry,pipeline),key).get()
         self.nav.record('shared_refill_action_detail',action=key,nodes=[dict(name=n.name,action=str(n.action),completed=n.completed) for n in detail.nodes] if detail else [])

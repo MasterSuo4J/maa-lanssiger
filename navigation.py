@@ -81,6 +81,9 @@ class ImageController(CustomController):
 
 
 class Navigator:
+    # Only an Android execution session supplies a startup coordinator.
+    android_startup = None
+
     def __init__(self, config, output, offline=False):
         self.config, self.output = config, Path(output)
         self._offline_output = tempfile.TemporaryDirectory(prefix='langrisser-offline-') if offline else None
@@ -126,7 +129,9 @@ class Navigator:
             self.controller = GameController(self.game_window, self.wait, self.check_stop)
         else:
             self.lease = AndroidDeviceLease(ROOT / "runs", config["address"])
-            adb_path = device_adb_path(config)
+            startup = self.android_startup
+            adb_path = (startup.prepare_host() if startup else None) or device_adb_path(config)
+            self.adb_path = adb_path
             self.controller = AdbController(
                 adb_path, config["address"],
                 screencap_methods=(MaaAdbScreencapMethodEnum.Encode | MaaAdbScreencapMethodEnum.RawWithGzip
@@ -166,14 +171,22 @@ class Navigator:
             raise NavigationError("Cannot bind MaaFW")
         self.tasker = EvidenceTasker(self.tasker, self.evidence_store)
         self.record("runtime", version=Library.version(), address=config["address"], offline=bool(offline))
-        self.wait(self.controller.post_connection(), "connect")
+        if self.android_startup is not None:
+            self.android_startup.connect()
+        else:
+            self.wait(self.controller.post_connection(), "connect")
         if not self.tasker.inited:
             raise NavigationError("MaaFW not initialized")
-        if not offline:
+        # An Android launcher can be portrait. Execute-mode finishes the
+        # display check and calibrates fast capture once the game is ready.
+        if not offline and self.android_startup is None:
             self.verify_environment()
             if self.game_window is None:
-                from shared.ld_capture import make_ld_capture
-                self.ld_capture = make_ld_capture(self, adb_path, self._adb_frame)
+                self.enable_ld_capture()
+
+    def enable_ld_capture(self):
+        from shared.ld_capture import make_ld_capture
+        self.ld_capture = make_ld_capture(self, self.adb_path, self._adb_frame)
 
     def verify_environment(self):
         if getattr(self, 'game_window', None) is not None:
@@ -193,13 +206,17 @@ class Navigator:
             display = dict(width=width, height=height, logical_width=1280, logical_height=720)
             self.record("environment", client="windows", display=display)
             return display
+        display = self.verify_android_display()
+        self.capture("environment-screen")
+        return display
+
+    def verify_android_display(self):
         enable_framework_shell()
         command = "wm size && wm density"
         output = self.wait(self.controller.post_shell(command, timeout=10000), command).get()
         display = parse_display(output)
         self.record("environment", display=display, raw={command: output})
         require_target_display(display)
-        self.capture("environment-screen")
         return display
 
     def close(self):
@@ -296,13 +313,15 @@ class Navigator:
             raise NavigationError("MaaFW returned no screenshot")
         return image, job.job_id
 
-    def capture(self, name):
+    def capture(self, name, *, allow_portrait=False):
         self.check_stop()
         if self.evidence_store.output != self.output.resolve():
             self.evidence_store.set_output(self.output)
         sidecar = getattr(self, 'ld_capture', None)
         image, job_id = sidecar.capture() if sidecar is not None else self._adb_frame()
         self.last_image = self.evidence_store.capture(image, name, job_id)
+        if allow_portrait and self.last_image.shape[:2] == (1280, 720):
+            return self.last_image
         if self.last_image.shape[:2] != (720, 1280):
             raise NavigationError("Game must be landscape: expected MaaFW 1280x720 screenshot")
         return self.last_image
@@ -440,10 +459,10 @@ class Navigator:
             states = []
         # On a non-daily tab the normal secret-state anchors do not match.
         # Require the title AND a unique daily-tab OCR match on two frames.
-        # On PC the title can already be visible while the right-hand tab
-        # is sliding in. A cropped "日常活" is an incomplete observation.
-        # Only the transition we just dispatched can retry missing anchors.
-        entering_pc = origin_frames is None and self.game_window is not None
+        # Both LDPlayer and PC can show the title before the right-hand tab
+        # slides fully into view. Only poll fresh frames after a transition
+        # we just dispatched. Never replay the entry or reuse an origin pair.
+        entering = origin_frames is None
         deadline = time.monotonic() + min(2.0, self.config["state_timeout_seconds"])
         stable = attempt = 0
         while stable < 2:
@@ -463,7 +482,7 @@ class Navigator:
                 if origin_frames is None:
                     states.append(self.recognize(image))
                 stable += 1
-            elif count > 1 or not entering_pc or time.monotonic() >= deadline:
+            elif count > 1 or not entering or time.monotonic() >= deadline:
                 raise NavigationError(reason)
             else:
                 stable = 0

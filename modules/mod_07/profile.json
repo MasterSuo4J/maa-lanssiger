@@ -52,6 +52,7 @@
         580
       ],
       "threshold": 0.9,
+      "android_threshold": 0.915,
       "method": 3
     },
     "sword_gray": {
